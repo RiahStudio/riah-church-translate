@@ -346,6 +346,7 @@ def test_sound_board_channel():
             opened["callback"](frames[:, :chans], 4, None, None)
             got = m.read(0.01)[0]
             assert np.allclose(got, want), (channel, got)
+            m.stream = None            # its fake stream can't close; let it go
     finally:
         if real is None:
             sys.modules.pop("sounddevice", None)
@@ -427,6 +428,7 @@ def test_mic_reconnects():
         assert m.stream is not None and state["opened"] == 2
         m.stream.cb(np.full((4, 2), 0.25, np.float32), 4, None, None)
         assert m.read(0.01)[0].size == 4 and not m.reconnecting
+        m.stop()
     finally:
         if real is None:
             sys.modules.pop("sounddevice", None)
@@ -1009,6 +1011,224 @@ def test_voice_keeps_the_newest_line():
     for w in ("a", "b", "c", "d"):
         assert _offer(q2, w, 2) is (w in ("c", "d"))
     assert q2.qsize() == 2
+
+
+class FakeSD:
+    """A stand-in for sounddevice: devices that can be unplugged and plugged into another port (which
+    PortAudio only notices after a refresh), and output streams with a small buffer that plays at its
+    real speed, so a write that would have to wait is caught."""
+
+    def __init__(self, devices, default_in=None, default_out=None):
+        import types
+        self.devices = devices                  # what is really plugged in
+        self.listed = list(devices)             # what PortAudio saw when it last started
+        self.refreshes = 0
+        self.default = types.SimpleNamespace(device=[default_in, default_out])
+        self.opened = []
+        sd = self
+
+        class Stream:
+            CAP = 2205                          # a tenth of a second at 22 kHz
+
+            def __init__(self, device=None, channels=1, samplerate=16000, dtype=None, blocksize=None,
+                         callback=None):
+                if device is None or not (0 <= device < len(sd.listed)) or sd.listed[device] not in sd.devices:
+                    raise OSError("device unavailable")
+                self.device, self.channels, self.samplerate, self.cb = device, channels, samplerate, callback
+                self.dev = sd.listed[device]
+                self.queued, self.t, self.written, self.closed = 0.0, time.monotonic(), 0, False
+                sd.opened.append(self)
+
+            def start(self):
+                pass
+
+            def stop(self):
+                self.closed = True
+
+            def abort(self, ignore_errors=True):
+                self.closed = True
+
+            def close(self, ignore_errors=True):
+                self.closed = True
+
+            def _drain(self):
+                now = time.monotonic()
+                self.queued = max(0.0, self.queued - (now - self.t) * self.samplerate)
+                self.t = now
+
+            @property
+            def write_available(self):
+                self._drain()
+                return int(self.CAP - self.queued)
+
+            def write(self, data):
+                if self.closed or self.dev not in sd.devices:
+                    raise OSError("device gone")
+                self._drain()
+                assert len(data) <= self.CAP - self.queued + 1, "a write that would have to wait"
+                self.queued += len(data)
+                self.written += len(data)
+
+        self.InputStream = self.OutputStream = Stream
+
+    @staticmethod
+    def dev(name, ins=0, outs=0):
+        return dict(name=name, max_input_channels=ins, max_output_channels=outs, hostapi=0,
+                    default_samplerate=16000)
+
+    def _terminate(self):
+        pass
+
+    def _initialize(self):
+        self.refreshes += 1
+        self.listed = list(self.devices)
+
+    def query_devices(self, device=None, kind=None):
+        if device is None and kind is None:
+            return [dict(d) for d in self.listed]
+        if device is None:
+            device = self.default.device[0 if kind == "input" else 1]
+        return dict(self.listed[device])
+
+
+class _UseFakeSD:
+    def __init__(self, sd):
+        self.sd = sd
+
+    def __enter__(self):
+        self.real = sys.modules.get("sounddevice")
+        sys.modules["sounddevice"] = self.sd
+        return self.sd
+
+    def __exit__(self, *exc):
+        if self.real is None:
+            sys.modules.pop("sounddevice", None)
+        else:
+            sys.modules["sounddevice"] = self.real
+
+
+def _until(cond, secs=5.0):
+    end = time.monotonic() + secs
+    while time.monotonic() < end:
+        if cond():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+def test_input_is_found_by_name_and_never_swapped():
+    """The sound board is found by its name, because numbers shift when anything is plugged in or out.
+    Pulled out mid-service, the app waits for THAT board (never the laptop's microphone in its place),
+    and finds it again when it's plugged into another port under a new number."""
+    import riah_translate.audio as A
+    laptop, board = FakeSD.dev("Built-in Microphone", ins=1), FakeSD.dev("Microphone (USB Board)", ins=2)
+    sd = FakeSD([laptop, board], default_in=0)
+    with _UseFakeSD(sd):
+        m = A.MicSource(1, None, "Microphone (USB Board)").start()
+        assert m.stream.dev is board
+        assert A.refresh_devices() is False, "never refresh (and cut) a live input"
+        sd.devices.remove(board)                       # the cable came out
+        m.last = time.monotonic() - 3
+        m.read(0.01)
+        assert m.reconnecting and m.stream is None, "waiting for the board"
+        assert all(s.dev is not laptop for s in sd.opened), "never the laptop microphone instead"
+        board2 = FakeSD.dev("Microphone (2- USB Board)", ins=2)     # another USB port: Windows numbers it
+        sd.devices.insert(0, board2)
+        m.next_try = 0
+        m.read(0.01)
+        assert m.stream is not None and m.stream.dev is board2 and m.stream.device == 0
+        m.stop()
+        before = sd.refreshes
+        assert A.refresh_devices() is True and sd.refreshes == before + 1
+        # A board plugged in after the app opened shows up in the list, and a Start with an input that
+        # isn't plugged in says which one (and keeps waiting for it) instead of opening another.
+        sd.devices.append(FakeSD.dev("Behringer UMC", ins=2))
+        assert "Behringer UMC" in [d["name"] for d in A.list_input_devices()]
+        try:
+            A.MicSource(None, None, "Focusrite").start()
+            raise AssertionError("opened something that isn't the Focusrite")
+        except A.InputMissing as e:
+            assert e.name == "Focusrite"
+        # Old settings with only a number still open that input, and learn its name.
+        m = A.MicSource(1, None).start()
+        assert m.name == "Built-in Microphone" or m.name == sd.listed[1]["name"]
+        m.stop()
+    from riah_translate.engine import retry_note
+    assert "Focusrite" in retry_note(A.InputMissing("Focusrite"), 2)
+    assert A.bare_name("Microphone (2- USB Board)") == A.bare_name("Microphone (USB Board)")
+
+
+def test_voice_two_outputs_speak_at_once():
+    """Two languages into two headphone outputs speak at the same time (one after the other, each
+    would fall behind). An output is found by name; one that isn't connected leaves that language on
+    the screen only, never sent into another output (it could be the church's main speakers)."""
+    import numpy as np
+    import riah_translate.audio as A
+    import riah_translate.voice as V
+    main, a, b = (FakeSD.dev(n, outs=2) for n in ("Main speakers", "Headphones A", "Headphones B"))
+    sd = FakeSD([main, a, b], default_out=0)
+    saved = (V.available, V.list_voices, V.VoiceOut._synth)
+    V.available = lambda: True
+    V.list_voices = lambda: {"th": ["Kanya"], "zh": ["Tingting"], "ko": ["Yuna"]}
+    V.VoiceOut._synth = lambda self, voice, cfg, text, np: (np.zeros(22050, np.int16), 22050)   # a second
+    notes = []
+    try:
+        with _UseFakeSD(sd):
+            v = V.VoiceOut({"th": dict(on=True, device=1, deviceName="Headphones A"),
+                            "zh": dict(on=True, device=7, deviceName="Headphones B"),
+                            "ko": dict(on=True, deviceName="Gone Box")}, on_note=notes.append)
+            try:
+                assert set(v.plan) == {"th", "zh"} and len(v.threads) == 2, v.plan
+                assert any("Gone Box" in n for n in notes)
+                t = time.monotonic()
+                v.say("th", "one")
+                v.say("zh", "one")
+                assert _until(lambda: v.spoken == 2)
+                took = time.monotonic() - t
+                assert took < 1.6, f"two one-second lines took {took:.1f} s: they took turns"
+                assert {s.dev["name"] for s in sd.opened} == {"Headphones A", "Headphones B"}
+                # Something new plugged in: the device list is refreshed, the voice lets go of its outputs
+                # and opens them again by name, at their new numbers.
+                sd.devices.insert(0, FakeSD.dev("New USB thing", outs=2))
+                assert A.refresh_devices() is True and not v.streams
+                v.say("th", "two")
+                assert _until(lambda: v.spoken == 3)
+                assert sd.opened[-1].dev is a and sd.opened[-1].device == 2
+                # Unplugged mid-service: that line is lost and says so; once it's back the voice carries on.
+                sd.devices.remove(a)
+                v.say("th", "three")
+                assert _until(lambda: any("had a problem" in n for n in notes))
+                assert "Headphones A" not in v.streams
+                sd.devices.insert(2, a)
+                v.say("th", "four")
+                assert _until(lambda: v.spoken == 4)
+            finally:
+                v.close(3)
+            assert v not in A.HOLDERS and not any(t.is_alive() for t in v.threads)
+        # No output picked: the computer's default output, not silence.
+        sd2 = FakeSD([FakeSD.dev("Speakers", outs=2), FakeSD.dev("Phones", outs=2)], default_out=1)
+        with _UseFakeSD(sd2):
+            v = V.VoiceOut({"th": dict(on=True, device=None)})
+            try:
+                assert v.plan["th"]["deviceName"] == "Phones"
+            finally:
+                v.close(3)
+    finally:
+        V.available, V.list_voices, V.VoiceOut._synth = saved
+
+
+def test_start_after_stop_numbers_on():
+    """Start again without Clear: the new lines are numbered after the ones still on the screen, so a
+    draft of the first new line can't land on an old line with the same number."""
+    hub = Hub()
+    assert hub.next_seg() == 0
+    for seg in (0, 1, 2):
+        hub.publish(dict(type="line", id=100 + seg, seg=seg, src=f"line {seg}", lag=0.5))
+    assert hub.next_seg() == 3
+    hub.publish(dict(type="partial", text="and so", seg=3))
+    assert hub.next_seg() == 3
+    hub.publish(dict(type="clear"))
+    assert hub.next_seg() >= 0
 
 
 if __name__ == "__main__":

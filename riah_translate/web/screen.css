@@ -177,6 +177,9 @@ body.idle { cursor: none; }
 
 .standby-head .riah-lockup { font-size: 1em; }
 
+/* Inside another page (the operator's preview, the demo), that page has the marks and the wordmark. */
+html[data-framed] .standby .riah-marks, html[data-framed] .standby-head { display: none; }
+
 .standby-note {
   margin: 0;
   color: var(--riah-dim, #82828a);

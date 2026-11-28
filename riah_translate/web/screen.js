@@ -20,6 +20,9 @@
     // (The operator's miniature is inside a dark page, so it keeps the dark scheme.)
     if (window.top === window) document.documentElement.style.colorScheme = "normal";
   }
+  // A miniature inside another page (the operator's preview, the demo): that page already carries the
+  // Riah marks and wordmark, and a page shows them once, so the standby keeps only its note.
+  if (window.top !== window && !LAYOUT) document.documentElement.dataset.framed = "";
 
   let names = {};          // code -> label shown above each column
   let langs = { src: "en", tgts: ["th"] };

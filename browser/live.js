@@ -518,7 +518,7 @@ function wire() {
       startToken += 1;
       releaseMic();
       await engine.stop();
-      if (state === "loading") hub.publish({ type: "status", state: "stopped", detail: "Stopped." });
+      if (state === "loading") hub.publish({ type: "status", state: "stopped", detail: "" });
     } else {
       startLive().catch((err) => hub.publish({ type: "status", state: "error", detail: plainError(err) }));
     }
@@ -588,14 +588,15 @@ async function boot() {
   const missing = missingFeatures();
   if (missing.length) {
     $("unsupported").hidden = false;
-    $("unsupportedWhat").textContent = `This browser can't run the live subtitles (it has no ${missing.join(", ")}).`;
+    $("unsupportedWhat").textContent = `Missing: ${missing.join(", ")}.`;
     $("startStop").disabled = true;
-    hub.publish({ type: "status", state: "error", detail: "Use Chrome or Edge on a computer." });
+    hub.publish({ type: "status", state: "error", detail: "" });
     return;
   }
   if (!(await oneTab())) {
     $("startStop").disabled = true;
-    hub.publish({ type: "status", state: "error",
+    // Not broken, just in use elsewhere: a plain status, not the coral one.
+    hub.publish({ type: "status", state: "stopped",
       detail: "Already open in another tab. Use that one, or close it and reload." });
     return;
   }
@@ -613,8 +614,8 @@ async function boot() {
   const gpu = DEVICE !== "wasm" && await hasGpu();
   const need = await bytesToDownload(gpu ? model : wasmModel, gpu ? "webgpu" : "wasm").catch(() => 0);
   hub.publish({ type: "status", state: "stopped", detail: need > 0
-    ? `Press Start. The first start downloads about ${Math.max(1, Math.round(need / 1e8) / 10)} GB into this browser.`
-    : "Press Start." });
+    ? `The first start downloads about ${Math.max(1, Math.round(need / 1e8) / 10)} GB into this browser.`
+    : "" });
 }
 
 boot().catch((err) => hub.publish({ type: "status", state: "error", detail: plainError(err) }));

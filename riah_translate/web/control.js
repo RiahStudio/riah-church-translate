@@ -61,6 +61,42 @@
     sel.value = keep != null && [...sel.options].some((o) => o.value === String(keep)) ? String(keep) : "";
     $("channelField").hidden = n < 2;
   }
+  const MISSING = "missing";     // the saved input, not plugged in right now
+  function fillInputs(devs, keepName, keepId) {
+    devices = Array.isArray(devs) ? devs.filter((d) => d.id != null) : [];
+    const sel = $("input");
+    sel.length = 1;                // "Default microphone" stays
+    for (const d of devices) sel.add(new Option(d.name + (d.default ? " (default)" : ""), String(d.id)));
+    const byName = keepName ? devices.find((d) => d.name === keepName) : null;
+    if (byName) sel.value = String(byName.id);
+    else if (keepName) {
+      sel.add(new Option(keepName + " (not plugged in)", MISSING));
+      sel.value = MISSING;
+    } else sel.value = keepId != null && devices.some((d) => d.id === keepId) ? String(keepId) : "";
+  }
+  function chosenInput() {
+    const v = $("input").value;
+    if (v === MISSING) return { input: null, inputName: settings.inputName || null };
+    const d = devices.find((x) => String(x.id) === v);
+    return d ? { input: d.id, inputName: d.name } : { input: null, inputName: null };
+  }
+  let refreshing = false;
+  async function refreshInputs() {
+    if (running || refreshing) return;
+    refreshing = true;
+    try {
+      const devs = await fetch("/api/devices").then((r) => r.json());
+      if (running || !Array.isArray(devs)) return;
+      const pick = chosenInput(), channel = chosenChannel();
+      const same = devs.length === devices.length && devs.every((d, i) => devices[i] && devices[i].name === d.name &&
+                                                                 devices[i].id === d.id);
+      if (same) return;            // nothing changed: leave the open list alone
+      fillInputs(devs, pick.inputName || ($("input").value === MISSING ? settings.inputName : null), pick.input);
+      fillChannels(channel);
+    } catch (e) { /* the list stays as it was */ }
+    finally { refreshing = false; }
+  }
+
   function chosenChannel() {
     return $("channelField").hidden || $("channel").value === "" ? null : Number($("channel").value);
   }
@@ -106,7 +142,10 @@
     for (const lang of chosenTgts()) {
       const box = $("vOn-" + lang), dev = $("vDev-" + lang), vx = $("vVoice-" + lang);
       if (!box) continue;
-      plan[lang] = { on: box.checked, device: dev && dev.value !== "" ? Number(dev.value) : null,
+      const missing = !!dev && dev.value === MISSING;       // kept for when it's plugged back in
+      const out = dev && dev.value !== "" && !missing ? outputs.find((o) => String(o.id) === dev.value) : null;
+      plan[lang] = { on: box.checked, device: out ? out.id : null,
+                     deviceName: out ? out.name : (missing ? (saved[lang] || {}).deviceName || null : null),
                      voice: vx && vx.value ? vx.value : null };
     }
     return plan;
@@ -140,7 +179,13 @@
       for (const o of outputs) dev.add(new Option(o.name + (o.default ? " (default)" : ""), String(o.id)));
       dev.title = [...dev.options].find((o) => o.selected)?.text || "";
       dev.addEventListener("change", () => { dev.title = dev.options[dev.selectedIndex].text; });
-      if (s.device != null) dev.value = String(s.device);
+      const was = s.deviceName ? outputs.find((o) => o.name === s.deviceName)
+                                : outputs.find((o) => o.id === s.device);
+      if (was) dev.value = String(was.id);
+      else if (s.deviceName) {
+        dev.add(new Option(s.deviceName + " (not plugged in)", MISSING));
+        dev.value = MISSING;
+      }
       const vx = document.createElement("select");
       vx.className = "riah-input"; vx.id = "vVoice-" + lang;
       if (!has) vx.add(new Option("No voice installed", ""));
@@ -149,6 +194,10 @@
       const test = document.createElement("button");
       test.type = "button"; test.className = "riah-button"; test.textContent = "Test";
       test.addEventListener("click", async () => {
+        if (dev.value === MISSING) {
+          $("voiceNote").textContent = "That output isn't plugged in.";
+          return;
+        }
         try {
           const r = await post("/api/voice-test", { lang, voice: vx.value || null,
             device: dev.value === "" ? null : Number(dev.value) });
@@ -173,7 +222,7 @@
     const src = $("src").value;
     if ($("tgt").value === src && !$("tgt2").value)
       $("detail").textContent = "That's the spoken language, so only the spoken words will show.";
-    try { await post("/api/langs", { src, tgts: chosenTgts() }); } catch (e) { showError(e); }
+    try { await post("/api/langs", { src, tgts: chosenTgts() }); } catch (e) { showNote(e); }
     renderVoiceRows();
   }
   $("src").addEventListener("change", sendTgts);
@@ -236,7 +285,7 @@
     sendTimer = setTimeout(() => {
       const out = pending;
       pending = {};
-      post("/api/display", out).catch(showError);
+      post("/api/display", out).catch(showNote);
     }, delay);
   }
 
@@ -250,8 +299,8 @@
   for (const k of ["swap", "labels", "wakeLock", "showSrc"]) {
     $(k).addEventListener("change", (e) => sendDisplay({ [k]: e.target.checked }));
   }
-  $("clear").addEventListener("click", () => post("/api/clear").catch(showError));
-  $("openTranscripts").addEventListener("click", () => post("/api/open-transcripts").catch(showError));
+  $("clear").addEventListener("click", () => post("/api/clear").catch(showNote));
+  $("openTranscripts").addEventListener("click", () => post("/api/open-transcripts").catch(showNote));
 
   // Problem report: the person sends it (Captain, 2026-11-27). It shows exactly what goes, then one
   // press sends it, from every build (no key). A send that doesn't go through saves the same text
@@ -347,6 +396,10 @@
   function showError(e) {
     setStatus("error", plain(e && e.message ? e.message : e));
   }
+  // Any other button that didn't work: say so, and leave the service exactly as it is.
+  function showNote(e) {
+    $("detail").textContent = plain(e && e.message ? e.message : e);
+  }
 
   let busyUntil = 0;
   $("startStop").addEventListener("click", async () => {
@@ -356,11 +409,14 @@
     btn.disabled = true;
     try {
       if (running) {
-        await post("/api/stop");
+        try { await post("/api/stop"); } catch (e) { showNote(e); }
       } else {
         const src = $("src").value;
+        const pick = chosenInput();
+        settings.input = pick.input;
+        settings.inputName = pick.inputName;
         await post("/api/start", {
-          src, tgts: chosenTgts(), input: $("input").value === "" ? null : Number($("input").value),
+          src, tgts: chosenTgts(), input: pick.input, inputName: pick.inputName,
           channel: chosenChannel(),
           mt: $("mt").value, model: modelFor($("model").value, src), churchWords: $("churchWords").checked,
           voice: voicePlan(),
@@ -376,7 +432,7 @@
   $("restart").addEventListener("click", async () => {
     if (Date.now() < restartUntil) return;
     restartUntil = Date.now() + 1000;
-    try { await post("/api/restart"); } catch (e) { showError(e); }
+    try { await post("/api/restart"); } catch (e) { showNote(e); }
   });
 
   $("swapLangs").addEventListener("click", () => {
@@ -396,14 +452,14 @@
       const r = await post("/api/open-screen");
       if (r.opened === "browser")
         window.open(r.layout && r.layout !== "full" ? `/screen?layout=${r.layout}` : "/screen", "riah-church-screen");
-    } catch (e) { showError(e); }
+    } catch (e) { showNote(e); }
   });
 
   $("saveHints").addEventListener("click", async () => {
     try {
       await post("/api/glossary", { hints: $("hints").value });
       $("hintsSaved").textContent = running ? "Saved. Used from the next Start." : "Saved.";
-    } catch (e) { showError(e); }
+    } catch (e) { showNote(e); }
   });
 
   // ------------------------------------------------------------------ sermon notes
@@ -437,7 +493,7 @@
     } catch (err) { $("notesInfo").textContent = plain(err.message); }
   });
   $("removeNotes").addEventListener("click", async () => {
-    try { showNotes((await post("/api/notes", { clear: true })).notes); } catch (err) { showError(err); }
+    try { showNotes((await post("/api/notes", { clear: true })).notes); } catch (err) { showNote(err); }
   });
 
   // ------------------------------------------------------------------ live feed
@@ -500,14 +556,15 @@
     settings = st.settings || {};
     langs = ls;
     fillLangs();
-    devices = devs;
     outputs = Array.isArray(outs) ? outs : [];
     voices = (vox && vox.voices) || {};
     voicesAvailable = !!(vox && vox.available);
-    for (const d of devs) $("input").add(new Option(d.name + (d.default ? " (default)" : ""), String(d.id)));
-    if (settings.input != null) $("input").value = String(settings.input);
+    fillInputs(devs, settings.inputName, settings.input);
     fillChannels(settings.channel);
     $("input").addEventListener("change", () => fillChannels(null));
+    $("input").addEventListener("pointerdown", refreshInputs);
+    $("input").addEventListener("focus", refreshInputs);
+    window.addEventListener("focus", refreshInputs);   // back to the app after plugging something in
     $("mt").value = settings.mt || "nllb";
     $("model").value = choiceFor(settings.model);
     $("churchWords").checked = settings.churchWords !== false;

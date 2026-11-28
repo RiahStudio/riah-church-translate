@@ -6,6 +6,7 @@
 <title>Riah Church Translate · live in the browser</title>
 <meta name="description" content="Live sermon subtitles and translation, in the browser.">
 <meta name="riah-version" content="dev">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="screen/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="screen/vendor/fonts/fonts.css">
 <link rel="stylesheet" href="screen/vendor/riah-interface.css">
@@ -16,14 +17,14 @@
 <div class="riah-marks" aria-hidden="true">
   <span class="riah-mark riah-mark--tl"></span><span class="riah-mark riah-mark--tr"></span>
   <span class="riah-mark riah-mark--bl"></span><span class="riah-mark riah-mark--br"></span>
-  <span class="riah-slug riah-slug--tl">Live</span>
+  <span class="riah-slug riah-slug--tl">Browser version</span>
   <span class="riah-slug riah-slug--br">RCT · 2026</span>
 </div>
 
 <div class="page">
   <header class="riah-header">
     <span class="riah-lockup"><span class="riah-wordmark">Riah</span> <span class="riah-product-name">Church Translate</span></span>
-    <a class="pill" href="../">Demo</a>
+    <a class="riah-button" href="../">Demo</a>
   </header>
 
   <div class="bar">
@@ -31,39 +32,35 @@
     <span class="riah-status riah-status--revise" id="hiddenChip" hidden>Subtitles hidden</span>
   </div>
 
-  <section class="box notice" id="unsupported" hidden aria-labelledby="unsupported-h">
-    <h2 class="riah-label" id="unsupported-h">This browser can't run it</h2>
+  <section class="box riah-surface notice" id="unsupported" hidden aria-labelledby="unsupported-h">
+    <h2 id="unsupported-h">This browser can't run it</h2>
     <p id="unsupportedWhat"></p>
     <p>Use Chrome or Edge on a computer.</p>
   </section>
 
   <main>
-    <section class="box" aria-label="Service">
+    <section class="box riah-surface" aria-label="Service">
       <div class="row">
-        <span class="riah-label">Languages</span>
         <div class="pair">
-          <label class="field"><span class="riah-label">Spoken</span>
+          <label class="field"><span>Spoken</span>
             <select class="riah-input" id="src"></select></label>
           <button class="riah-button swap-langs" id="swapLangs" type="button" aria-label="Swap the two languages">⇄</button>
-          <label class="field"><span class="riah-label">Into</span>
+          <label class="field"><span>Into</span>
             <select class="riah-input" id="tgt"></select></label>
-          <label class="field"><span class="riah-label">Also into</span>
+          <label class="field also"><span>Also into</span>
             <select class="riah-input" id="tgt2"><option value="">Nothing else</option></select></label>
         </div>
       </div>
 
       <div class="row">
-        <span class="riah-label">Listen to</span>
-        <div class="stack">
-          <div class="pair two">
-            <label class="field"><span class="visually-hidden">Sound input</span>
-              <select class="riah-input" id="input"><option value="">Default microphone</option></select></label>
-            <label class="field" id="channelField" hidden><span class="visually-hidden">Channel</span>
-              <select class="riah-input" id="channel"></select></label>
-          </div>
-          <div class="meter" role="meter" aria-label="Sound level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter">
-            <span id="meterFill"></span>
-          </div>
+        <div class="pair two">
+          <label class="field"><span>Listen to</span>
+            <select class="riah-input" id="input"><option value="">Default microphone</option></select></label>
+          <label class="field" id="channelField" hidden><span>Channel</span>
+            <select class="riah-input" id="channel"></select></label>
+        </div>
+        <div class="meter" role="meter" aria-label="Sound level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter">
+          <span id="meterFill"></span>
         </div>
       </div>
 
@@ -79,9 +76,9 @@
       </div>
     </section>
 
-    <section class="box" aria-labelledby="pv-h">
+    <section class="box riah-surface" aria-labelledby="pv-h">
       <div class="head">
-        <h2 class="riah-label" id="pv-h">Church screen</h2>
+        <h2 id="pv-h">Church screen</h2>
         <div class="actions">
           <button class="riah-button" id="hide" type="button" aria-pressed="false">Hide subtitles</button>
           <button class="riah-button" id="clear" type="button">Clear</button>
@@ -91,9 +88,9 @@
         <iframe src="screen/screen.html" title="Church screen preview" tabindex="-1" id="previewFrame"></iframe>
       </div>
       <div class="pair two">
-        <label class="field"><span class="riah-label">Text size <output id="sizeOut">100%</output></span>
+        <label class="field"><span>Text size <output id="sizeOut">100%</output></span>
           <input type="range" id="fontScale" min="0.6" max="1.6" step="0.05" value="1"></label>
-        <label class="field"><span class="riah-label">Lines</span>
+        <label class="field"><span>Lines</span>
           <select class="riah-input" id="visibleRows">
             <option value="2">2</option><option value="3">3</option><option value="4">4</option>
             <option value="5">5</option><option value="6">6</option>
@@ -107,8 +104,8 @@
       </div>
     </section>
 
-    <section class="box" aria-labelledby="words-h">
-      <h2 class="riah-label" id="words-h">Names to listen for</h2>
+    <section class="box riah-surface" aria-labelledby="words-h">
+      <h2 id="words-h">Names to listen for</h2>
       <textarea class="riah-input" id="hints" rows="2" placeholder="Pastor Somchai, Chiang Mai, Nicodemus, Ephesians"></textarea>
       <div class="actions spread">
         <div class="actions">
@@ -121,8 +118,8 @@
       </div>
 
       <details class="more">
-        <summary class="riah-label">More</summary>
-        <label class="field"><span class="riah-label">Speech model</span>
+        <summary>More settings</summary>
+        <label class="field"><span>Speech model</span>
           <select class="riah-input" id="model">
             <option value="">Standard</option>
             <option value="accurate">More accurate (strong graphics card)</option>
@@ -132,12 +129,12 @@
       </details>
     </section>
 
-    <section class="box" id="rehearse" hidden aria-labelledby="rehearse-h">
-      <h2 class="riah-label" id="rehearse-h">Rehearse with a recording</h2>
+    <section class="box riah-surface" id="rehearse" hidden aria-labelledby="rehearse-h">
+      <h2 id="rehearse-h">Rehearse with a recording</h2>
       <div class="pair two">
-        <label class="field"><span class="riah-label">Recording</span>
+        <label class="field"><span>Recording</span>
           <input class="riah-input" type="file" id="rehearseFile" accept="audio/*,video/*"></label>
-        <label class="field"><span class="riah-label">Speed</span>
+        <label class="field"><span>Speed</span>
           <select class="riah-input" id="rehearseSpeed">
             <option value="1">As spoken</option><option value="2">Twice as fast</option>
           </select></label>

@@ -23,15 +23,15 @@
 <div class="page">
   <header class="riah-header">
     <span class="riah-lockup"><span class="riah-wordmark">Riah</span> <span class="riah-product-name">{{product}}</span></span>
-    <a class="pill" href="/churchtranslate/live/">Try it live</a>
+    <a class="riah-button" href="/churchtranslate/live/">Try it live</a>
   </header>
 
-  <main>
-    <div class="bar">
-      <span class="riah-status">Demo · recorded sermon</span>
-      <button type="button" class="pill" id="restart">Start over</button>
-    </div>
+  <div class="bar">
+    <span class="riah-status">Demo · recorded sermon</span>
+    <button type="button" class="riah-button" id="restart">Start over</button>
+  </div>
 
+  <main>
     <h1>Live Thai subtitles for an English sermon.</h1>
 
     <section class="get" aria-label="Download the app">
@@ -54,26 +54,25 @@
         <button type="button" class="riah-button exit" id="exit">Exit</button>
       </div>
       <div class="controls">
-        <div class="langs" role="group" aria-labelledby="langs-label">
-          <span class="riah-label" id="langs-label">On screen</span>
+        <div class="langs" role="group" aria-label="Languages on screen">
           <button type="button" class="toggle" data-lang="en" aria-pressed="true">English</button>
           <button type="button" class="toggle" data-lang="th" aria-pressed="true"><span lang="th">ไทย</span> Thai</button>
           <button type="button" class="toggle" data-lang="zh" aria-pressed="false"><span lang="zh">中文</span> Chinese</button>
         </div>
-        <button type="button" class="riah-button riah-button--primary" id="full">Full screen</button>
+        <button type="button" class="riah-button" id="full">Full screen</button>
       </div>
       <p class="caption" id="caption" aria-live="polite"></p>
     </section>
 
-    <ul class="rows" aria-label="About the app">
-      <li><span class="riah-label">Try it</span><span>In Chrome or Edge, free, for English sermons.</span></li>
-      <li><span class="riah-label">App</span><span>Free and open source, for the church's Mac or Windows PC. The button at the top picks the right one.</span></li>
-      <li><span class="riah-label">Offline</span><span>The app needs no internet during the service.</span></li>
-      <li><span class="riah-label">Slides</span><span>The app can sit as a bar under the slides.</span></li>
-      <li><span class="riah-label">Sound</span><span>The sound desk's USB, or any microphone.</span></li>
-      <li><span class="riah-label">Stuck</span><span>Press Restart next to Stop. Still wrong: More settings, then Send a problem report.</span></li>
-      <li><span class="riah-label">Notes</span><span>Add sermon notes and it listens for the names in them.</span></li>
-      <li><span class="riah-label">Quality</span><span>Machine translation: good to follow along, not word-perfect.</span></li>
+    <ul class="rows riah-surface" aria-label="About the app">
+      <li><strong>Try it</strong><span>In Chrome or Edge, free, for English sermons.</span></li>
+      <li><strong>App</strong><span>Free and open source, for the church's Mac or Windows PC.</span></li>
+      <li><strong>Offline</strong><span>The app needs no internet during the service.</span></li>
+      <li><strong>Slides</strong><span>The app can sit as a bar under the slides.</span></li>
+      <li><strong>Sound</strong><span>The sound desk's USB, or any microphone.</span></li>
+      <li><strong>Stuck</strong><span>Press Restart next to Stop. Still wrong: More settings, then Send a problem report.</span></li>
+      <li><strong>Notes</strong><span>Add sermon notes and it listens for the names in them.</span></li>
+      <li><strong>Quality</strong><span>Machine translation: good to follow along, not word-perfect.</span></li>
     </ul>
   </main>
 

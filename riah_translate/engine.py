@@ -82,6 +82,9 @@ def retry_note(e: Exception, wait: int) -> str:
     if isinstance(e, DownloadFailed):
         return f"{e} Trying again in {wait} s."
     name, text = e.__class__.__name__, str(e)
+    if name == "InputMissing":
+        return (f"Waiting for “{getattr(e, 'name', 'the sound input')}” to be plugged in (trying again in {wait} s). "
+                "To use another input, press Stop and pick it under Listen to.")
     if name == "PortAudioError" or "PortAudio" in text or "InputStream" in text:
         return f"Lost the sound input. Reconnecting in {wait} s…"
     if isinstance(e, MemoryError) or "out of memory" in text.lower():
@@ -466,7 +469,9 @@ class Engine:
         # A new engine process carrying on an interrupted service (isolate.py) continues the numbering the
         # screens already count by; a fresh service starts from the top.
         resume = cfg.get("resume") or {}
-        self.seg = int(resume.get("seg", 0))
+        # A Start after Stop (without Clear) carries on after the lines still on the screen, so a new
+        # line's draft can never land on an old line with the same number.
+        self.seg = int(resume.get("seg", cfg.get("first_seg") or 0))
         self.next_id = int(resume.get("next_id", int(time.time() * 1000)))
         self._live = False
         _contained("reset the Bible", self._reset_verses)
@@ -531,7 +536,7 @@ class Engine:
                 where = "Playing a recording as if it were live."
             else:
                 from .audio import MicSource
-                source = MicSource(cfg.get("input"), cfg.get("channel")).start()
+                source = MicSource(cfg.get("input"), cfg.get("channel"), cfg.get("inputName")).start()
                 where = "Listening."
             where += f" Speech model: {model_name}."
             from .audio import AutoLevel
@@ -558,7 +563,7 @@ class Engine:
             def reopen_input():              # for Restart, on its own thread (see the loop)
                 try:
                     from .audio import MicSource
-                    fresh_source = MicSource(cfg.get("input"), cfg.get("channel")).start()
+                    fresh_source = MicSource(cfg.get("input"), cfg.get("channel"), cfg.get("inputName")).start()
                 except Exception:
                     _log_fault("reopen the sound input")
                     swap["busy"] = False

@@ -27,7 +27,7 @@ from .models import app_data_dir, use_app_model_dir
 from .server import Api, serve
 from .transcript import Transcript
 
-SETTINGS_DEFAULTS = dict(src="en", tgts=["th"], input=None, channel=None, mt="nllb", model=None, beam=1, churchWords=True,
+SETTINGS_DEFAULTS = dict(src="en", tgts=["th"], input=None, inputName=None, channel=None, mt="nllb", model=None, beam=1, churchWords=True,
                          llmModel="qwen3:8b", llmUrl="http://127.0.0.1:11434", voice={},
                          crashReports=False)    # off until someone ticks it on this computer (report.py)
 DISPLAY_KEYS = {"fontScale", "swap", "labels", "visibleRows", "wakeLock", "showSrc", "hidden", "layout"}
@@ -84,6 +84,8 @@ def _lan_ip() -> str:
 
 
 class Settings:
+    _save_lock = threading.Lock()         # two buttons pressed together: one save at a time
+
     def __init__(self):
         self.path = app_data_dir() / "settings.json"
         self.gpath = app_data_dir() / "glossary.json"
@@ -102,13 +104,14 @@ class Settings:
         """Remember the settings for next time. Never stops anything: a full or locked disk costs the
         remembering, not the Start. Each file is written whole and then swapped in, so the app being
         closed (or the power going) mid-write can't leave half a file behind."""
-        for p, data in ((self.path, self.data), (self.gpath, self.glossary)):
-            tmp = p.with_name(p.name + ".new")
-            try:
-                tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-                os.replace(tmp, p)
-            except OSError as e:
-                print(f"Settings not saved ({p.name}): {e}", flush=True)
+        with Settings._save_lock:
+            for p, data in ((self.path, self.data), (self.gpath, self.glossary)):
+                tmp = p.with_name(p.name + ".new")
+                try:
+                    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+                    os.replace(tmp, p)
+                except Exception as e:    # a full disk, a locked file, a value changing mid-write
+                    print(f"Settings not saved ({p.name}): {e}", flush=True)
 
 
 class App(Api):
@@ -119,12 +122,15 @@ class App(Api):
         for k, a in (("src", args.src), ("tgts", args.tgt), ("model", args.model), ("mt", args.mt), ("input", args.input)):
             if a is not None:
                 s[k] = a
+        if args.input is not None:
+            s["inputName"] = None                   # a number given here is that input, whatever its name
         if args.channel is not None:
             s["channel"] = args.channel - 1
         s["channel"] = clean_channel(s.get("channel"))
         s["tgts"] = clean_tgts(s["src"], s["tgts"])
         # On the church computer (Mac or PC) the display stays awake while live unless that's switched off.
-        display = dict(dict(wakeLock=sys.platform in ("darwin", "win32")), **(s.get("display") or {}))
+        saved = s.get("display")
+        display = dict(dict(wakeLock=sys.platform in ("darwin", "win32")), **(saved if isinstance(saved, dict) else {}))
         self.hub = Hub(display=display, langs=dict(src=s["src"], tgts=s["tgts"]))
         self.engine = make_engine(self.hub, isolate=not args.no_isolate,
                                   log=str(app_data_dir() / "riah-engine.log"))
@@ -185,10 +191,18 @@ class App(Api):
     def start(self, body):
         # Checked on a copy first: a value that is refused must not stay behind and spoil the next Start.
         s = dict(self.settings.data)
-        for k in ("src", "tgts", "input", "channel", "mt", "model", "llmModel", "llmUrl", "churchWords", "voice"):
+        for k in ("src", "tgts", "input", "inputName", "channel", "mt", "model", "llmModel", "llmUrl", "churchWords",
+                  "voice"):
             if k in body:
                 s[k] = body[k]
         s["channel"] = clean_channel(s.get("channel"))
+        # The input is found by its name (its number changes when anything is plugged in or out).
+        if not isinstance(s.get("inputName"), str) or not s["inputName"].strip() or len(s["inputName"]) > 300:
+            s["inputName"] = None
+        if not isinstance(s.get("input"), int) or isinstance(s.get("input"), bool):
+            s["input"] = None
+        if not isinstance(s.get("voice"), dict):
+            s["voice"] = {}
         if not str(s.get("llmUrl") or "http://").lower().startswith(("http://", "https://")):
             raise ValueError("The local AI address must start with http:// or https://")
         if s["src"] not in LANGS:
@@ -198,7 +212,8 @@ class App(Api):
         s = self.settings.data
         self.settings.save()
         self.hub.publish(dict(type="langs", src=s["src"], tgts=s["tgts"]))
-        cfg = dict(s, glossary=self._glossary(), device=self.args.device, file=self.args.file)
+        cfg = dict(s, glossary=self._glossary(), device=self.args.device, file=self.args.file,
+                   first_seg=self.hub.next_seg())
         self.engine.start(cfg)
         try:                              # the record is a bonus: it never stops the subtitles
             self.transcript.begin(s["src"], s["tgts"])

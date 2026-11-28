@@ -1,4 +1,6 @@
-/* The browser version's operator page: one ruled column like Riah Usage, on the Riah kit. */
+/* The browser version's operator page. Riah Usage's shape: one centered 520px column between fine
+   rules, the lockup on the 2px ink rule, a status line under it, then one surface per section.
+   Everything else is the Riah kit and its seven sizes. */
 html, body {
   margin: 0;
   min-height: 100%;
@@ -15,9 +17,9 @@ html, body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  max-width: 760px;
+  max-width: 520px;
   margin: 0 auto;
-  padding: 16px 16px 0;
+  padding: 0 16px;
   border-left: 1px solid var(--riah-rule);
   border-right: 1px solid var(--riah-rule);
 }
@@ -26,87 +28,66 @@ main { flex: 1; display: grid; gap: 12px; align-content: start; }
 
 :focus-visible { outline: 2px solid var(--riah-pink); outline-offset: 2px; }
 
-/* Small Mono caps pill, as in the Usage header. */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--riah-rule-strong);
-  border-radius: 999px;
-  color: var(--riah-body);
-  background: transparent;
-  font: 700 var(--riah-text-label)/1 var(--riah-font-data);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color var(--riah-speed) ease, color var(--riah-speed) ease;
-}
-/* The pill stays small to the eye; its hit area is the full 44px. */
-.pill { position: relative; }
-.pill::after { content: ""; position: absolute; inset: -6px 0; }
-.pill:hover { border-color: var(--riah-ink); color: var(--riah-ink); }
-.riah-button[aria-pressed="true"] { border-color: var(--riah-revise); color: var(--riah-revise); }
+.riah-header { padding-top: 12px; }
+a.riah-button { display: inline-flex; align-items: center; box-sizing: border-box; text-decoration: none; }
+.riah-button:disabled { opacity: 0.55; cursor: default; }
+.riah-button:disabled:hover { border-color: var(--riah-rule); background: transparent; }
+.riah-button--primary:disabled:hover { border-color: var(--riah-ink); background: var(--riah-ink); opacity: 0.55; }
+/* "Hide subtitles" while they are hidden: pressed in ink (the amber chip by the status says why). */
+.riah-button[aria-pressed="true"] { border-color: var(--riah-ink); background: var(--riah-surface-raised); }
 
-.bar { display: flex; align-items: center; gap: 16px; margin: 12px 0; }
+/* The status line, as under the Usage header. */
+.bar { display: flex; align-items: center; gap: 16px; padding: 8px 0 12px; }
 
-/* ---------------------------------------------------------------- boxes and rows */
+/* ---------------------------------------------------------------- one surface per section */
 .box {
   display: grid;
   gap: 12px;
   padding: 16px;
   min-width: 0;
-  border: 1px solid var(--riah-rule);
-  border-radius: 8px;
-  background: var(--riah-surface);
 }
-.box h2 { margin: 0; }
+.box h2 { margin: 0; color: var(--riah-ink); font: 600 var(--riah-text-lead)/1.2 var(--riah-font-ui); }
 .box p { margin: 0; color: var(--riah-body); font-size: var(--riah-text-small); }
 
-.notice { margin-bottom: 12px; border-color: var(--riah-revise); }
+.notice { margin-bottom: 12px; }
 
-.row {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-}
+.row { display: grid; gap: 8px; min-width: 0; }
 .row + .row { padding-top: 12px; border-top: 1px solid var(--riah-rule); }
-.row.go { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
-.stack { display: grid; gap: 8px; min-width: 0; }
-
+/* Spoken ⇄ Into on one line, a second language under them. */
 .pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
   align-items: end;
   gap: 8px;
 }
+.pair > .also { grid-column: 1 / -1; }
 .pair.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .pair.two:has(> [hidden]) { grid-template-columns: minmax(0, 1fr); }
 
 .field { display: grid; gap: 4px; min-width: 0; }
-.field output { margin-left: 4px; color: var(--riah-body); }
+.field > span { color: var(--riah-body); font: 500 var(--riah-text-small)/1.3 var(--riah-font-ui); }
+.field output { margin-left: 4px; color: var(--riah-ink); }
 
 .riah-input {
   box-sizing: border-box;
   width: 100%;
   min-height: 44px;
-  padding: 0.6rem 0.75rem;
+  padding: 8px 12px;
   border: 1px solid var(--riah-rule-strong);
   border-radius: var(--riah-radius-control);
   background: var(--riah-surface-raised);
   color: var(--riah-ink);
   font: 500 var(--riah-text-body)/1.3 var(--riah-font-ui);
+  transition: border-color var(--riah-speed) ease;
 }
+.riah-input:hover { border-color: var(--riah-body); }
+.riah-input:disabled:hover { border-color: var(--riah-rule-strong); }
 textarea.riah-input { resize: vertical; line-height: 1.45; }
 select.riah-input:disabled { opacity: 0.55; }
-input[type="file"].riah-input { padding: 0.5rem 0.6rem; font-size: var(--riah-text-small); }
+input[type="file"].riah-input { padding: 8px; font-size: var(--riah-text-small); }
 
 .swap-langs { width: 44px; padding: 0; font-size: var(--riah-text-lead); }
 
@@ -115,7 +96,7 @@ input[type="file"].riah-input { padding: 0.5rem 0.6rem; font-size: var(--riah-te
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .actions.spread { justify-content: space-between; }
-.start { min-width: 132px; font-size: var(--riah-text-body); }
+.start { min-width: 128px; font-size: var(--riah-text-body); }
 
 .detail:empty, .lag:empty { display: none; }
 .lag { color: var(--riah-dim); font: 400 var(--riah-text-label)/1.4 var(--riah-font-data); letter-spacing: 0.04em; }
@@ -130,7 +111,7 @@ input[type="file"].riah-input { padding: 0.5rem 0.6rem; font-size: var(--riah-te
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border: 1px solid var(--riah-rule);
-  border-radius: 5px;
+  border-radius: 8px;
   background: #000;
 }
 .preview iframe {
@@ -150,16 +131,17 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
 .check {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 44px;
   color: var(--riah-ink);
   font-size: var(--riah-text-small);
   cursor: pointer;
 }
-.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--riah-ink); }
+.check:hover { color: var(--riah-body); }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--riah-ink); }
 
 /* Sermon notes and saved words */
-.file-pick { display: inline-flex; align-items: center; box-sizing: border-box; cursor: pointer; }
+.file-pick { display: inline-flex; align-items: center; box-sizing: border-box; }
 .file-pick:has(+ input:focus-visible) { outline: 2px solid var(--riah-pink); outline-offset: 2px; }
 .said { color: var(--riah-body); font-size: var(--riah-text-small); }
 .linkish {
@@ -172,6 +154,7 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
   text-decoration: underline;
   cursor: pointer;
 }
+.linkish:hover { color: var(--riah-ink); }
 
 .visually-hidden {
   position: absolute;
@@ -185,9 +168,30 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
   white-space: nowrap;
 }
 
-.more { display: grid; gap: 12px; padding-top: 12px; border-top: 1px solid var(--riah-rule); }
-.more summary { display: flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
-.more[open] { gap: 12px; }
+.more { display: grid; gap: 12px; padding-top: 4px; border-top: 1px solid var(--riah-rule); }
+.more summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--riah-ink);
+  font: 600 var(--riah-text-small)/1 var(--riah-font-ui);
+  cursor: pointer;
+  list-style: none;
+}
+.more summary::-webkit-details-marker { display: none; }
+/* A small chevron that turns when the settings are open. */
+.more summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--riah-speed) ease;
+}
+.more[open] summary::before { transform: rotate(45deg); }
+.more summary:hover { color: var(--riah-body); }
 
 .foot {
   display: flex;
@@ -196,20 +200,18 @@ input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: va
   margin: 16px -16px 0;
   padding: 12px 16px;
 }
-.foot a { display: inline-block; margin: -14px 0; padding: 14px 0; color: var(--riah-body); text-decoration: none; }
+.foot { text-transform: none; letter-spacing: 0.04em; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; color: var(--riah-body); text-decoration: none; }
 .foot a:hover { color: var(--riah-ink); }
 
-@media (max-width: 640px) {
-  .row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  .pair > :last-child:not(:only-child) { grid-column: 1 / -1; }
-  .pair.two > :last-child { grid-column: auto; }
+/* A phone: the column is the whole screen. */
+@media (max-width: 560px) {
+  .page { border: 0; }
+}
+@media (max-width: 400px) {
   .checks { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill, .meter > span, .dl > span { transition: none; }
+  .riah-input, .meter > span, .dl > span, .more summary::before { transition: none; }
 }
-
-/* The corner labels only where the margin beside the column has room for them. */
-@media (max-width: 1199px) { .riah-slug { display: none; } }

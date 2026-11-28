@@ -5,12 +5,76 @@ Everything is converted to 16 kHz mono float32, which is what Whisper wants.
 from __future__ import annotations
 
 import queue
+import re
 import threading
 import time
+import weakref
 
 import numpy as np
 
 SR = 16000
+
+# PortAudio only learns which sound devices exist when it starts, so a microphone or sound board
+# plugged in later stays invisible until its device list is refreshed. A refresh closes every sound
+# stream this process has open, so: everything that opens, writes to or closes a stream holds
+# PA_LOCK while it does, a refresh never happens while a live input is open (it would cut the
+# sermon), and the spoken translation (HOLDERS) lets go of its outputs first and reopens them on
+# its next line.
+PA_LOCK = threading.RLock()
+HOLDERS: list = []        # objects with drop_streams(): called under PA_LOCK just before a refresh
+_live_inputs = weakref.WeakSet()   # inputs with a stream open (weak: one dropped without Stop can't block refreshes)
+
+
+def refresh_devices() -> bool:
+    """See devices plugged in or out since PortAudio started. False when it couldn't (a live input
+    is open in this process, or PortAudio refused), and the old list stays."""
+    with PA_LOCK:
+        if any(m.stream is not None for m in list(_live_inputs)):
+            return False
+        try:
+            import sounddevice as sd
+            for h in list(HOLDERS):
+                try:
+                    h.drop_streams()
+                except Exception:
+                    pass
+            sd._terminate()
+            sd._initialize()
+            return True
+        except Exception:
+            return False
+
+
+def bare_name(name: str) -> str:
+    """A device's name without the number Windows adds when it is plugged into another USB port
+    ("Microphone (2- USB Audio)" is the same board as "Microphone (USB Audio)")."""
+    return re.sub(r"\s+", " ", re.sub(r"\b\d+- ", "", name or "")).strip().lower()
+
+
+def find_device(sd, name: str, kind: str = "input"):
+    """The device number for a device's name now, or None if it isn't connected. Numbers shift when
+    anything is plugged in or out; names don't. Prefers the driver the system default uses (Windows
+    lists each device once per driver)."""
+    key = "max_input_channels" if kind == "input" else "max_output_channels"
+    devs = [(i, d) for i, d in enumerate(sd.query_devices()) if d[key] > 0]
+    try:
+        default = sd.default.device[0 if kind == "input" else 1]
+        host = sd.query_devices(default)["hostapi"] if default is not None and default >= 0 else None
+    except Exception:
+        host = None
+    for same in (lambda n: n == name, lambda n: bare_name(n) == bare_name(name)):
+        hits = [(i, d) for i, d in devs if same(d["name"])]
+        if hits:
+            return next((i for i, d in hits if d["hostapi"] == host), hits[0][0])
+    return None
+
+
+class InputMissing(RuntimeError):
+    """The sound input the operator picked isn't connected (yet)."""
+
+    def __init__(self, name):
+        super().__init__(f"sound input not connected: {name}")
+        self.name = name
 
 
 def resample(x: np.ndarray, sr: int) -> np.ndarray:
@@ -29,26 +93,34 @@ def resample(x: np.ndarray, sr: int) -> np.ndarray:
     return np.interp(np.arange(n_out) * ratio, np.arange(len(x)), x).astype(np.float32)
 
 
-def list_input_devices():
+def list_input_devices(fresh: bool = True):
+    """The inputs the operator can pick. Fresh: includes one plugged in since the app started."""
+    if fresh:
+        refresh_devices()
     try:
         import sounddevice as sd
-        default_in = sd.default.device[0] if sd.default.device else None
-        # Windows lists each microphone once per audio driver (MME, DirectSound, WASAPI...); show only
-        # the driver the system default uses. A Mac has one driver, so nothing changes there.
-        try:
-            host = sd.query_devices(default_in)["hostapi"] if default_in is not None and default_in >= 0 else None
-        except Exception:
-            host = None
-        out = []
-        for i, d in enumerate(sd.query_devices()):
-            # "Microsoft Sound Mapper" is Windows' stand-in for the default microphone, already offered.
-            if (d["max_input_channels"] > 0 and (host is None or d["hostapi"] == host)
-                    and not d["name"].startswith("Microsoft Sound Mapper")):
-                out.append(dict(id=i, name=d["name"], channels=d["max_input_channels"],
-                                default=(i == default_in)))
-        return out
+        with PA_LOCK:
+            return _inputs(sd)
     except Exception as e:  # PortAudio missing, no permission, etc.
         return [dict(id=None, name=f"No input devices ({e.__class__.__name__}: {e})", channels=0, default=True)]
+
+
+def _inputs(sd):
+    default_in = sd.default.device[0] if sd.default.device else None
+    # Windows lists each microphone once per audio driver (MME, DirectSound, WASAPI...); show only
+    # the driver the system default uses. A Mac has one driver, so nothing changes there.
+    try:
+        host = sd.query_devices(default_in)["hostapi"] if default_in is not None and default_in >= 0 else None
+    except Exception:
+        host = None
+    out = []
+    for i, d in enumerate(sd.query_devices()):
+        # "Microsoft Sound Mapper" is Windows' stand-in for the default microphone, already offered.
+        if (d["max_input_channels"] > 0 and (host is None or d["hostapi"] == host)
+                and not d["name"].startswith("Microsoft Sound Mapper")):
+            out.append(dict(id=i, name=d["name"], channels=d["max_input_channels"],
+                            default=(i == default_in)))
+    return out
 
 
 class AutoLevel:
@@ -93,12 +165,14 @@ class MicSource:
 
     QUIET_SEC = 2.0     # no audio at all for this long: the input is gone
 
-    def __init__(self, device=None, channel: int | None = None):
+    def __init__(self, device=None, channel: int | None = None, name: str | None = None):
         self.device, self.channel = device, channel
         self.q: queue.Queue = queue.Queue()
         self.stream = None
         self.realtime = True
-        self.name = None              # the input's name, to find it again if its number changes
+        # The input's name: it is found by name every time it opens, because the numbers shift when
+        # anything is plugged in or out. No name (and no number) is the system's default input.
+        self.name = name or None
         self.last = time.monotonic()  # when audio last arrived
         self.reconnecting = False
         self.next_try = 0.0
@@ -109,21 +183,19 @@ class MicSource:
 
     def _open(self, first=False):
         import sounddevice as sd
-        device = self.device
-        if not first:
-            try:                      # forget the old device list, or a re-plugged input stays invisible
-                sd._terminate()
-                sd._initialize()
-            except Exception:
-                pass
+        with PA_LOCK:
+            refresh_devices()         # a board plugged in since the app started; refused while another input is live
+            device = self.device
             if self.name is not None:
-                found = [i for i, d in enumerate(sd.query_devices())
-                         if d["name"] == self.name and d["max_input_channels"] > 0]
-                if found:
-                    device = found[0]
-        info = sd.query_devices(device, "input")
-        if first:
-            self.name = info["name"] if self.device is not None else None
+                device = find_device(sd, self.name, "input")
+                if device is None:    # never a different input in its place: wait for this one
+                    raise InputMissing(self.name)
+            info = sd.query_devices(device, "input")
+            if self.name is None and device is not None:
+                self.name = info["name"]
+            self._start_stream(sd, device, info)
+
+    def _start_stream(self, sd, device, info):
         self.sr = int(info["default_samplerate"])
         have = int(info["max_input_channels"]) or 1
         channel = self.channel if self.channel is not None and 0 <= self.channel < have else None
@@ -135,9 +207,15 @@ class MicSource:
             x = indata[:, channel] if channel is not None else indata[:, :2].mean(axis=1)
             self.q.put(resample(np.asarray(x, dtype=np.float32), self.sr))
 
-        self.stream = sd.InputStream(device=device, channels=chans, samplerate=self.sr,
-                                     dtype="float32", blocksize=int(self.sr * 0.1), callback=cb)
-        self.stream.start()
+        st = sd.InputStream(device=device, channels=chans, samplerate=self.sr,
+                            dtype="float32", blocksize=int(self.sr * 0.1), callback=cb)
+        try:
+            st.start()
+        except Exception:
+            st.close(ignore_errors=True)
+            raise
+        self.stream = st
+        _live_inputs.add(self)
         self.last = time.monotonic()
 
     def read(self, timeout=0.2):
@@ -163,17 +241,19 @@ class MicSource:
         try:
             self._open()
             print(f"sound input reopened: {self.name or 'default input'}", flush=True)
-        except Exception as e:      # not back yet: try again in a moment
+        except Exception as e:      # not back yet (or not plugged back in): try again in a moment
             print(f"sound input not back yet ({e.__class__.__name__}: {e})", flush=True)
 
     def _close(self):
-        s, self.stream = self.stream, None
-        if s is not None:
-            try:
-                s.abort(ignore_errors=True)
-                s.close(ignore_errors=True)
-            except Exception:
-                pass
+        with PA_LOCK:
+            s, self.stream = self.stream, None
+            _live_inputs.discard(self)
+            if s is not None:
+                try:
+                    s.abort(ignore_errors=True)
+                    s.close(ignore_errors=True)
+                except Exception:
+                    pass
 
     def stop(self):
         self._close()

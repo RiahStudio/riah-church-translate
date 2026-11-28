@@ -68,6 +68,14 @@ class Hub:
             except Exception:
                 pass
 
+    def next_seg(self) -> int:
+        """The number a new service's first line gets: after every line still on the screen."""
+        with self.lock:
+            segs = [l["seg"] for l in self.lines if isinstance(l.get("seg"), int)]
+            if isinstance(self.seg, int):
+                segs.append(self.seg - 1)
+            return max(segs, default=-1) + 1
+
     def _line(self, seg):
         if seg is None:
             return None
