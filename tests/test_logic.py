@@ -993,6 +993,59 @@ def test_recover_keeps_the_clock():
     assert len(tr.audio) == 0
 
 
+def test_whisper_going_round_in_a_loop_never_reaches_the_screen():
+    """On a real 45-minute sermon Whisper once wrote "No." 330 times in place of half a minute of
+    what the preacher said: 15 lines of it on the church screen, and the translations a minute
+    behind. The lines read back to it as its prompt set it off, so such a pass is heard again with
+    the plain opening prompt (punctuation kept), then with a little randomness, and his real words
+    come through; if it still loops, that pass shows nothing. Real repetition is left alone."""
+    import types
+    import numpy as np
+    from riah_translate.asr import SR, StreamingTranscriber, Word, _loops
+
+    said = "Have you thought about it? Sodom and Gomorrah is God's act of mercy. Let me explain to you."
+
+    class Whisper:
+        def __init__(self, loops_on):
+            self.loops_on, self.calls = loops_on, []
+
+        def transcribe(self, audio, temperature=0.0, initial_prompt=None, **kw):
+            self.calls.append((temperature, initial_prompt))
+            ws = ["No."] * 220 if self.loops_on(temperature, initial_prompt or "") else said.split()
+            step = len(audio) / SR / len(ws)
+            words = [types.SimpleNamespace(start=k * step, end=(k + 0.8) * step, word=" " + w) for k, w in enumerate(ws)]
+            return [types.SimpleNamespace(no_speech_prob=0.0, avg_logprob=-0.2, text=" ".join(ws), words=words)], None
+
+    def run(loops_on):
+        tr = StreamingTranscriber(Whisper(loops_on), "en", hints="Pastor Tan")
+        tr.history.extend(["Are you bothered when you read Sodom and Gomorrah?", "What God did, everybody died?"])
+        tr._silent_tail_sec = lambda: 0.0
+        tr.push(np.full(8 * SR, 0.2, dtype=np.float32))
+        lines = tr.step()[0] + tr.step()[0] + tr.step(final=True)[0]
+        return tr, " ".join(ln["text"] for ln in lines)
+
+    # Set off by the prompt: the plain prompt, with no randomness, hears him right.
+    tr, shown = run(lambda temp, prompt: "everybody died" in prompt)
+    assert "No." not in shown and "act of mercy" in shown and "explain to you" in shown, shown
+    assert tr.loops >= 1 and all(t == 0.0 for t, _ in tr.model.calls), tr.model.calls
+    assert any(p.startswith("Pastor Tan Good morning") for _, p in tr.model.calls)   # the operator's words stay
+    assert "No." not in " ".join(tr.history)           # the loop never becomes the next pass's prompt
+
+    # Loops whatever the prompt: a little randomness gets it out.
+    tr, shown = run(lambda temp, prompt: temp == 0.0)
+    assert "No." not in shown and "act of mercy" in shown, shown
+    assert 0.2 in [t for t, _ in tr.model.calls]
+
+    # Stuck for good: nothing on the screen rather than junk.
+    tr, shown = run(lambda temp, prompt: True)
+    assert shown == "" and "No." not in " ".join(tr.history), shown
+
+    w = lambda text: [Word(k, k + 0.5, " " + t) for k, t in enumerate(text.split())]
+    assert not _loops(w("Holy, holy, holy is the Lord God Almighty, who was and is and is to come. "
+                        "Holy, holy, holy. No, no, no, no. Amen, amen, amen. Say it with me, God is good."))
+    assert not _loops(w("No. " * 23)) and _loops(w("No. " * 24))   # a short "no, no, no" is speech
+
+
 def test_voice_keeps_the_newest_line():
     """Spoken translation: when speech falls behind a fast speaker the OLDEST waiting line is
     dropped, never the newest (a person needs the latest sentence, not a backlog)."""

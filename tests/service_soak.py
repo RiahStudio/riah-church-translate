@@ -146,10 +146,25 @@ def main():
     if gaps and gaps[0][0] > 45:
         problems.append(f"the screen went {gaps[0][0]:.0f} s without a line")
 
+    # A blank translation is right when it's the rest of a Bible verse already shown whole, with its
+    # reference, on one of the lines just above (verses.py: "continued", nothing new to show).
+    order = sorted(lines, key=lambda i: lines[i]["seg"])
+    VERSE = re.compile(r"[(（][^()（）]*\d+:\d+")
+
+    def verse_above(i, lang):
+        k = order.index(i)
+        return any(VERSE.search((trans.get((j, lang)) or {}).get("dst") or "") for j in order[max(0, k - 4):k])
+
     for lang in a.to:
-        missing = [i for i in lines if (i, lang) not in trans or not trans[(i, lang)]["dst"].strip()]
+        blank = [i for i in lines if (i, lang) in trans and not trans[(i, lang)]["dst"].strip()]
+        continued = [i for i in blank if verse_above(i, lang)]
+        if continued:
+            print(f"{lang}: {len(continued)} lines left blank as the rest of a verse already on screen")
+        missing = [i for i in lines if ((i, lang) not in trans or not trans[(i, lang)]["dst"].strip())
+                   and i not in continued]
         pat = SCRIPTS.get(lang)
-        wrong = [i for i in lines if (i, lang) in trans and pat and not re.search(pat, trans[(i, lang)]["dst"])]
+        wrong = [i for i in lines if (i, lang) in trans and pat and i not in continued
+                 and not re.search(pat, trans[(i, lang)]["dst"])]
         lags = [trans[(i, lang)]["lag"] for i in lines if (i, lang) in trans]
         print(f"{lang}: {len(lines) - len(missing)}/{len(lines)} lines translated, {len(wrong)} not in {lang} script")
         if len(missing) > max(2, len(lines) // 100):

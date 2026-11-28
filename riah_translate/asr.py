@@ -78,6 +78,15 @@ def _sounds_like(a: str, b: str) -> bool:
     return len(a) == len(b) >= 4 and sum(x != y for x, y in zip(a, b)) == 1
 
 
+def _loops(words: list[Word]) -> bool:
+    """Whisper went round in a loop: a long pass made of very few different words. On a real
+    sermon it wrote "No." 330 times in place of half a minute of what the preacher said, and the
+    translations fell a minute behind working through it. The browser version drops these too
+    (asr-worker.js, "loop"). Real speech, even "Holy, holy, holy", is far more varied than this."""
+    seen = [n for n in (_norm(w.text) for w in words) if n]
+    return len(seen) >= 24 and len(set(seen)) < 0.3 * len(seen)
+
+
 def _drop_repeats(words: list[Word]) -> list[Word]:
     """For the dimmed partial only: Whisper sometimes says a phrase twice ("good people. people.")."""
     out: list[Word] = []
@@ -155,6 +164,7 @@ class StreamingTranscriber:
         self.sentence_open = False      # the last finished line stopped mid-sentence
         self.last_word: Word | None = None   # last word of the last finished line
         self.last_transcribe_sec = 0.0
+        self.loops = 0                  # passes where Whisper went round in a loop (heard again)
         self._vad = None
 
     # ------------------------------------------------------------------ audio in
@@ -249,10 +259,39 @@ class StreamingTranscriber:
 
     def _transcribe(self) -> list[Word]:
         t0 = time.perf_counter()
+        words = self._hear(0.0, self._prompt())
+        if _loops(words):
+            # The last lines, read back to Whisper as its prompt, set it off (a run of questions,
+            # and it "answered" No. No. No.). Hear it again with the plain opening prompt, which
+            # also keeps the punctuation; only if that loops too, with a little randomness, which
+            # is Whisper's own way out (it costs the punctuation, so it comes second). Still looping:
+            # this pass shows nothing, and the audio moves on.
+            self.loops += 1
+            print(f"speech model went round in a loop at {self.offset:.0f}s; hearing it again", flush=True)
+            self.history.clear()
+            for temperature in (0.0, 0.2):
+                words = self._hear(temperature, self._prompt())
+                if not _loops(words):
+                    break
+            else:
+                words = []
+        self.last_transcribe_sec = time.perf_counter() - t0
+        return words
+
+    # English never needs more than about 8 Whisper tokens a second, even fast and full of numbers
+    # ("John 3:16"). A loop writes until it hits the limit, so the limit sets how long one costs.
+    # Kept under 448 minus Whisper's longest prompt (224), which faster-whisper refuses to exceed.
+    # The floor leaves room for a loop in a short stretch to grow past 24 words, so _loops sees it.
+    TOKENS_PER_SEC, MIN_TOKENS, MAX_TOKENS = 12, 64, 200
+
+    def _hear(self, temperature: float, prompt) -> list[Word]:
+        cap = None
+        if self.language == "en":
+            cap = min(self.MAX_TOKENS, int(self.TOKENS_PER_SEC * len(self.audio) / SR) + self.MIN_TOKENS)
         segments, _ = self.model.transcribe(
             self.audio, language=self.language, task="transcribe", beam_size=self.beam_size,
-            word_timestamps=True, condition_on_previous_text=False, initial_prompt=self._prompt(),
-            temperature=0.0, vad_filter=True,
+            word_timestamps=True, condition_on_previous_text=False, initial_prompt=prompt,
+            temperature=temperature, vad_filter=True, max_new_tokens=cap,
             vad_parameters=dict(min_silence_duration_ms=500, speech_pad_ms=300),
         )
         words = []
@@ -263,7 +302,6 @@ class StreamingTranscriber:
                 continue
             for w in seg.words or []:
                 words.append(Word(w.start + self.offset, w.end + self.offset, w.word))
-        self.last_transcribe_sec = time.perf_counter() - t0
         return words
 
     def _silent_tail_sec(self) -> float:
