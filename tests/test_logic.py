@@ -1043,7 +1043,11 @@ def test_whisper_going_round_in_a_loop_never_reaches_the_screen():
     w = lambda text: [Word(k, k + 0.5, " " + t) for k, t in enumerate(text.split())]
     assert not _loops(w("Holy, holy, holy is the Lord God Almighty, who was and is and is to come. "
                         "Holy, holy, holy. No, no, no, no. Amen, amen, amen. Say it with me, God is good."))
-    assert not _loops(w("No. " * 23)) and _loops(w("No. " * 24))   # a short "no, no, no" is speech
+    assert not _loops(w("No. " * 15)) and _loops(w("No. " * 16))   # a short "no, no, no" is speech
+    assert not _loops(w("Hallelujah! " * 8 + "He is risen. He is risen indeed. He is risen. He is risen indeed."))
+    # The Intel Mac build test, in the quiet after the sermon: too short for the first check.
+    assert _loops(w("Let us pray together before we sing. I'm going to go ahead and see if I can get "
+                    "a little bit of a little bit of a little bit of a little bit of a little bit of a"))
 
 
 def test_voice_keeps_the_newest_line():

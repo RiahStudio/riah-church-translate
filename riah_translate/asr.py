@@ -79,12 +79,23 @@ def _sounds_like(a: str, b: str) -> bool:
 
 
 def _loops(words: list[Word]) -> bool:
-    """Whisper went round in a loop: a long pass made of very few different words. On a real
-    sermon it wrote "No." 330 times in place of half a minute of what the preacher said, and the
-    translations fell a minute behind working through it. The browser version drops these too
-    (asr-worker.js, "loop"). Real speech, even "Holy, holy, holy", is far more varied than this."""
+    """Whisper went round in a loop. Two shapes: a long pass made of very few different words (on a
+    real sermon it wrote "No." 330 times in place of half a minute of what the preacher said, and
+    the translations fell a minute behind working through it), and a phrase said over and over
+    back to back after some real words ("see if I can get a little bit of a little bit of a little
+    bit of a little bit of a", in the quiet after a test sermon). The browser version drops these
+    too (asr-worker.js, "loop"). Real speech repeats far less: "Holy, holy, holy", "no, no, no, no",
+    a line said twice."""
     seen = [n for n in (_norm(w.text) for w in words) if n]
-    return len(seen) >= 24 and len(set(seen)) < 0.3 * len(seen)
+    if len(seen) >= 24 and len(set(seen)) < 0.3 * len(seen):
+        return True
+    for n in range(1, 9):   # the same n words again and again, at least 15 words' worth
+        run = 0
+        for i in range(n, len(seen)):
+            run = run + 1 if seen[i] == seen[i - n] else 0
+            if run >= max(15, 3 * n):
+                return True
+    return False
 
 
 def _drop_repeats(words: list[Word]) -> list[Word]:
