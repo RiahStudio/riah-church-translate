@@ -26,7 +26,9 @@ Riah Translate.
    board's main mix works too (the band comes through). A microphone near a speaker also
    works, with more mistakes. The app evens out the level by itself: a feed that comes in too
    quiet is turned up, a hot one turned down. If the sound drops out (a cable pulled, the board
-   restarted) it keeps trying and picks it back up on its own.
+   restarted) it keeps trying and picks it back up on its own, even in another USB port. It
+   never switches to a different microphone. Plugged the board in after opening the app? Open
+   the **Listen to** list and it's there.
 2. **Open the app once at home.** The first launch downloads the speech and translation
    models (about 2 GB, once). After that it works offline.
 3. **Words box.** Type the names and places the preacher may say this week

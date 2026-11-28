@@ -45,7 +45,8 @@ English sermon → Thai on the projector (Chinese and English optional).
      **Hide subtitles** during songs.
 - [ ] **Level:** the bar on the operator page should move with his voice. The app evens the
       level out by itself; in tests it got the words right at 30 dB too quiet and when
-      clipping, so close is fine. If the sound drops out it reconnects on its own.
+      clipping, so close is fine. If the sound drops out it reconnects on its own, to the same
+      board, even in another USB port.
 - [ ] **Projector:** plug in and set the computer to *extend* the display, not mirror it (Mac:
       System Settings → Displays; Windows: press Windows key + P → Extend). Press **Open church
       screen**: it goes full screen on the projector.
