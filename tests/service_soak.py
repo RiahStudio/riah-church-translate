@@ -163,7 +163,9 @@ def main():
         missing = [i for i in lines if ((i, lang) not in trans or not trans[(i, lang)]["dst"].strip())
                    and i not in continued]
         pat = SCRIPTS.get(lang)
+        # Only numbers ("20, Ten." in Thai is "20, 10") is right with no letters of the script in it.
         wrong = [i for i in lines if (i, lang) in trans and pat and i not in continued
+                 and re.search(r"[^\W\d_]", trans[(i, lang)]["dst"])
                  and not re.search(pat, trans[(i, lang)]["dst"])]
         lags = [trans[(i, lang)]["lag"] for i in lines if (i, lang) in trans]
         print(f"{lang}: {len(lines) - len(missing)}/{len(lines)} lines translated, {len(wrong)} not in {lang} script")
