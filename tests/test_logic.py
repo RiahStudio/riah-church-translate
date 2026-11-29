@@ -1185,6 +1185,7 @@ class FakeSD:
         pass
 
     def _initialize(self):
+        time.sleep(0.005)            # a real PortAudio restart takes a moment, never zero time
         self.refreshes += 1
         self.listed = list(self.devices)
 

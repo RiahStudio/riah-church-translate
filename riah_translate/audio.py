@@ -37,7 +37,7 @@ def refresh_devices(pause_inputs: bool = False) -> bool:
         live = [m for m in list(_live_inputs) if m.stream is not None]
         if live and not pause_inputs:
             return False
-        t0 = time.monotonic()
+        t0 = time.perf_counter()     # Windows' monotonic clock moves in 16 ms steps: a short pause reads as 0
         try:
             import sounddevice as sd
             for m in live:
@@ -54,7 +54,7 @@ def refresh_devices(pause_inputs: bool = False) -> bool:
             return False
         finally:
             for m in live:
-                m._resume(time.monotonic() - t0)
+                m._resume(time.perf_counter() - t0)
 
 
 def bare_name(name: str) -> str:
