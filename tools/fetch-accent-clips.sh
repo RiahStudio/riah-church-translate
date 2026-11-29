@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pulls real sermons by Filipino pastors preaching in English, for the accent tests.
-# Run on the Thinkbox (yt-dlp lives in ~/venvs/ytdlp):
-#   node "_shared-agent-rules/bin/thinkbox-run.mjs" --cwd "Riah Translate" -- bash tools/fetch-accent-clips.sh
+# Run on the test computer (yt-dlp lives in ~/venvs/ytdlp):
+#   bash tools/fetch-accent-clips.sh
 # Files land in tests/clips/real/ (ignored by git: these sermons aren't ours to share).
 set -uo pipefail
 Y="$HOME/venvs/ytdlp/bin/yt-dlp"

@@ -78,10 +78,32 @@ def phrase_key(text: str) -> str:
 
 def church_glossary(mine: dict | None = None) -> dict:
     """The built-in words plus the operator's own (theirs applied last, so they win)."""
-    mine = mine or {}
+    mine = mine if isinstance(mine, dict) else {}
     fix = {k: [list(p) for p in v] for k, v in FIX.items()}
-    for k, pairs in (mine.get("fix") or {}).items():
-        fix.setdefault(k, []).extend(pairs or [])
+    theirs = mine.get("fix")
+    for k, pairs in (theirs.items() if isinstance(theirs, dict) else ()):
+        fix.setdefault(k, []).extend(fix_pairs(pairs))
     exact = dict(EXACT)
-    exact.update(mine.get("exact") or {})
-    return dict(hints=mine.get("hints", ""), fix=fix, exact=exact)
+    if isinstance(mine.get("exact"), dict):
+        exact.update(mine["exact"])
+    hints = mine.get("hints")
+    return dict(hints=hints if isinstance(hints, str) else "", fix=fix, exact=exact)
+
+
+def fix_pairs(fixes) -> list:
+    """One language's find -> replace fixes as [find, replace] pairs, whatever shape a hand-edited
+    words file gave them: a list of pairs, or {find: replace}. Anything else is left out, so a slip
+    in that file can never stop a translation."""
+    if isinstance(fixes, dict):
+        fixes = list(fixes.items())
+    if not isinstance(fixes, (list, tuple)):
+        return []
+    return [[p[0], p[1]] for p in fixes
+            if isinstance(p, (list, tuple)) and len(p) == 2
+            and isinstance(p[0], str) and isinstance(p[1], str) and p[0]]
+
+
+def fixes_for(glossary, tgt: str) -> list:
+    """The fixes for one language out of a glossary, as clean pairs."""
+    fix = glossary.get("fix") if isinstance(glossary, dict) else None
+    return fix_pairs(fix.get(tgt)) if isinstance(fix, dict) else []

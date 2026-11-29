@@ -25,14 +25,23 @@ HOLDERS: list = []        # objects with drop_streams(): called under PA_LOCK ju
 _live_inputs = weakref.WeakSet()   # inputs with a stream open (weak: one dropped without Stop can't block refreshes)
 
 
-def refresh_devices() -> bool:
+def refresh_devices(pause_inputs: bool = False) -> bool:
     """See devices plugged in or out since PortAudio started. False when it couldn't (a live input
-    is open in this process, or PortAudio refused), and the old list stays."""
+    is open in this process, or PortAudio refused), and the old list stays.
+
+    pause_inputs: refresh even with a live input open. The input closes for the moment the refresh
+    takes (a fraction of a second), opens again by its name, and that moment reaches Whisper as
+    silence, so the lines keep their timing. Only the spoken translation asks for this, and only
+    when macOS says an output it lost is plugged in again (voice.py)."""
     with PA_LOCK:
-        if any(m.stream is not None for m in list(_live_inputs)):
+        live = [m for m in list(_live_inputs) if m.stream is not None]
+        if live and not pause_inputs:
             return False
+        t0 = time.monotonic()
         try:
             import sounddevice as sd
+            for m in live:
+                m._pause()
             for h in list(HOLDERS):
                 try:
                     h.drop_streams()
@@ -43,6 +52,9 @@ def refresh_devices() -> bool:
             return True
         except Exception:
             return False
+        finally:
+            for m in live:
+                m._resume(time.monotonic() - t0)
 
 
 def bare_name(name: str) -> str:
@@ -182,18 +194,41 @@ class MicSource:
         return self
 
     def _open(self, first=False):
-        import sounddevice as sd
         with PA_LOCK:
             refresh_devices()         # a board plugged in since the app started; refused while another input is live
-            device = self.device
-            if self.name is not None:
-                device = find_device(sd, self.name, "input")
-                if device is None:    # never a different input in its place: wait for this one
-                    raise InputMissing(self.name)
-            info = sd.query_devices(device, "input")
-            if self.name is None and device is not None:
-                self.name = info["name"]
-            self._start_stream(sd, device, info)
+            self._open_now()
+
+    def _open_now(self):
+        import sounddevice as sd
+        device = self.device
+        if self.name is not None:
+            device = find_device(sd, self.name, "input")
+            if device is None:        # never a different input in its place: wait for this one
+                raise InputMissing(self.name)
+        info = sd.query_devices(device, "input")
+        if self.name is None and device is not None:
+            self.name = info["name"]
+        self._start_stream(sd, device, info)
+
+    def _pause(self):
+        """Let go for a device refresh (refresh_devices, under PA_LOCK)."""
+        s, self.stream = self.stream, None
+        _live_inputs.discard(self)
+        if s is not None:
+            try:
+                s.abort(ignore_errors=True)
+                s.close(ignore_errors=True)
+            except Exception:
+                pass
+
+    def _resume(self, gap):
+        """Straight back after the refresh, by name. The moment it was closed goes in as silence."""
+        if gap > 0:
+            self.q.put(np.zeros(int(gap * SR), np.float32))
+        try:
+            self._open_now()
+        except Exception as e:       # read() keeps trying, as after any dropout
+            print(f"sound input not back after a device refresh ({e.__class__.__name__}: {e})", flush=True)
 
     def _start_stream(self, sd, device, info):
         self.sr = int(info["default_samplerate"])

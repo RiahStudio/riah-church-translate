@@ -135,33 +135,104 @@
   // Translations can change mid-service; the screen follows at once.
   // ---------------------------------------------------------------- spoken translation
   let outputs = [], voices = {}, voicesAvailable = false;
+  const PAIR_MAX = 16;          // channel pairs offered on one interface (1+2 ... 31+32)
+
+  // The output a row points at: "" is the computer's default one, MISSING one that isn't plugged in.
+  function outputFor(dev) {
+    if (!dev || dev.value === MISSING) return null;
+    return dev.value === "" ? outputs.find((o) => o.default) || null
+                            : outputs.find((o) => String(o.id) === dev.value) || null;
+  }
+  function fillOutputs(dev, keepName, keepId) {
+    dev.textContent = "";
+    dev.add(new Option("Default output", ""));
+    for (const o of outputs) dev.add(new Option(o.name + (o.default ? " (default)" : ""), String(o.id)));
+    const was = keepName ? outputs.find((o) => o.name === keepName)
+                         : (keepId != null ? outputs.find((o) => o.id === keepId) : null);
+    if (was) dev.value = String(was.id);
+    else if (keepName) {               // kept by name for when it's plugged back in
+      dev.add(new Option(keepName + " (not plugged in)", MISSING));
+      dev.value = MISSING;
+    } else dev.value = "";
+    dev.dataset.missing = !was && keepName ? keepName : "";
+    dev.title = dev.options[dev.selectedIndex] ? dev.options[dev.selectedIndex].text : "";
+  }
+  // One interface can carry several languages: each picks a pair of its channels (1+2, 3+4, ...).
+  // Shown only for an output with more than two channels. A saved pair stays picked even if the output
+  // now reports fewer channels: the app then says so, rather than the voice moving to other speakers.
+  function fillPairs(sel, dev, keep, fit) {
+    const out = outputFor(dev);
+    const n = out ? out.channels : 2;
+    let pairs = Math.min(PAIR_MAX, Math.ceil(n / 2));
+    keep = Number(keep) >= 1 && Number(keep) <= PAIR_MAX ? Number(keep) : 1;
+    if (fit && keep > pairs) keep = 1;
+    pairs = Math.max(pairs, keep);
+    sel.textContent = "";
+    for (let p = 1; p <= pairs; p++)
+      sel.add(new Option(2 * p - 1 === n ? `Channel ${n}` : `Channels ${2 * p - 1}+${2 * p}`, String(p)));
+    sel.value = String(keep);
+    sel.hidden = pairs < 2;
+  }
 
   function voicePlan() {
     const plan = {};
-    const saved = (settings && settings.voice) || {};
     for (const lang of chosenTgts()) {
-      const box = $("vOn-" + lang), dev = $("vDev-" + lang), vx = $("vVoice-" + lang);
+      const box = $("vOn-" + lang), dev = $("vDev-" + lang), vx = $("vVoice-" + lang), pair = $("vPair-" + lang);
       if (!box) continue;
-      const missing = !!dev && dev.value === MISSING;       // kept for when it's plugged back in
+      const missing = !!dev && dev.value === MISSING;
       const out = dev && dev.value !== "" && !missing ? outputs.find((o) => String(o.id) === dev.value) : null;
       plan[lang] = { on: box.checked, device: out ? out.id : null,
-                     deviceName: out ? out.name : (missing ? (saved[lang] || {}).deviceName || null : null),
+                     deviceName: out ? out.name : (missing ? dev.dataset.missing || null : null),
+                     pair: pair ? Number(pair.value) || 1 : 1,
                      voice: vx && vx.value ? vx.value : null };
     }
     return plan;
   }
 
-  function renderVoiceRows() {
+  // An output plugged in (or out) since the page opened shows up when the app comes back to the front,
+  // or when an output list is opened. The rows keep what they had picked, by name.
+  let refreshingOutputs = false;
+  async function refreshOutputs() {
+    if (!voicesAvailable || refreshingOutputs) return;
+    refreshingOutputs = true;
+    try {
+      const outs = await fetch("/api/outputs").then((r) => r.json());
+      if (!Array.isArray(outs)) return;
+      const same = outs.length === outputs.length && outs.every((o, i) => outputs[i] && outputs[i].name === o.name &&
+                                                                 outputs[i].id === o.id && outputs[i].channels === o.channels);
+      if (same) return;
+      const open = document.activeElement;
+      if (open && open.tagName === "SELECT" && $("voiceRows").contains(open)) {
+        // That list may be open right now: rebuilding it under the pointer could turn a click into a
+        // different output (the main speakers, say). The new list comes in once it closes.
+        open.addEventListener("blur", refreshOutputs, { once: true });
+        return;
+      }
+      const keep = voicePlan();
+      const hadRows = outputs.length > 0;
+      outputs = outs;
+      if (!hadRows || !outputs.length) { renderVoiceRows(keep); return; }   // the panel shows or goes
+      for (const [lang, k] of Object.entries(keep)) {
+        const dev = $("vDev-" + lang), pair = $("vPair-" + lang);
+        fillOutputs(dev, k.deviceName, null);
+        fillPairs(pair, dev, k.pair, false);
+      }
+    } catch (e) { /* the lists stay as they were */ }
+    finally { refreshingOutputs = false; }
+  }
+
+  function renderVoiceRows(current) {
     const host = $("voiceRows");
     const panelEl = $("voicePanel");
     const tgts = chosenTgts();
     const names = Object.fromEntries((langs || []).map((l) => [l.code, l.name]));
+    // What the rows on the page have picked wins over what was saved at the last Start.
+    const saved = Object.assign({}, (settings && settings.voice) || {}, current || voicePlan());
     if (!voicesAvailable || !outputs.length) {
       panelEl.hidden = true;
       return;
     }
     panelEl.hidden = false;
-    const saved = (settings && settings.voice) || {};
     host.innerHTML = "";
     for (const lang of tgts) {
       const s = saved[lang] || {};
@@ -175,17 +246,20 @@
       boxLab.append(box, document.createTextNode(" " + (names[lang] || lang)));
       const dev = document.createElement("select");
       dev.className = "riah-input"; dev.id = "vDev-" + lang;
-      dev.add(new Option("Default output", ""));
-      for (const o of outputs) dev.add(new Option(o.name + (o.default ? " (default)" : ""), String(o.id)));
-      dev.title = [...dev.options].find((o) => o.selected)?.text || "";
-      dev.addEventListener("change", () => { dev.title = dev.options[dev.selectedIndex].text; });
-      const was = s.deviceName ? outputs.find((o) => o.name === s.deviceName)
-                                : outputs.find((o) => o.id === s.device);
-      if (was) dev.value = String(was.id);
-      else if (s.deviceName) {
-        dev.add(new Option(s.deviceName + " (not plugged in)", MISSING));
-        dev.value = MISSING;
-      }
+      dev.setAttribute("aria-label", "Output for " + (names[lang] || lang));
+      fillOutputs(dev, s.deviceName, s.device);
+      const pair = document.createElement("select");
+      pair.className = "riah-input"; pair.id = "vPair-" + lang;
+      pair.setAttribute("aria-label", "Channels for " + (names[lang] || lang));
+      fillPairs(pair, dev, s.pair, false);
+      dev.addEventListener("change", () => {
+        dev.title = dev.options[dev.selectedIndex].text;
+        fillPairs(pair, dev, Number(pair.value), true);
+      });
+      dev.addEventListener("pointerdown", refreshOutputs);
+      const outCell = document.createElement("div");
+      outCell.className = "voice-out";
+      outCell.append(dev, pair);
       const vx = document.createElement("select");
       vx.className = "riah-input"; vx.id = "vVoice-" + lang;
       if (!has) vx.add(new Option("No voice installed", ""));
@@ -199,13 +273,14 @@
           return;
         }
         try {
+          const out = dev.value === "" ? null : outputFor(dev);   // found by name: numbers shift
           const r = await post("/api/voice-test", { lang, voice: vx.value || null,
-            device: dev.value === "" ? null : Number(dev.value) });
+            device: out ? out.id : null, deviceName: out ? out.name : null, pair: Number(pair.value) || 1 });
           $("voiceNote").textContent = r.ok ? "That was " + (names[lang] || lang) + " out of that output."
                                             : (r.error || "Nothing came out.");
         } catch (e) { $("voiceNote").textContent = e.message; }
       });
-      row.append(boxLab, dev, vx, test);
+      row.append(boxLab, outCell, vx, test);
       host.append(row);
       if (!has) {
         const miss = document.createElement("p");
@@ -415,11 +490,12 @@
         const pick = chosenInput();
         settings.input = pick.input;
         settings.inputName = pick.inputName;
+        settings.voice = voicePlan();
         await post("/api/start", {
           src, tgts: chosenTgts(), input: pick.input, inputName: pick.inputName,
           channel: chosenChannel(),
           mt: $("mt").value, model: modelFor($("model").value, src), churchWords: $("churchWords").checked,
-          voice: voicePlan(),
+          voice: settings.voice,
         });
       }
     } catch (e) { showError(e); }
@@ -565,6 +641,7 @@
     $("input").addEventListener("pointerdown", refreshInputs);
     $("input").addEventListener("focus", refreshInputs);
     window.addEventListener("focus", refreshInputs);   // back to the app after plugging something in
+    window.addEventListener("focus", refreshOutputs);
     $("mt").value = settings.mt || "nllb";
     $("model").value = choiceFor(settings.model);
     $("churchWords").checked = settings.churchWords !== false;

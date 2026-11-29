@@ -53,6 +53,13 @@ class Hub:
     def publish(self, ev: dict):
         ev.setdefault("t", time.time())
         with self.lock:
+            if ev.get("type") == "note":
+                # A side note (the spoken translation's): it becomes the status line's words while the
+                # service runs normally, and never changes the state. While the microphone reconnects,
+                # or once stopped, that line says something more important, so the note is left out.
+                if self.status["state"] not in ("loading", "listening"):
+                    return
+                ev = dict(type="status", state=self.status["state"], detail=str(ev.get("text") or ""), t=ev["t"])
             self._apply(ev)
             dead = []
             for q in self.subs:

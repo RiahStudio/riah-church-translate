@@ -54,7 +54,7 @@ easier than a real preacher, so treat these as best-case numbers.
 - Built Mac app on GitHub's Apple-silicon runner: original line ~2 s after it's spoken
   (worst 4 s), Thai ~3.4 s (worst 6 s). The speed check picked the fast speech model
   there; a real M-series Mac is quicker than that shared test machine.
-- 4-core laptop CPU (the Thinkbox, a fair stand-in for an older church laptop): ~3 s for
+- 4-core laptop CPU (a spare test laptop, a fair stand-in for an older church laptop): ~3 s for
   the original, 4–6 s for the translation. Slower when something else is running.
 - Fixed along the way: first words of a sentence getting dropped, stray one-word lines
   ("On.", "3.", "Failure.") made from the end of the line before, and a few lines NLLB got
@@ -63,7 +63,7 @@ easier than a real preacher, so treat these as best-case numbers.
 Thai or Chinese **spoken** (translated into English) needs Whisper's big multilingual
 model. It works, but a CPU-only laptop runs behind; a recent Mac should be fine.
 
-## Advice from Hermes that's built in
+## Advice that's built in
 
 - Take the sound from the sound desk, not a room mic.
 - Keep a words list for names and Bible books (the Words box).

@@ -50,18 +50,20 @@ def tidy(text: str, tgt: str) -> str:
 
 def exact_phrase(text: str, tgt: str, glossary) -> str | None:
     """A short church phrase said on its own ("Amen."), with the words churches use."""
-    exact = (glossary or {}).get("exact")
-    if not exact or len(text) > 60:
+    exact = glossary.get("exact") if isinstance(glossary, dict) else None
+    if not isinstance(exact, dict) or not exact or len(text) > 60:
         return None
     from .church_words import phrase_key
-    return (exact.get(phrase_key(text)) or {}).get(tgt)
+    got = exact.get(phrase_key(text))
+    got = got.get(tgt) if isinstance(got, dict) else None
+    return got if isinstance(got, str) and got else None
 
 
-def apply_fixes(text: str, fixes: list) -> str:
+def apply_fixes(text: str, fixes) -> str:
     """Glossary fixes: exact find -> replace on the translated text, e.g. a church word NLLB gets wrong."""
-    for pair in fixes or []:
-        if isinstance(pair, (list, tuple)) and len(pair) == 2 and pair[0]:
-            text = text.replace(pair[0], pair[1])
+    from .church_words import fix_pairs
+    for a, b in fix_pairs(fixes):
+        text = text.replace(a, b)
     return text
 
 
@@ -176,7 +178,8 @@ class NllbTranslator:
             out = _DRAFT_END.sub("", out)       # the sentence isn't over yet
         if src_text and (glossary or {}).get("bible", True):
             out = bible_fix(src_text, out, tgt)  # Bible names as the Thai and Chinese Bibles spell them
-        return apply_fixes(out, (glossary or {}).get("fix", {}).get(tgt))
+        from .church_words import fixes_for
+        return apply_fixes(out, fixes_for(glossary, tgt))
 
     def translate_multi(self, text, src, tgts, context=None, glossary=None, keep=None, draft=False):
         """Returns {target: (text, pieces)}. `keep` maps a target to the pieces already on screen;
@@ -274,7 +277,9 @@ class LlmTranslator:
         said = bw.hints(text, tgt) if bw else []
         if said:
             rules.append("Spell these the way the Bible does: " + ", ".join(f"{a} = {b}" for a, b in said))
-        for a, b in g.get("fix", {}).get(tgt, []) or []:
+        from .church_words import fixes_for
+        fixes = fixes_for(g, tgt)
+        for a, b in fixes:
             rules.append(f"Write '{b}', never '{a}'.")
         user = ""
         if context:
@@ -291,7 +296,7 @@ class LlmTranslator:
         out = tidy(out, tgt)
         if bw:
             out = bw.fix(text, out, tgt)
-        return apply_fixes(out, g.get("fix", {}).get(tgt))
+        return apply_fixes(out, fixes)
 
 
 def make_translator(kind: str, on_status=None, llm_model=None, llm_url=None, threads=2):

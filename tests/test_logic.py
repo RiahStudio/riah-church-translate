@@ -140,6 +140,50 @@ def test_church_words():
     assert out["th"][0] == "Amen."               # echo shows the original, untouched
 
 
+def test_hand_edited_words_file_never_stops_a_translation():
+    """The words file can be edited by hand: a fix written as {find: replace}, a stray entry that isn't
+    a pair, or a whole section of the wrong kind. Pairs in either shape still work, the rest is left
+    out, and neither translator (the built-in one or the local AI) breaks on it."""
+    import json as _json
+    import riah_translate.mt as M
+    from riah_translate.church_words import fix_pairs, fixes_for
+    assert fix_pairs({"ก": "ข"}) == [["ก", "ข"]]
+    assert fix_pairs([["ก", "ข"], ["only one"], "text", ["", "x"], [1, 2], None]) == [["ก", "ข"]]
+    assert fix_pairs("nonsense") == [] and fixes_for({"fix": ["not", "a", "dict"]}, "th") == []
+    mine = dict(hints=["not", "text"], fix={"th": {"ก": "ข"}, "zh": "oops"}, exact="oops")
+    g = church_glossary(mine)
+    assert g["hints"] == "" and g["fix"]["th"][-1] == ["ก", "ข"] and exact_phrase("Amen.", "zh", g) == "阿们"
+    assert M.apply_fixes("กา", {"ก": "ข"}) == "ขา"
+    assert exact_phrase("Amen.", "th", dict(exact={"amen": "not a dict"})) is None
+
+    sent = []
+
+    class Reply:
+        def __init__(self, req, timeout=None):
+            sent.append(_json.loads(req.data))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return _json.dumps(dict(message=dict(content="กา"))).encode()
+
+    real = M.urllib.request.urlopen
+    M.urllib.request.urlopen = Reply
+    try:
+        llm = M.LlmTranslator()
+        for gloss in (dict(fix={"th": {"ก": "ข"}}), dict(fix={"th": [["ก", "ข"], ["bad"]]}),
+                      dict(fix="oops"), dict(fix={"th": 5})):
+            out = llm.translate_multi("Come.", "en", ["th"], glossary=gloss)["th"][0]
+            assert out == ("ขา" if "ก" in str(gloss) else "กา"), (gloss, out)
+        assert "Write 'ข', never 'ก'." in sent[0]["messages"][0]["content"]
+    finally:
+        M.urllib.request.urlopen = real
+
+
 def test_bible_words():
     import json
     import tempfile
@@ -1094,6 +1138,7 @@ class FakeSD:
                 self.device, self.channels, self.samplerate, self.cb = device, channels, samplerate, callback
                 self.dev = sd.listed[device]
                 self.queued, self.t, self.written, self.closed = 0.0, time.monotonic(), 0, False
+                self.heard = None               # which of its channels got any sound
                 sd.opened.append(self)
 
             def start(self):
@@ -1123,8 +1168,11 @@ class FakeSD:
                     raise OSError("device gone")
                 self._drain()
                 assert len(data) <= self.CAP - self.queued + 1, "a write that would have to wait"
+                assert data.shape[1] == self.channels, "as many channels as the stream opened with"
                 self.queued += len(data)
                 self.written += len(data)
+                heard = (data != 0).any(axis=0)
+                self.heard = heard if self.heard is None else self.heard | heard
 
         self.InputStream = self.OutputStream = Stream
 
@@ -1224,10 +1272,11 @@ def test_voice_two_outputs_speak_at_once():
     import riah_translate.voice as V
     main, a, b = (FakeSD.dev(n, outs=2) for n in ("Main speakers", "Headphones A", "Headphones B"))
     sd = FakeSD([main, a, b], default_out=0)
-    saved = (V.available, V.list_voices, V.VoiceOut._synth)
+    saved = (V.available, V.list_voices, V.VoiceOut._synth, V.LOOK_EVERY)
     V.available = lambda: True
     V.list_voices = lambda: {"th": ["Kanya"], "zh": ["Tingting"], "ko": ["Yuna"]}
-    V.VoiceOut._synth = lambda self, voice, cfg, text, np: (np.zeros(22050, np.int16), 22050)   # a second
+    V.VoiceOut._synth = lambda self, voice, cfg, text, np: (np.full(22050, 900, np.int16), 22050)   # a second
+    V.LOOK_EVERY = 0.1
     notes = []
     try:
         with _UseFakeSD(sd):
@@ -1235,8 +1284,10 @@ def test_voice_two_outputs_speak_at_once():
                             "zh": dict(on=True, device=7, deviceName="Headphones B"),
                             "ko": dict(on=True, deviceName="Gone Box")}, on_note=notes.append)
             try:
-                assert set(v.plan) == {"th", "zh"} and len(v.threads) == 2, v.plan
-                assert any("Gone Box" in n for n in notes)
+                # Korean waits for its own box: on the screen only until it's plugged in, never elsewhere.
+                assert set(v.plan) == {"th", "zh", "ko"} and len(v.threads) == 3, v.plan
+                assert "Gone Box" in v.away
+                assert any("“Gone Box” isn't connected, so Korean is on the screen only" in n for n in notes), notes
                 t = time.monotonic()
                 v.say("th", "one")
                 v.say("zh", "one")
@@ -1244,6 +1295,8 @@ def test_voice_two_outputs_speak_at_once():
                 took = time.monotonic() - t
                 assert took < 1.6, f"two one-second lines took {took:.1f} s: they took turns"
                 assert {s.dev["name"] for s in sd.opened} == {"Headphones A", "Headphones B"}
+                # A mono voice reaches both ears of a stereo output (it used to be the left one only).
+                assert all(list(s.heard) == [True, True] for s in sd.opened), [s.heard for s in sd.opened]
                 # Something new plugged in: the device list is refreshed, the voice lets go of its outputs
                 # and opens them again by name, at their new numbers.
                 sd.devices.insert(0, FakeSD.dev("New USB thing", outs=2))
@@ -1251,14 +1304,21 @@ def test_voice_two_outputs_speak_at_once():
                 v.say("th", "two")
                 assert _until(lambda: v.spoken == 3)
                 assert sd.opened[-1].dev is a and sd.opened[-1].device == 2
-                # Unplugged mid-service: that line is lost and says so; once it's back the voice carries on.
+                # Unplugged mid-service: the voice there stops and says so once; the other one carries on,
+                # and once it's back the voice there carries on too, saying so.
                 sd.devices.remove(a)
                 v.say("th", "three")
-                assert _until(lambda: any("had a problem" in n for n in notes))
-                assert "Headphones A" not in v.streams
-                sd.devices.insert(2, a)
-                v.say("th", "four")
+                assert _until(lambda: "Headphones A" in v.away)
+                assert sum("“Headphones A” stopped working" in n for n in notes) == 1, notes
+                assert not any(k[0] == "Headphones A" for k in v.streams)
+                v.say("zh", "two")
                 assert _until(lambda: v.spoken == 4)
+                sd.devices.insert(2, a)
+                time.sleep(0.15)
+                v.say("th", "four")
+                assert _until(lambda: v.spoken == 5), notes
+                assert "Headphones A" not in v.away and any("“Headphones A” is back" in n for n in notes)
+                assert not any("had a problem" in n for n in notes), notes
             finally:
                 v.close(3)
             assert v not in A.HOLDERS and not any(t.is_alive() for t in v.threads)
@@ -1267,11 +1327,229 @@ def test_voice_two_outputs_speak_at_once():
         with _UseFakeSD(sd2):
             v = V.VoiceOut({"th": dict(on=True, device=None)})
             try:
-                assert v.plan["th"]["deviceName"] == "Phones"
+                assert v.plan["th"]["deviceName"] == "Phones" and v.plan["th"]["pair"] == 1
             finally:
                 v.close(3)
     finally:
-        V.available, V.list_voices, V.VoiceOut._synth = saved
+        V.available, V.list_voices, V.VoiceOut._synth, V.LOOK_EVERY = saved
+
+
+def test_voice_pairs_on_one_interface():
+    """One interface with several outputs carries several languages at once: each language picks a pair
+    of its channels (1+2, 3+4, ...), and its voice goes into both channels of that pair (both ears) and
+    nowhere else. A pair the interface hasn't got says so, and that language stays on the screen."""
+    import numpy as np
+    import riah_translate.voice as V
+    box = FakeSD.dev("Interface", outs=4)
+    sd = FakeSD([FakeSD.dev("Main speakers", outs=2), box], default_out=0)
+    saved = (V.available, V.list_voices, V.VoiceOut._synth, V.outputs_plugged_in)
+    V.available = lambda: True
+    V.list_voices = lambda: {"th": ["Kanya"], "zh": ["Tingting"], "ko": ["Yuna"]}
+    V.VoiceOut._synth = lambda self, voice, cfg, text, np: (np.full(22050, 1000, np.int16), 22050)
+    V.outputs_plugged_in = lambda: ["MacBook Speakers"]    # macOS names it differently: no guessing from that
+    notes = []
+    try:
+        assert [V.pair_of(x) for x in (1, 3, 16, 17, 0, "2", True, None, 2.0)] == [1, 3, 16, 1, 1, 1, 1, 1, 1]
+        two = np.array([[5, 7]] * 3, np.int16)
+        assert V._fit(two, 4, 2, np).tolist() == [[0, 0, 5, 7]] * 3            # stereo into channels 3+4
+        assert V._fit(two[:, :1], 3, 2, np).tolist() == [[0, 0, 5]] * 3         # an odd one: channel 3 alone
+        with _UseFakeSD(sd):
+            v = V.VoiceOut({"th": dict(on=True, deviceName="Interface", pair=1),
+                            "zh": dict(on=True, deviceName="Interface", pair=2),
+                            "ko": dict(on=True, deviceName="Interface", pair=3)}, on_note=notes.append)
+            try:
+                assert len(v.threads) == 3 and not v.seen
+                t = time.monotonic()
+                v.say("th", "one")
+                v.say("zh", "one")
+                assert _until(lambda: v.spoken == 2), notes
+                took = time.monotonic() - t
+                assert took < 1.6, f"two pairs of one interface took {took:.1f} s: they took turns"
+                assert all(s.dev is box for s in sd.opened)
+                by = {s.channels: s for s in sd.opened}
+                assert list(by[2].heard) == [True, True], "Thai in both of channels 1+2"
+                assert list(by[4].heard) == [False, False, True, True], "Chinese in channels 3+4 only"
+                v.say("ko", "one")
+                assert _until(lambda: v.handled == 3)
+                assert v.spoken == 2 and not v.away, "a missing pair never counts as an unplugged output"
+                assert any("“Interface” has 4 channels, not channels 5+6, so Korean is on the screen only" in n
+                           for n in notes), notes
+                v.say("ko", "two")
+                assert _until(lambda: v.handled == 4)
+                assert sum("has 4 channels" in n for n in notes) == 1, "said once"
+            finally:
+                v.close(3)
+            # The Test button, by name and pair.
+            assert V.test_voice("zh", None, None, pair=2, device_name="Interface") == dict(ok=True, error=None)
+            r = V.test_voice("ko", None, None, pair=3, device_name="Interface")
+            assert not r["ok"] and "has 4 channels" in r["error"], r
+            r = V.test_voice("th", None, None, device_name="Gone Box")
+            assert not r["ok"] and "isn't plugged in" in r["error"], r
+    finally:
+        V.available, V.list_voices, V.VoiceOut._synth, V.outputs_plugged_in = saved
+
+
+def test_voice_output_found_again_mid_service():
+    """A headphone output pulled out mid-service and plugged back in speaks again with no restart, even
+    though the sound library only sees it after its device list is refreshed. macOS is asked whether it
+    is back, and only then is the list refreshed: the sermon's live input pauses for that moment and
+    carries on. While macOS says it's still out, nothing is refreshed."""
+    import numpy as np
+    import riah_translate.audio as A
+    import riah_translate.voice as V
+    mic, phones = FakeSD.dev("Sound board", ins=2), FakeSD.dev("Headphones A", outs=2)
+    sd = FakeSD([mic, phones], default_in=0, default_out=1)
+    saved = (V.available, V.list_voices, V.VoiceOut._synth, V.outputs_plugged_in, V.LOOK_EVERY)
+    V.available = lambda: True
+    V.list_voices = lambda: {"th": ["Kanya"]}
+    V.VoiceOut._synth = lambda self, voice, cfg, text, np: (np.full(2205, 1000, np.int16), 22050)  # 0.1 s
+    V.outputs_plugged_in = lambda: [d["name"] for d in sd.devices if d["max_output_channels"]]
+    V.LOOK_EVERY = 0.1
+    notes = []
+    try:
+        with _UseFakeSD(sd):
+            m = A.MicSource(0, None, "Sound board").start()
+            v = V.VoiceOut({"th": dict(on=True, deviceName="Headphones A")}, on_note=notes.append)
+            try:
+                assert "Headphones A" in v.seen
+                v.say("th", "one")
+                assert _until(lambda: v.spoken == 1)
+                sd.devices.remove(phones)                       # pulled out
+                time.sleep(0.15)
+                v.say("th", "two")
+                assert _until(lambda: "Headphones A" in v.away)
+                assert any("“Headphones A” stopped working" in n for n in notes), notes
+                refreshes, stream = sd.refreshes, m.stream
+                for i in range(3):                              # still out: looked for, never refreshed
+                    time.sleep(0.15)
+                    v.say("th", "still out")
+                    assert _until(lambda: v.handled == 3 + i)
+                assert sd.refreshes == refreshes and v.spoken == 1 and m.stream is stream
+                # Plugged back in: to the sound library a new device, unknown until its list is refreshed.
+                sd.devices.append(dict(FakeSD.dev("Headphones A", outs=2), port=2))   # not == the old one
+                time.sleep(0.15)
+                v.say("th", "three")
+                assert _until(lambda: v.spoken == 2), notes
+                assert sd.refreshes == refreshes + 1, "one refresh, once macOS said it was back"
+                assert sd.opened[-1].dev is sd.devices[-1] and not v.away
+                assert m.stream is not None and m.stream is not stream and m.stream.dev is mic, "the input carried on"
+                assert not m.q.empty(), "the moment it paused goes to Whisper as silence"
+                assert any("“Headphones A” is back" in n for n in notes), notes
+                # It went quiet without macOS dropping it (a stream that stops taking sound): caught too.
+                class Stuck:
+                    channels, samplerate, write_available = 2, 22050, 0
+                    def abort(self, ignore_errors=True): pass
+                    def close(self, ignore_errors=True): pass
+                saved_stall, V.STALL_SEC = V.STALL_SEC, 0.2
+                try:
+                    with A.PA_LOCK:
+                        v.streams[("Headphones A", 1)] = (Stuck(), 0)
+                    v.say("th", "four")
+                    assert _until(lambda: "Headphones A" in v.away)
+                finally:
+                    V.STALL_SEC = saved_stall
+            finally:
+                v.close(3)
+                m.stop()
+        # A Mac that can't say which outputs it has: a lost output is only looked for again when no
+        # input is live, so a guess never pauses the sermon.
+        sd2 = FakeSD([mic, phones], default_in=0, default_out=1)
+        V.outputs_plugged_in = lambda: None
+        with _UseFakeSD(sd2):
+            m = A.MicSource(0, None, "Sound board").start()
+            v = V.VoiceOut({"th": dict(on=True, deviceName="Headphones A")}, on_note=notes.append)
+            try:
+                sd2.devices.remove(phones)
+                v.say("th", "one")
+                assert _until(lambda: "Headphones A" in v.away)
+                sd2.devices.append(dict(FakeSD.dev("Headphones A", outs=2), port=2))
+                refreshes = sd2.refreshes
+                time.sleep(0.15)
+                v.say("th", "two")
+                assert _until(lambda: v.handled == 2)
+                assert sd2.refreshes == refreshes and v.spoken == 0 and m.stream is not None
+                # Those refused tries pushed nothing back: once no input is live, the next look refreshes.
+                m.stop()
+                time.sleep(0.15)
+                v.say("th", "three")
+                assert _until(lambda: v.spoken == 1), notes
+                assert sd2.refreshes == refreshes + 1
+            finally:
+                v.close(3)
+                m.stop()
+    finally:
+        V.available, V.list_voices, V.VoiceOut._synth, V.outputs_plugged_in, V.LOOK_EVERY = saved
+
+
+def test_mac_output_check_works_every_time():
+    """Asking macOS which outputs are plugged in works on every call, not only the first. The CoreAudio
+    calls are typed once, and ctypes refuses an argument built from another class, even an identical
+    one made on a later call. Here the calls are stand-ins that check types the way ctypes does."""
+    import ctypes
+    import riah_translate.voice as V
+
+    def code(s):
+        return int.from_bytes(s.encode("ascii"), "big")
+
+    class Fn:
+        def __init__(self, impl):
+            self.impl, self.argtypes, self.restype = impl, None, None
+
+        def __call__(self, *args):
+            for want, got in zip(self.argtypes or [], args):
+                inner = getattr(want, "_type_", None)
+                if isinstance(inner, type) and hasattr(got, "_obj") and not isinstance(got._obj, inner):
+                    raise ctypes.ArgumentError(f"expected {want.__name__}")
+            return self.impl(*args)
+
+    def size_of(obj, addr, qs, qd, size):
+        sel = addr._obj.selector
+        size._obj.value = 8 if sel == code("dev#") else (4 if obj == 10 else 0)
+        return 0
+
+    def data_of(obj, addr, qs, qd, size, out):
+        if addr._obj.selector == code("dev#"):
+            out[0], out[1] = 10, 11                    # Headphones A has outputs, the microphone none
+        else:
+            out._obj.value = 1000 + obj
+        return 0
+
+    def cstr(ref, buf, n, enc):
+        buf.value = {1010: "Headphones A".encode(), 1011: b"Microphone"}[ref.value]
+        return True
+
+    class Lib:
+        pass
+    ca, cf = Lib(), Lib()
+    ca.AudioObjectGetPropertyDataSize, ca.AudioObjectGetPropertyData = Fn(size_of), Fn(data_of)
+    ca.AudioObjectSetPropertyData = Fn(lambda *a: 0)
+    cf.CFStringGetCString, cf.CFRelease = Fn(cstr), Fn(lambda ref: None)
+    saved = (ctypes.CDLL, V._CA)
+    ctypes.CDLL, V._CA = (lambda path: ca if "CoreAudio" in path else cf), None
+    try:
+        assert V._coreaudio_outputs() == ["Headphones A"]
+        assert V._coreaudio_outputs() == ["Headphones A"], "the second call works too"
+    finally:
+        ctypes.CDLL, V._CA = saved
+
+
+def test_voice_notes_never_change_the_state():
+    """A note from the spoken translation changes the status line's words, never the state: it can't
+    make a reconnecting microphone look live, or a stopped service look running."""
+    hub = Hub()
+    q = hub.subscribe()
+    hub.publish(dict(type="status", state="listening", detail="Listening to the sound board."))
+    hub.publish(dict(type="note", text="The output “A” stopped working."))
+    assert hub.status == dict(state="listening", detail="The output “A” stopped working.")
+    hub.publish(dict(type="status", state="reconnecting", detail="The microphone stopped. Starting again in 2 s…"))
+    hub.publish(dict(type="note", text="The output “A” is back."))
+    assert hub.status == dict(state="reconnecting", detail="The microphone stopped. Starting again in 2 s…")
+    hub.publish(dict(type="status", state="stopped", detail="Stopped."))
+    hub.publish(dict(type="note", text="The output “A” is back."))
+    assert hub.status == dict(state="stopped", detail="Stopped.")
+    sent = [q.get_nowait() for _ in range(q.qsize())]
+    assert [e["type"] for e in sent] == ["snapshot", "status", "status", "status", "status"], sent
+    assert sent[2]["state"] == "listening" and "stopped working" in sent[2]["detail"]
 
 
 def test_start_after_stop_numbers_on():

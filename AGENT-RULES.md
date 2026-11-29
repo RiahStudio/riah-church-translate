@@ -29,21 +29,20 @@ this way.
 
 ## Working on it
 
-- Preview without models or a microphone: start `riah-translate-replay` from the root
-  `.claude/launch.json` (port 5266). It replays `tests/results/en-th-clean.jsonl`.
-- Never use `--ui browser` on Captain's PC (it opens an OS browser window). Use
-  `--ui none` and the browser pane.
-- Ports 8765 and 8766 belong to other programs on the PC; the app moves to the next
-  free port on its own.
-- Speech tests are heavy. Run them on the Thinkbox, never on the PC:
-  `node "_shared-agent-rules/bin/thinkbox-run.mjs" --bg rt-clips --cwd "Riah Translate" -- bash tools/tb-clip-tests.sh`
-  First time there: `tools/thinkbox-setup.sh`. Results land in `tests/results/`.
+- Preview without models or a microphone:
+  `python -m riah_translate --replay tests/results/en-th-clean.jsonl --loop --ui none --port 5266`,
+  then open `http://localhost:5266/` in a browser. `--ui none` opens no window.
+- If the port is taken, the app moves to the next free port on its own.
+- Quick checks, no models: `python tests/test_logic.py`.
+- Speech tests are heavy. Run them on a spare computer, never the one in use:
+  `bash tools/clip-tests.sh` (first time there: `bash tools/test-setup.sh`). Results land
+  in `tests/results/`. In the studio, `STUDIO.md` (studio copy only) says where and how.
 - Never play audio to check anything. Tests feed recorded files straight into the
   pipeline; nothing is ever played out loud.
 - Testing animations in a hidden browser pane: animations sit at time 0 because no
   frames are drawn. Scrub `animation.currentTime` by hand instead of waiting.
 - Shell scripts must keep LF line endings (`.gitattributes` enforces it). A CRLF copy
-  fails on the Thinkbox with "set: pipefail: invalid option name".
+  fails on Linux with "set: pipefail: invalid option name".
 - Styling: the pages use the live Riah kit (`Riah Studio/brand/design-system/riah-interface.css`)
   when run inside the studio; a shipped app uses the copy in `web/vendor/`, refreshed
   with `tools/sync-riah-kit.sh`. Run `riah-style-check.mjs` on both pages after a
@@ -62,7 +61,5 @@ Only add well-known, reputable libraries, and record the license in the requirem
 ## Mac app
 
 Built on GitHub Actions (`.github/workflows/mac-build.yml`, run by hand) because there
-is no Mac in the studio. The repo `riah-translate` is **private**; check
-`node "_shared-agent-rules/bin/repo-map.mjs" where "Riah Translate"` before any
-visibility change. Models download on first launch into
+is no Mac in the studio. Models download on first launch into
 `~/Library/Application Support/Riah Translate/models`.

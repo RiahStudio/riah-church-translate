@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# One-time setup on the Thinkbox for test runs: a private venv plus the two default models.
-# Run from the PC with:
-#   node "_shared-agent-rules/bin/thinkbox-run.mjs" --bg rt-setup --cwd "Riah Translate" -- bash tools/thinkbox-setup.sh
+# One-time setup on the test computer (Linux or macOS): a private venv plus the two default models.
+#   bash tools/test-setup.sh
 set -euo pipefail
 VENV="$HOME/venvs/riah-translate"
 [ -x "$VENV/bin/python" ] || python3 -m venv "$VENV"

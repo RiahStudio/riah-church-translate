@@ -446,7 +446,9 @@ class Engine:
             return None
         try:
             from .voice import VoiceOut
-            v = VoiceOut(plan, on_note=lambda text: self._status("listening", text))
+            # Its notes change the status line's words, never the state: a voice can't say a
+            # reconnecting microphone is live (hub.py, "note").
+            v = VoiceOut(plan, on_note=lambda text: self.hub.publish(dict(type="note", text=text)))
             self.hub.publish(dict(type="voice", note=v.note()))
             return v
         except Exception as e:

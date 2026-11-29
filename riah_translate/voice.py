@@ -6,9 +6,13 @@ headphones or headphone boxes and it'll auto translate in voice."
 How the church uses it: each translation language is sent to its own sound output (a USB
 headphone amp, a second USB audio adapter, a transmitter's input), and two outputs speak at
 the same time. A person puts on their headphones, chooses their language's channel, and hears
-the sermon in their own language a few seconds behind. Each output plays on its first two
-channels (1+2); sending languages to separate pairs (3+4, ...) of one multichannel interface
-isn't built yet, so on one interface the languages would take turns on 1+2.
+the sermon in their own language a few seconds behind. One multichannel interface can carry
+several languages too: each language picks a pair of its channels (1+2, 3+4, ...), and those
+languages speak at the same time. The voice goes into both channels of its pair (both ears).
+
+An output that is unplugged mid-service is waited for, by name, and never swapped for another
+one (it could be the main speakers). macOS is asked every few seconds whether it is plugged in
+again; when it is, the device list is refreshed and that language speaks again.
 
 Nothing leaves the room and nothing needs a subscription: macOS reads each finished line with
 its own installed voices, and the sound goes straight to the chosen output. Spoken lines are
@@ -24,6 +28,7 @@ module reports itself as unavailable, and the app hides the panel rather than pr
 
 from __future__ import annotations
 
+import ctypes
 import queue
 import subprocess
 import sys
@@ -60,10 +65,103 @@ LOCALES = {
 
 RATE = 190            # words per minute; slightly brisk reads keep up with a pulpit pace
 MAX_WAITING = 2       # lines allowed to wait per language before the oldest is dropped
+PAIR_MAX = 16         # channel pairs offered on one interface (1+2 ... 31+32)
+LOOK_EVERY = 3.0      # seconds between asking macOS whether an output is (still) plugged in
+REFRESH_WAIT = (20.0, 600.0)   # a refresh that didn't bring an output back waits longer each time
+STALL_SEC = 3.0       # an output that takes nothing for this long has stopped playing
 
 
 def available() -> bool:
     return sys.platform == "darwin"
+
+
+def pair_of(value) -> int:
+    """A language's channel pair: 1 is channels 1+2, 2 is 3+4, and so on."""
+    ok = isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= PAIR_MAX
+    return value if ok else 1
+
+
+def outputs_plugged_in():
+    """The names of the sound outputs macOS has right now, asked of macOS itself (PortAudio's own list
+    is only as new as its last refresh). None when it can't tell (not a Mac, or the question failed)."""
+    if sys.platform != "darwin":
+        return None
+    try:
+        return _coreaudio_outputs()
+    except Exception:
+        return None
+
+
+_CA = None
+
+
+class _Address(ctypes.Structure):
+    """AudioObjectPropertyAddress. One class for the life of the process: the CoreAudio calls are
+    typed with it once, and ctypes refuses an argument made from any other class, even an identical one."""
+    _fields_ = [("selector", ctypes.c_uint32), ("scope", ctypes.c_uint32), ("element", ctypes.c_uint32)]
+
+
+def _coreaudio_outputs() -> list:
+    from ctypes import POINTER, byref, c_bool, c_char_p, c_int32, c_long, c_uint32, c_void_p
+    Address = _Address
+
+    def code(s):
+        return int.from_bytes(s.encode("ascii"), "big")
+
+    system, scope_global, scope_out = 1, code("glob"), code("outp")      # kAudioObjectSystemObject, scopes
+    global _CA
+    if _CA is None:
+        ca = ctypes.CDLL("/System/Library/Frameworks/CoreAudio.framework/CoreAudio")
+        cf = ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+        ca.AudioObjectGetPropertyDataSize.argtypes = [c_uint32, POINTER(Address), c_uint32, c_void_p,
+                                                      POINTER(c_uint32)]
+        ca.AudioObjectGetPropertyDataSize.restype = c_int32
+        ca.AudioObjectGetPropertyData.argtypes = [c_uint32, POINTER(Address), c_uint32, c_void_p,
+                                                  POINTER(c_uint32), c_void_p]
+        ca.AudioObjectGetPropertyData.restype = c_int32
+        ca.AudioObjectSetPropertyData.argtypes = [c_uint32, POINTER(Address), c_uint32, c_void_p, c_uint32,
+                                                  c_void_p]
+        ca.AudioObjectSetPropertyData.restype = c_int32
+        cf.CFStringGetCString.argtypes = [c_void_p, c_char_p, c_long, c_uint32]
+        cf.CFStringGetCString.restype = c_bool
+        cf.CFRelease.argtypes = [c_void_p]
+        # The engine runs no Cocoa run loop, and without one this process may never hear that a device
+        # was plugged in. NULL tells CoreAudio to keep its device list current on a thread of its own.
+        loop, none = Address(code("rnlp"), scope_global, 0), c_void_p(None)   # kAudioHardwarePropertyRunLoop
+        ca.AudioObjectSetPropertyData(system, byref(loop), 0, None, ctypes.sizeof(none), byref(none))
+        _CA = (ca, cf)
+    ca, cf = _CA
+    size = c_uint32(0)
+    devices = Address(code("dev#"), scope_global, 0)                       # kAudioHardwarePropertyDevices
+    if ca.AudioObjectGetPropertyDataSize(system, byref(devices), 0, None, byref(size)):
+        raise OSError("CoreAudio wouldn't list the devices")
+    ids = (c_uint32 * (size.value // 4))()
+    if ca.AudioObjectGetPropertyData(system, byref(devices), 0, None, byref(size), ids):
+        raise OSError("CoreAudio wouldn't list the devices")
+    names = []
+    for dev in ids:
+        streams, n = Address(code("stm#"), scope_out, 0), c_uint32(0)    # kAudioDevicePropertyStreams
+        if ca.AudioObjectGetPropertyDataSize(dev, byref(streams), 0, None, byref(n)) or not n.value:
+            continue                                                       # no outputs on this one
+        name_of, ref = Address(code("lnam"), scope_global, 0), c_void_p()  # kAudioObjectPropertyName
+        n = c_uint32(ctypes.sizeof(ref))
+        if ca.AudioObjectGetPropertyData(dev, byref(name_of), 0, None, byref(n), byref(ref)) or not ref.value:
+            continue
+        try:
+            buf = ctypes.create_string_buffer(1024)
+            if cf.CFStringGetCString(ref, buf, len(buf), 0x08000100):     # kCFStringEncodingUTF8
+                names.append(buf.value.decode("utf-8", "replace"))
+        finally:
+            cf.CFRelease(ref)
+    return names
+
+
+def _has(names, name) -> bool:
+    return any(n == name or audio.bare_name(n) == audio.bare_name(name) for n in names)
+
+
+class NotEnoughChannels(ValueError):
+    pass
 
 
 def list_voices() -> dict:
@@ -96,10 +194,13 @@ def pick_voice(lang: str, voices: dict | None = None) -> str | None:
     return v[0] if v else None
 
 
-def list_outputs() -> list[dict]:
-    """[{id, name, channels, default}] — the outputs a church can point a language at."""
+def list_outputs(fresh: bool = False) -> list[dict]:
+    """[{id, name, channels, default}] — the outputs a church can point a language at. Fresh: includes
+    one plugged in since the app started (the operator page asks for that)."""
     if not available():
         return []
+    if fresh:
+        audio.refresh_devices()
     try:
         import sounddevice as sd
         rows = []
@@ -131,30 +232,40 @@ def _offer(q, text: str, cap: int) -> bool:
 
 
 class VoiceOut:
-    """Reads finished lines aloud: one queue per language, and one speaker thread per output, so two
-    languages going to two outputs speak at the same time instead of taking turns and falling
-    behind. Languages sharing one output take turns on it.
+    """Reads finished lines aloud: one queue per language, and one speaker thread per output (per
+    channel pair, on an output with several), so languages going to different places speak at the
+    same time instead of taking turns and falling behind. Languages sharing one pair take turns.
 
     say(lang, text) is called from the translation worker and never blocks it: the line goes
     into a small queue and a speaker thread reads it when it gets there.
     """
 
     def __init__(self, plan: dict, on_note=None):
-        """plan: {lang: {"voice": str|None, "device": int|None, "deviceName": str|None, "on": bool}}.
-        An output is found by its name (numbers shift when anything is plugged in or out); no output
-        is the computer's default one."""
+        """plan: {lang: {"voice": str|None, "device": int|None, "deviceName": str|None, "pair": int,
+        "on": bool}}. An output is found by its name (numbers shift when anything is plugged in or
+        out); no output is the computer's default one. Pair 1 is channels 1+2, pair 2 is 3+4, ..."""
         self.on_note = on_note or (lambda text: None)
         wanted = {k: dict(v) for k, v in plan.items() if isinstance(v, dict) and v.get("on")}
-        self.plan = _resolve(wanted, self.on_note)
+        self.away = {}               # output name -> its waiting state, while it can't be played into
+        self.looked = {}             # output name -> when macOS was last asked whether it's there
+        self.seen = set()            # output names macOS has listed, so its "not there" can be believed
+        self.gone = {}               # output name -> looks in a row that macOS didn't list it
+        self.refreshed = {}          # output name -> when a refresh last ran for it (kept across losses)
+        self.told = set()            # one-time notes already given
+        self.plan = _resolve(wanted, self.on_note, self.away)
+        there = outputs_plugged_in() if self.plan else None
+        if there:
+            self.seen.update(c["deviceName"] for c in self.plan.values() if _has(there, c["deviceName"]))
         self.qs = {lang: queue.Queue() for lang in self.plan}
         self.voices = list_voices() if self.plan else {}
         self.dropped = 0
         self.spoken = 0
-        self.streams = {}            # output name -> its open stream; touched only under audio.PA_LOCK
+        self.handled = 0             # lines taken from the queues, spoken or not
+        self.streams = {}            # (output name, pair) -> (stream, first channel); under audio.PA_LOCK
         self.closed = False
         groups = {}
         for lang, cfg in self.plan.items():
-            groups.setdefault(cfg["deviceName"], []).append(lang)
+            groups.setdefault((cfg["deviceName"], cfg["pair"]), []).append(lang)
         self.threads = [threading.Thread(target=self._run, args=(langs,), daemon=True) for langs in groups.values()]
         if self.threads:
             audio.HOLDERS.append(self)
@@ -188,7 +299,7 @@ class VoiceOut:
         for th in self.threads:
             th.join(max(0.0, end - time.monotonic()))
         with audio.PA_LOCK:
-            for st in self.streams.values():
+            for st, _ in self.streams.values():
                 try:
                     st.stop()
                     st.close()
@@ -200,13 +311,9 @@ class VoiceOut:
 
     def drop_streams(self):
         """PortAudio is about to refresh its device list (audio.refresh_devices, under PA_LOCK): let go
-        of every output now. Each one opens again, by name, for its next line."""
-        for st in self.streams.values():
-            try:
-                st.abort(ignore_errors=True)
-                st.close(ignore_errors=True)
-            except Exception:
-                pass
+        of every output now. Each one opens again, by name, for its next line (or the rest of this one)."""
+        for st, _ in self.streams.values():
+            _close(st)
         self.streams = {}
 
     # ------------------------------------------------------------------ speaker threads
@@ -224,21 +331,120 @@ class VoiceOut:
                     return
                 did = True
                 try:
-                    self._speak(lang, text, np)
-                    self.spoken += 1
+                    if self._speak(lang, text, np):
+                        self.spoken += 1
                 except Exception as e:        # a voice problem must never stop the subtitles
-                    self.on_note(f"The voice for {lang} had a problem: {str(e)[:80]}")
+                    self.on_note(f"The voice for {_name(lang)} had a problem: {str(e)[:80]}")
+                finally:
+                    self.handled += 1
             if not did:
                 time.sleep(0.05)
 
-    def _speak(self, lang: str, text: str, np):
+    def _speak(self, lang: str, text: str, np) -> bool:
+        """One line out loud. False when it stays on the screen only: its output is away, the output
+        hasn't the channels picked, or this Mac has no voice for the language."""
         cfg = self.plan[lang]
+        name, pair = cfg["deviceName"], cfg["pair"]
+        if ("pair", lang) in self.told or not self._usable(name):
+            return False
         voice = cfg.get("voice") or pick_voice(lang, self.voices)
         if not voice:
-            self.on_note(f"No {lang} voice is installed on this Mac, so that line stayed silent.")
-            return
+            self._tell(("voice", lang), f"No {_name(lang)} voice is installed on this Mac, so {_name(lang)} "
+                                        "is on the screen only.")
+            return False
         data, rate = self._synth(voice, cfg, text, np)
-        self._play(cfg["deviceName"], data if data.ndim == 2 else data.reshape(-1, 1), rate, np)
+        try:
+            self._play((name, pair), data if data.ndim == 2 else data.reshape(-1, 1), rate, np)
+        except NotEnoughChannels as e:
+            self._tell(("pair", lang), f"{e} so {_name(lang)} is on the screen only.")
+            return False
+        except Exception as e:
+            self._lost(name, e)
+            return False
+        if self.closed:
+            return False             # Stop cut it short: nothing came back, and nothing more is said
+        self._back(name)
+        return True
+
+    def _tell(self, key, text):
+        if key not in self.told:
+            self.told.add(key)
+            self.on_note(text)
+
+    def _usable(self, name) -> bool:
+        """May this line go to that output? An output that went away is looked for every LOOK_EVERY
+        seconds. PortAudio only sees an output plugged in again after its device list is refreshed, and
+        in the middle of a service that refresh pauses the live input for a moment, so it is done only
+        when macOS says the output is there again (and if that didn't bring it back, the next refresh
+        waits longer). An output that's working is asked about as often, because PortAudio can go on
+        taking sound for an output that has been unplugged."""
+        now = time.monotonic()
+        with audio.PA_LOCK:
+            a = self.away.get(name)
+            if a is None:
+                if now - self.looked.get(name, -1e9) < LOOK_EVERY:
+                    return True
+                self.looked[name] = now
+            elif now < a["next_look"]:
+                return False
+            else:
+                a["next_look"] = now + LOOK_EVERY
+        there = outputs_plugged_in()
+        if there is not None and _has(there, name):
+            self.seen.add(name)
+            present = True
+        elif there is not None and name in self.seen:
+            present = False
+        else:
+            present = None           # macOS can't say, or names this output differently: no guessing
+        if a is None:
+            if present is not False:
+                self.gone.pop(name, None)
+                return True
+            self.gone[name] = self.gone.get(name, 0) + 1
+            if self.gone[name] < 2:
+                return True          # twice in a row before it counts, so a blink never stops a voice
+            self._lost(name, "macOS no longer lists it")
+            return False
+        self.gone.pop(name, None)
+        if present is False:
+            a["there"] = False
+            return False             # still unplugged
+        with audio.PA_LOCK:
+            fresh = present is True and not a["there"]    # macOS has only now started listing it again
+            a["there"] = present is True
+            due = ((fresh or now >= a["refresh_at"])
+                   and now - self.refreshed.get(name, -1e9) >= REFRESH_WAIT[0])   # the input pauses rarely
+        # macOS has it again: refresh even with the sermon's input live (it pauses a moment). If macOS
+        # can't say, only when no input is live, so a guess never pauses the sermon. Only a refresh that
+        # ran pushes the next one back: a refused one changes nothing, so it can't delay the real one.
+        if due and audio.refresh_devices(pause_inputs=present is True):
+            with audio.PA_LOCK:
+                self.refreshed[name] = time.monotonic()
+                a["refresh_at"] = self.refreshed[name] + a["wait"]
+                a["wait"] = min(REFRESH_WAIT[1], a["wait"] * 2)
+        return True
+
+    def _lost(self, name, why=None):
+        """That output stopped taking sound, or isn't there: its languages stay on the screen until it's
+        back. Never moved to another output."""
+        with audio.PA_LOCK:
+            for key in [k for k in self.streams if k[0] == name]:
+                _close(self.streams.pop(key)[0])
+            first = name not in self.away
+            if first:
+                self.away[name] = _waiting(time.monotonic() + LOOK_EVERY)
+        if first:
+            print(f"voice output lost: {name} ({why})", flush=True)
+            self.on_note(f"The output “{name}” stopped working, so the voice there is off until it's back. "
+                         "The lines stay on the screen.")
+
+    def _back(self, name):
+        with audio.PA_LOCK:
+            was = self.away.pop(name, None)
+        if was is not None:
+            print(f"voice output back: {name}", flush=True)
+            self.on_note(f"The output “{name}” is back, and the voice there carries on.")
 
     def _synth(self, voice, cfg, text, np):
         """The line as sound, from macOS's own voice."""
@@ -254,64 +460,98 @@ class VoiceOut:
         data = np.frombuffer(frames, dtype=np.int16)
         return (data.reshape(-1, ch) if ch > 1 else data), rate
 
-    def _play(self, name, data, rate, np):
+    def _play(self, key, data, rate, np):
         """Into the output a little at a time, never waiting while holding PA_LOCK: a device refresh or
-        the other output never waits behind a long sentence. Stop cuts the sentence short."""
+        the other outputs never wait behind a long sentence. Stop cuts the sentence short. An output
+        that takes nothing for STALL_SEC has stopped playing (unplugged, as PortAudio sometimes sees it)."""
         pos, n = 0, len(data)
+        moved = time.monotonic()
         while pos < n and not self.closed:
             with audio.PA_LOCK:
                 try:
-                    st = self.streams.get(name)
-                    if st is None:
-                        st = self.streams[name] = _open_output(name, rate)
+                    got = self.streams.get(key)
+                    if got is not None and getattr(got[0], "samplerate", rate) != rate:
+                        _close(self.streams.pop(key)[0])
+                        got = None
+                    if got is None:
+                        got = self.streams[key] = _open_output(key[0], rate, key[1])
+                    st, first = got
                     k = min(n - pos, max(0, int(st.write_available)))
                     if k:
-                        st.write(_fit(data[pos:pos + k], st.channels, np))
+                        st.write(_fit(data[pos:pos + k], st.channels, first, np))
                         pos += k
+                        moved = time.monotonic()
+                    elif time.monotonic() - moved > STALL_SEC:
+                        raise RuntimeError("it stopped taking sound")
+                except NotEnoughChannels:
+                    raise
                 except Exception:
-                    st = self.streams.pop(name, None)     # opened afresh for the next line
-                    if st is not None:
-                        try:
-                            st.abort(ignore_errors=True)
-                            st.close(ignore_errors=True)
-                        except Exception:
-                            pass
+                    got = self.streams.pop(key, None)     # opened afresh for the next line
+                    if got is not None:
+                        _close(got[0])
                     raise
             if pos < n:
                 time.sleep(0.02)
 
 
-def _fit(out, chans, np):
-    """Pad or trim the channel count to what the output opened with."""
-    if out.shape[1] != chans:
-        want = np.zeros((out.shape[0], chans), dtype=np.int16)
-        c = min(chans, out.shape[1])
-        want[:, :c] = out[:, :c]
-        out = want
-    return np.ascontiguousarray(out)
+def _waiting(next_look=0.0) -> dict:
+    return dict(next_look=next_look, refresh_at=0.0, wait=REFRESH_WAIT[0], there=False)
 
 
-def _open_output(name, rate):
-    """Open an output by its name (call under PA_LOCK)."""
+def _name(code) -> str:
+    try:
+        from .langs import lang
+        return lang(code)["name"]
+    except Exception:
+        return str(code)
+
+
+def pair_label(pair) -> str:
+    p = pair_of(pair)
+    return f"channels {2 * p - 1}+{2 * p}"
+
+
+def _close(st):
+    try:
+        st.abort(ignore_errors=True)
+        st.close(ignore_errors=True)
+    except Exception:
+        pass
+
+
+def _fit(out, chans, first, np):
+    """The line into its pair of the output's channels (both ears get it), the channels before the
+    pair silent. A stream is only as wide as it needs to be to reach its pair."""
+    want = np.zeros((out.shape[0], chans), dtype=np.int16)
+    for i, c in enumerate(range(first, chans)):
+        want[:, c] = out[:, min(i, out.shape[1] - 1)]
+    return want
+
+
+def _open_output(name, rate, pair=1):
+    """Open an output by its name, wide enough to reach its pair of channels (call under PA_LOCK).
+    Returns (stream, the pair's first channel, counting from 0)."""
     import sounddevice as sd
     dev = audio.find_device(sd, name, "output")
     if dev is None:
         raise RuntimeError(f"the output “{name}” isn't connected")
-    info = sd.query_devices(dev)
-    chans = min(2, max(1, int(info.get("max_output_channels") or 1)))
-    st = sd.OutputStream(device=dev, channels=chans, samplerate=rate, dtype="int16")
+    have = max(1, int(sd.query_devices(dev).get("max_output_channels") or 1))
+    first = 2 * (pair_of(pair) - 1)
+    if first >= have:
+        raise NotEnoughChannels(f"“{name}” has {have} channel{'s' if have != 1 else ''}, not {pair_label(pair)},")
+    st = sd.OutputStream(device=dev, channels=min(have, first + 2), samplerate=rate, dtype="int16")
     try:
         st.start()
     except Exception:
         st.close(ignore_errors=True)
         raise
-    return st
+    return st, first
 
 
-def _resolve(plan: dict, on_note) -> dict:
-    """Each language's output, by name. A named output that isn't connected leaves that language on
-    the screen only (never sent into some other output, which could be the church's main speakers);
-    no output picked is the default one."""
+def _resolve(plan: dict, on_note, away: dict) -> dict:
+    """Each language's output, by name, and its channel pair. A named output that isn't connected is
+    waited for: that language is on the screen only until it's plugged in, and never sent into some
+    other output instead (it could be the church's main speakers). No output picked is the default one."""
     if not plan:
         return {}
     outs = list_outputs()
@@ -323,9 +563,10 @@ def _resolve(plan: dict, on_note) -> dict:
             import sounddevice as sd
             with audio.PA_LOCK:
                 found = audio.find_device(sd, name, "output")
-            if found is None:
-                on_note(f"The output “{name}” isn't connected, so {lang} is on the screen only.")
-                continue
+            if found is None and name not in away:
+                on_note(f"The output “{name}” isn't connected, so {_name(lang)} is on the screen only "
+                        "until it's plugged in.")
+                away[name] = _waiting()
         elif dev is None:
             if default is None:
                 on_note("No sound output was found, so the translations are on the screen only.")
@@ -334,21 +575,24 @@ def _resolve(plan: dict, on_note) -> dict:
         else:
             name = next((o["name"] for o in outs if o["id"] == dev), None)
             if name is None:
-                on_note(f"The output picked for {lang} isn't connected, so {lang} is on the screen only.")
+                on_note(f"The output picked for {_name(lang)} isn't connected, so {_name(lang)} is on the "
+                        "screen only.")
                 continue
-        out[lang] = dict(cfg, deviceName=name)
+        out[lang] = dict(cfg, deviceName=name, pair=pair_of(cfg.get("pair")))
     return out
 
 
-def test_voice(lang: str, voice: str | None, device: int | None, text: str | None = None) -> dict:
-    """Read one sentence out loud now (the panel's Test button). Returns {ok} or {error}."""
+def test_voice(lang: str, voice: str | None, device: int | None, text: str | None = None, pair: int = 1,
+               device_name: str | None = None) -> dict:
+    """Read one sentence out loud now (the panel's Test button). Returns {ok} or {error}. The output is
+    found by its name when the page sends one (its number may have changed since the page listed it)."""
     if not available():
         return dict(ok=False, error="The spoken voice needs the Mac app for now.")
-    if device is None:
+    if not device_name and device is None:
         devs = list_outputs()
         device = next((d["id"] for d in devs if d["default"]), devs[0]["id"] if devs else None)
-    if device is None:
-        return dict(ok=False, error="No sound output was found to speak into.")
+        if device is None:
+            return dict(ok=False, error="No sound output was found to speak into.")
     sample = text or {
         "th": "ทดสอบเสียงแปล",
         "zh": "这是翻译声音的测试。",
@@ -363,14 +607,23 @@ def test_voice(lang: str, voice: str | None, device: int | None, text: str | Non
         "ru": "Это проверка голоса перевода.",
         "hi": "यह अनुवाद आवाज़ का परीक्षण है।",
         "id": "Ini adalah uji suara terjemahan.",
-        "ko": "번역 음성 테스트입니다.",
     }.get(lang, "This is the translation voice. When the preacher speaks, you hear it here.")
-    v = VoiceOut({lang: dict(on=True, device=device, voice=voice)})
+    notes = []
+    v = VoiceOut({lang: dict(on=True, device=device, deviceName=device_name or None, voice=voice, pair=pair)},
+                 on_note=notes.append)
     try:
+        if not v.plan:
+            return dict(ok=False, error=notes[-1] if notes else "No sound output was found to speak into.")
+        if v.away:                   # a test never refreshes the device list (that would pause the input)
+            return dict(ok=False, error="That output isn't plugged in, or it isn't taking sound.")
         v.say(lang, sample)
         deadline = time.time() + 30
-        while v.spoken == 0 and time.time() < deadline and any(th.is_alive() for th in v.threads):
+        while v.handled == 0 and time.time() < deadline and any(th.is_alive() for th in v.threads):
             time.sleep(0.05)
-        return dict(ok=v.spoken > 0, error=None if v.spoken else "Nothing came out of that output.")
+        if v.spoken:
+            return dict(ok=True, error=None)
+        if v.away:
+            return dict(ok=False, error="That output isn't plugged in, or it isn't taking sound.")
+        return dict(ok=False, error=notes[-1] if notes else "Nothing came out of that output.")
     finally:
         v.close(5)

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Runs the recorded-clip checks on the Thinkbox (CPU only, 4 cores - a fair stand-in for a church laptop).
-#   node "_shared-agent-rules/bin/thinkbox-run.mjs" --bg rt-clips --cwd "Riah Translate" -- bash tools/tb-clip-tests.sh [quick]
+# Runs the recorded-clip checks. Heavy (speech models): run it on a spare computer, never the one in
+# use. A 4-core laptop CPU is a fair stand-in for a church laptop. Set it up once with tools/test-setup.sh.
+#   bash tools/clip-tests.sh [quick|board]
 set -uo pipefail
 PY="$HOME/venvs/riah-translate/bin/python"
 mkdir -p tests/results

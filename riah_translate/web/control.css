@@ -289,17 +289,23 @@ input[type="range"] {
 
 /* Spoken translation rows (2026-11-26): the shared .pair grid is built for the two
    language selects and leaves the checkbox and the Test button stranded. */
+/* Two lines per language (2026-11-29): the language, its voice and Test on top, and the
+   output (plus which pair of channels) on its own full-width line, so long output names
+   like "MacBook Pro Speakers" stay readable in the half-width panel. */
 .voice-row {
   display: grid;
-  grid-template-columns: minmax(150px, 1.2fr) minmax(150px, 1.6fr) minmax(110px, 1fr) auto;
-  gap: 10px;
-  align-items: end;
-  margin-bottom: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas: "lang voice test" "out out out";
+  gap: 8px 10px;
+  align-items: center;
+  margin-bottom: 14px;
 }
-.voice-row .field { display: flex; align-items: center; gap: 7px; }
+.voice-row > .field { grid-area: lang; display: flex; align-items: center; gap: 7px; min-width: 0; }
+.voice-row > select { grid-area: voice; }
+.voice-row > .riah-button { grid-area: test; }
 .voice-row .field input[type="checkbox"] { margin: 0; flex: 0 0 auto; }
 .voice-row select { min-width: 0; }
-@media (max-width: 760px) {
-  .voice-row { grid-template-columns: 1fr 1fr; }
-  .voice-row .riah-button { grid-column: 1 / -1; justify-self: start; }
-}
+.voice-out { grid-area: out; display: flex; gap: 6px; min-width: 0; }
+.voice-out select { flex: 1 1 0; }
+.voice-out select + select { flex: 0 0 auto; width: auto; }
+.voice-out [hidden] { display: none; }

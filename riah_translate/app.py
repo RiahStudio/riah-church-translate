@@ -96,6 +96,12 @@ class Settings:
                 target.update(json.loads(p.read_text(encoding="utf-8")))
             except Exception:
                 pass
+        # A hand-edited words file: names must be text and fixes find -> replace pairs, or they're left out.
+        from .church_words import fix_pairs
+        g = self.glossary
+        if not isinstance(g.get("hints"), str):
+            g["hints"] = ""
+        g["fix"] = {str(k): fix_pairs(v) for k, v in g["fix"].items()} if isinstance(g.get("fix"), dict) else {}
         old = self.data.pop("tgt", None)            # settings from 0.1 had one translation language
         if old and self.data["tgts"] == SETTINGS_DEFAULTS["tgts"]:
             self.data["tgts"] = [old]
@@ -167,7 +173,7 @@ class App(Api):
     def outputs(self):
         """The sound outputs a language can be spoken into (the headphone system's channels)."""
         from .voice import list_outputs
-        return list_outputs()
+        return list_outputs(fresh=True)          # one plugged in just now shows up, with no restart
 
     def voices(self):
         """Which languages have a voice installed on this computer, and which voices they have."""
@@ -175,11 +181,13 @@ class App(Api):
         return dict(available=available(), voices=list_voices())
 
     def voice_test(self, body):
-        from .voice import test_voice
+        from .voice import pair_of, test_voice
         lang = body.get("lang") or "th"
         dev = body.get("device")
+        name = body.get("deviceName")
+        name = name if isinstance(name, str) and name.strip() and len(name) <= 300 else None
         return test_voice(lang, body.get("voice"), None if dev in (None, "") else int(dev),
-                          body.get("text"))
+                          body.get("text"), pair=pair_of(body.get("pair")), device_name=name)
 
     def _glossary(self):
         """The operator's words, plus the built-in church words unless they're switched off."""
@@ -317,7 +325,8 @@ class App(Api):
         if "hints" in body:
             g["hints"] = str(body["hints"])[:2000]
         if "fix" in body and isinstance(body["fix"], dict):
-            g["fix"] = body["fix"]
+            from .church_words import fix_pairs
+            g["fix"] = {str(k): fix_pairs(v) for k, v in body["fix"].items()}
         self.settings.save()
 
     def open_transcripts(self):

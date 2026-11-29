@@ -1,8 +1,7 @@
-"""The REAL engine through the engine-process split, end to end (heavy: speech models; run it on the
-Thinkbox, not the PC):
+"""The REAL engine through the engine-process split, end to end (heavy: speech models; run it on a
+spare computer set up with tools/test-setup.sh, never the one in use):
 
-    node "_shared-agent-rules/bin/thinkbox-run.mjs" --bg rt-e2e --cwd "Riah Translate" -- \
-        bash -c '$HOME/venvs/riah-translate/bin/python tests/e2e_isolate.py'
+    $HOME/venvs/riah-translate/bin/python tests/e2e_isolate.py
 
 Plays tests/clips/sermon-en.wav in a loop as if live, then (1) kills the engine process outright,
 (2) freezes it (a hang), (3) presses Restart, (4) stops. After each the lines must keep coming on the
