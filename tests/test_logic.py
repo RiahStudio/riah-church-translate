@@ -534,6 +534,45 @@ def test_notes_and_layout_api():
     assert moved == ["bar"] and hub.display["layout"] == "bar" and fake.settings.data["display"]["layout"] == "bar"
 
 
+def test_bar_drags_and_resizes():
+    """Arrange mode moves and resizes the bar window, keeps it whole on the church screen, remembers the
+    spot for next time, and the size slider puts it back along the edge."""
+    import types
+    from riah_translate.app import App, BarApi, fit_place, place_from, MIN_PLACE
+    assert fit_place(-50, 900, 4000, 10, 1920, 1080) == (0, 900, 1920, MIN_PLACE[1])
+    assert fit_place(100, 1050, 300, 10, 1920, 1080) == (100, 1080 - MIN_PLACE[1], 300, MIN_PLACE[1])
+    assert place_from(dict(x=0.1, y=0.5, w=0.5, h=0.25), 1920, 1080) == (192, 540, 960, 270)
+    assert place_from(None, 1920, 1080) is None and place_from(dict(x=2, y=0, w=1, h=1), 1920, 1080) is None
+    assert place_from(dict(x="a", y=0, w=1, h=1), 1920, 1080) is None
+
+    hub = Hub()
+    saves = []
+    app = types.SimpleNamespace(hub=hub, relayout_hook=None, settings=types.SimpleNamespace(data={}, save=lambda: saves.append(1)))
+    app.remember_place = lambda layout, frac: App.remember_place(app, layout, frac)
+
+    class Win:                        # stands in for a pywebview window on a second screen at x=1920
+        x, y, width, height = 1920, 778, 1920, 302
+        def resize(self, w, h): self.width, self.height = w, h
+        def move(self, x, y): self.x, self.y = x, y
+    target = types.SimpleNamespace(x=1920, y=0, width=1920, height=1080)
+    api = BarApi(app, "bar", target)
+    api._win = win = Win()
+    g = api.geometry()
+    if sys.platform != "darwin":
+        assert g == dict(x=0, y=778, width=1920, height=302), g
+    assert api.place(400, 2000, 1200, 200) == dict(x=400, y=880, width=1200, height=200)   # kept on screen
+    assert api.remember() == dict(ok=True)
+    spot = app.settings.data["display"]["barPlace"]
+    assert hub.display["barPlace"] == spot and saves, spot
+    assert place_from(spot, 1920, 1080) == (400, 880, 1200, 200), spot
+    assert "barPlace" not in {k for k in BarApi.__dict__ if not k.startswith("_")}   # only the three calls
+
+    App.display(app, dict(arrange=True))
+    assert hub.display["arrange"] is True and "arrange" not in app.settings.data["display"]   # this run only
+    App.display(app, dict(barSize=0.3))
+    assert "barPlace" not in app.settings.data["display"] and "barPlace" not in hub.display
+
+
 def test_settings_never_stop_a_start():
     """A full or locked disk costs remembering the settings, never the Start; a refused value doesn't stick."""
     import json

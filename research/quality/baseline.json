@@ -1,0 +1,41 @@
+{
+ "what": "chrF++ of the app's own translator against public-domain Bible references a Thai or Ugandan church already uses (Thai KJV, Luganda Bible, eBible.org). Held-out: never used to tune anything. Re-measure after any model, prompt or glossary change.",
+ "date": "2026-11-29",
+ "verses": 30,
+ "corpus": "research/quality/heldout.json (234 verses available; first 30 scored here)",
+ "models": {
+  "lite_600M": {
+   "th": {
+    "n": 30,
+    "chrf_pp": 21.98,
+    "median": 20.9,
+    "worst": 14.6,
+    "secs_per_line": 1.86
+   },
+   "lug_Latn": {
+    "n": 30,
+    "chrf_pp": 45.49,
+    "median": 49.5,
+    "worst": 21.8,
+    "secs_per_line": 0.97
+   }
+  },
+  "full_1.3B": {
+   "th": {
+    "n": 30,
+    "chrf_pp": 25.58,
+    "median": 26.3,
+    "worst": 14.2,
+    "secs_per_line": 2.15
+   },
+   "lug_Latn": {
+    "n": 30,
+    "chrf_pp": 49.13,
+    "median": 53.0,
+    "worst": 21.9,
+    "secs_per_line": 1.41
+   }
+  }
+ },
+ "reading": "The full model is +3.6 chrF++ on both languages for ~15-50% more time a line; the lite model keeps a 2012 laptop in step. Thai scores far below Luganda because Thai word boundaries and particles differ from the KJV wording — that gap is what a Thai reviewer should work on, not what a bigger model fixes."
+}

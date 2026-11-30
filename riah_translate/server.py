@@ -41,10 +41,15 @@ class Api:
     def open_update(self): ...
     def open_transcripts(self): ...
     def notes(self, body): ...
+    def pack_status(self): ...
+    def pack_download(self, body): ...
+    def pack_remove(self, body): ...
     def reports(self, body): ...
     def problem_report(self): ...
     def send_problem_report(self, body): ...
     def show_problem_file(self): ...
+    def voice_pack(self): ...
+    def voice_pack_start(self): ...
 
 
 def make_handler(hub, api: Api):
@@ -154,6 +159,8 @@ def make_handler(hub, api: Api):
                 return self._json(api.outputs() if self._local() else [])
             if path == "/api/voices":
                 return self._json(api.voices() if self._local() else dict(available=False, voices={}))
+            if path == "/api/voice-pack":
+                return self._json(api.voice_pack() if self._local() else dict(offer=False))
             if path == "/api/problem-report":
                 if not self._local():
                     return self._send(404, b"not found", "text/plain")
@@ -197,10 +204,14 @@ def make_handler(hub, api: Api):
                 "/api/open-update": api.open_update,
                 "/api/open-transcripts": api.open_transcripts,
                 "/api/notes": lambda: api.notes(body),
+                "/api/pack/status": lambda: api.pack_status(),
+                "/api/pack/download": lambda: api.pack_download(body),
+                "/api/pack/remove": lambda: api.pack_remove(body),
                 "/api/reports": lambda: api.reports(body),
                 "/api/problem-report": lambda: api.send_problem_report(body),
                 "/api/show-problem-file": api.show_problem_file,
                 "/api/voice-test": lambda: api.voice_test(body),
+                "/api/voice-pack": api.voice_pack_start,
             }
             fn = routes.get(path)
             if not fn:

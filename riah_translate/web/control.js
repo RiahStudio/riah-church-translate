@@ -2,8 +2,8 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  // The bar and column take this much of the church screen (app.py BAR, SIDE).
-  const BAR = 0.28, SIDE = 0.30;
+  // The bar and column take this much of the church screen (app.py BAR, SIDE) until the operator changes it.
+  const area = { bar: 0.28, side: 0.30 };
   const STATUS = {
     stopped: ["", "Stopped"],
     loading: ["riah-status--revise", "Getting ready"],
@@ -109,6 +109,60 @@
     $("lag").textContent = t;
   }
 
+  // ------------------------------------------------------------------ language packs
+  // Every language is choosable. Picking one whose pack is missing asks one plain
+  // question and, on yes, downloads only that pack. Nothing explains itself.
+  let packs = [], packBusy = false;
+  async function loadPacks() {
+    try { packs = (await post("/api/pack/status")).packs || []; }
+    catch (err) { packs = []; }
+  }
+  function packFor(code) {
+    const l = langs.find((x) => x.code === code);
+    return l && l.pack ? packs.find((p) => p.id === l.pack) : null;
+  }
+  function askForPack(sel) {
+    const p = packFor(sel.value);
+    if (packBusy || !p || p.installed) return true;      // nothing to ask
+    if (!confirm("Download this language pack?")) {
+      if (sel.dataset.was) sel.value = sel.dataset.was;   // no: back to what was picked
+      return false;
+    }
+    packBusy = true;
+    $("packText").textContent = "Downloading…";
+    $("packNote").hidden = false;
+    post("/api/pack/download", { pack: p.id }).catch((err) => {
+      packBusy = false;
+      $("packText").textContent = `Download didn't finish. ${err.message}`;
+    });
+    return false;
+  }
+  function setPackProgress(ev) {
+    const note = $("packNote"), text = $("packText");
+    if (ev.state === "downloading") {
+      packBusy = true; note.hidden = false;
+      text.textContent = `Downloading — ${ev.done_mb} of ${ev.size_mb} MB`;
+    } else if (ev.state === "installed") {
+      packBusy = false; note.hidden = true;
+      loadPacks().then(() => { fillLangs(); keepLangs(); });
+    } else if (ev.state === "failed") {
+      packBusy = false; note.hidden = false;
+      text.textContent = "Download didn't finish. Try again.";
+    }
+  }
+  for (const id of ["tgt", "tgt2"]) {
+    const sel = $(id);
+    sel.addEventListener("focus", () => { sel.dataset.was = sel.value; });
+    sel.addEventListener("change", () => { if (askForPack(sel)) sel.dataset.was = sel.value; });
+  }
+
+  function keepLangs() {                    // re-apply what the sound person had picked
+    const s = settings.tgts || [];
+    if (s[0]) { $("tgt").dataset.was = s[0]; $("tgt").value = s[0]; }
+    if (s[1]) { $("tgt2").dataset.was = s[1]; $("tgt2").value = s[1] || ""; }
+  }
+
+
   // ------------------------------------------------------------------ languages
   function fillLangs() {
     const src = $("src"), tgt = $("tgt"), tgt2 = $("tgt2");
@@ -116,14 +170,18 @@
     tgt2.length = 1;
     for (const l of langs) {
       const label = l.native && l.native !== l.name ? `${l.name} · ${l.native}` : l.name;
-      if (l.can_listen) src.add(new Option(label, l.code));
-      tgt.add(new Option(label, l.code));
-      tgt2.add(new Option(label, l.code));
+      const pack = l.pack ? packs.find((p) => p.id === l.pack) : null;
+      const mark = pack ? (pack.installed ? "" : " · download") : "";
+      if (l.can_listen) src.add(new Option(label + mark, l.code));
+      tgt.add(new Option(label + mark, l.code));
+      tgt2.add(new Option(label + mark, l.code));
     }
     const tgts = settings.tgts || (settings.tgt ? [settings.tgt] : ["th"]);
     src.value = settings.src || "en";
     tgt.value = tgts[0] || "th";
     tgt2.value = tgts[1] || "";
+    tgt.dataset.was = tgt.value;
+    tgt2.dataset.was = tgt2.value;
   }
 
   function chosenTgts() {
@@ -134,7 +192,7 @@
 
   // Translations can change mid-service; the screen follows at once.
   // ---------------------------------------------------------------- spoken translation
-  let outputs = [], voices = {}, voicesAvailable = false;
+  let outputs = [], voices = {}, suggest = {}, voicesAvailable = false;
   const PAIR_MAX = 16;          // channel pairs offered on one interface (1+2 ... 31+32)
 
   // The output a row points at: "" is the computer's default one, MISSING one that isn't plugged in.
@@ -263,8 +321,14 @@
       const vx = document.createElement("select");
       vx.className = "riah-input"; vx.id = "vVoice-" + lang;
       if (!has) vx.add(new Option("No voice installed", ""));
+      // The list arrives best first (Premium, then Enhanced, then the compact ones). The label says
+      // which is which, because "(Premium)" is the difference between a person and a machine.
       for (const v of voices[lang] || []) vx.add(new Option(v, v));
       if (s.voice) vx.value = s.voice;
+      if (has && (suggest[lang] || []).length) {
+        vx.title = "More voices sound better: " + suggest[lang].slice(0, 6).join(", ")
+          + ". Download them in System Settings → Accessibility → Spoken Content → System Voice → Manage Voices.";
+      }
       const test = document.createElement("button");
       test.type = "button"; test.className = "riah-button"; test.textContent = "Test";
       test.addEventListener("click", async () => {
@@ -291,7 +355,48 @@
       }
     }
     $("voiceNote").textContent = tgts.length ? "" : "Pick a translation language first.";
+    // A list of compact voices is what makes this sound like a machine. Say what else the Mac can
+    // download — free, already supported, no new engine — instead of leaving it to a tooltip.
+    const better = [];
+    for (const l of tgts) for (const v of (suggest[l] || [])) if (!better.includes(v)) better.push(v);
+    $("voiceSuggest").textContent = better.length
+      ? "This Mac can sound much less like a machine: " + better.slice(0, 6).join(", ")
+        + (better.length > 6 ? " and more" : "") + ". System Settings → Accessibility → Spoken Content → System Voice → Manage Voices."
+      : "";
   }
+
+  // The natural-voice pack: offered only when this build carries the voice engines and the model
+  // files are not on this computer yet. One press, one download, then the voice list is refreshed.
+  async function refreshVoices() {
+    const vox = await fetch("/api/voices").then((r) => r.json()).catch(() => null);
+    if (!vox) return;
+    voices = vox.voices || {};
+    suggest = vox.suggest || {};
+    voicesAvailable = !!vox.available;
+    renderVoiceRows();
+  }
+  let packTimer = null;
+  async function showVoicePack() {
+    const st = await fetch("/api/voice-pack").then((r) => r.json()).catch(() => null);
+    const box = $("voicePack");
+    if (!st) { box.hidden = true; return; }
+    const p = st.progress || {};
+    const busy = p.state === "downloading";
+    box.hidden = !(st.offer || busy || p.state === "done" || p.state === "failed");
+    $("voicePackGo").hidden = !st.offer || busy;
+    $("voicePackGo").textContent = p.state === "failed" ? "Try the voice download again"
+      : `Get natural voices (about ${st.missingMB} MB, once)`;
+    let note = p.detail || "Voices that sound like a person instead of a machine. Free, and they work with no internet once downloaded.";
+    if (busy && p.total) note += ` ${Math.floor((100 * p.done) / p.total)}%`;
+    $("voicePackNote").textContent = note;
+    clearTimeout(packTimer);
+    if (busy) packTimer = setTimeout(showVoicePack, 1000);
+    else if (p.state === "done") refreshVoices();
+  }
+  $("voicePackGo").addEventListener("click", async () => {
+    try { await post("/api/voice-pack"); } catch (e) { $("voicePackNote").textContent = e.message; }
+    showVoicePack();
+  });
 
   async function sendTgts() {
     const src = $("src").value;
@@ -318,12 +423,13 @@
   // ------------------------------------------------------------------ preview
   // Whole screen: the page fills the miniature. Bar or column: it sits where its window goes.
   let previewLayout = "full";
+  let arranging = false;     // the church screen's bar or column shows its move-and-resize frame
   function fitPreview() {
     const box = $("preview"), frame = $("previewFrame");
     const k = box.clientWidth / 1920;
     let w = 1920, h = 1080, x = 0, y = 0;
-    if (previewLayout === "bar") { h = Math.round(1080 * BAR); y = 1080 - h; }
-    if (previewLayout === "side") { w = Math.round(1920 * SIDE); x = 1920 - w; }
+    if (previewLayout === "bar") { h = Math.round(1080 * area.bar); y = 1080 - h; }
+    if (previewLayout === "side") { w = Math.round(1920 * area.side); x = 1920 - w; }
     frame.style.width = w + "px";
     frame.style.height = h + "px";
     frame.style.transform = `translate(${x * k}px, ${y * k}px) scale(${k})`;
@@ -331,11 +437,32 @@
   function setPreviewLayout(l) {
     if (l === previewLayout) return;
     previewLayout = l;
+    showArea();
     $("preview").dataset.layout = l;
     $("previewFrame").src = l === "full" ? "/screen" : `/screen?layout=${l}`;
     fitPreview();
   }
   new ResizeObserver(fitPreview).observe($("preview"));
+
+  // How much of the screen the bar (height) or column (width) takes: one slider, for whichever is chosen.
+  function showArea() {
+    const l = previewLayout;
+    $("areaField").hidden = l === "full";
+    $("arrangeField").hidden = l === "full";
+    if (l === "full") return;
+    $("areaName").textContent = l === "bar" ? "Bar height" : "Column width";
+    $("area").value = area[l];
+    $("areaOut").textContent = Math.round(area[l] * 100) + "%";
+  }
+  $("area").addEventListener("input", (e) => {
+    area[previewLayout] = Number(e.target.value);
+    $("areaOut").textContent = Math.round(area[previewLayout] * 100) + "%";
+    fitPreview();
+  });
+  // The church-screen window is rebuilt at the new size, so send it once the slider is let go.
+  $("area").addEventListener("change", (e) => {
+    sendDisplay({ [previewLayout === "bar" ? "barSize" : "sideSize"]: Number(e.target.value) });
+  });
 
   // ------------------------------------------------------------------ display
   function showDisplay(d) {
@@ -343,7 +470,15 @@
     if (d.fontScale != null) { $("fontScale").value = d.fontScale; $("sizeOut").textContent = Math.round(d.fontScale * 100) + "%"; }
     if (d.visibleRows != null) $("visibleRows").value = String(d.visibleRows);
     for (const k of ["swap", "labels", "wakeLock", "showSrc"]) if (d[k] != null) $(k).checked = !!d[k];
+    if (d.barSize != null) area.bar = Number(d.barSize);
+    if (d.sideSize != null) area.side = Number(d.sideSize);
     if (d.layout) { $("layout").value = d.layout; setPreviewLayout(d.layout); }
+    if (d.barSize != null || d.sideSize != null) { showArea(); fitPreview(); }
+    if (d.arrange != null) {
+      arranging = !!d.arrange;
+      $("arrange").textContent = arranging ? "Done" : "Move or resize on the church screen";
+      $("arrange").setAttribute("aria-pressed", String(arranging));
+    }
     if (d.hidden != null) {
       $("hide").textContent = d.hidden ? "Show subtitles" : "Hide subtitles";
       $("hide").setAttribute("aria-pressed", String(!!d.hidden));
@@ -370,7 +505,9 @@
     sendDisplay({ fontScale: v }, 60);
   });
   $("visibleRows").addEventListener("change", (e) => sendDisplay({ visibleRows: Number(e.target.value) }));
-  $("layout").addEventListener("change", (e) => sendDisplay({ layout: e.target.value }));
+  $("layout").addEventListener("change", (e) => sendDisplay({ layout: e.target.value, arrange: false }));
+  // Move or resize the bar or column with the mouse, right on the church screen (screen.js).
+  $("arrange").addEventListener("click", () => sendDisplay({ arrange: !arranging }));
   for (const k of ["swap", "labels", "wakeLock", "showSrc"]) {
     $(k).addEventListener("change", (e) => sendDisplay({ [k]: e.target.checked }));
   }
@@ -585,6 +722,7 @@
       case "display": showDisplay(ev.display); break;
       case "line": if (ev.lag != null) setLag({ lag: ev.lag, mtLag: lastMt }); break;
       case "translation": if (ev.lag != null) { lastMt = ev.lag; } break;
+      case "pack": setPackProgress(ev); break;
     }
   }
   let lastMt = null;
@@ -622,18 +760,21 @@
   }
 
   async function boot() {
-    const [st, ls, devs, outs, vox] = await Promise.all([
+    const [st, ls, devs, outs, vox, pk] = await Promise.all([
       fetch("/api/state").then((r) => r.json()),
       fetch("/api/langs").then((r) => r.json()),
       fetch("/api/devices").then((r) => r.json()).catch(() => []),
       fetch("/api/outputs").then((r) => r.json()).catch(() => []),
       fetch("/api/voices").then((r) => r.json()).catch(() => ({ available: false, voices: {} })),
+      post("/api/pack/status").then((r) => r.packs || []).catch(() => []),
     ]);
     settings = st.settings || {};
     langs = ls;
+    packs = pk;
     fillLangs();
     outputs = Array.isArray(outs) ? outs : [];
     voices = (vox && vox.voices) || {};
+    suggest = (vox && vox.suggest) || {};
     voicesAvailable = !!(vox && vox.available);
     fillInputs(devs, settings.inputName, settings.input);
     fillChannels(settings.channel);
@@ -656,6 +797,7 @@
     if (st.lanUrl) $("lanNote").textContent = `Another computer can show the screen at ${st.lanUrl}`;
     fitPreview();
     renderVoiceRows();
+    showVoicePack();
     connect();
   }
 

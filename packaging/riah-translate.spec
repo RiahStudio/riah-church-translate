@@ -24,7 +24,9 @@ except Exception:
 # Packages that carry their own native libraries or data files (models' helpers, PortAudio, VAD).
 # pythonnet and clr_loader are Windows only: pywebview talks to Edge WebView2 through them.
 for pkg in ("faster_whisper", "ctranslate2", "onnxruntime", "av", "tokenizers",
-            "sounddevice", "_sounddevice_data", "webview", "pythonnet", "clr_loader"):
+            "sounddevice", "_sounddevice_data", "webview", "pythonnet", "clr_loader",
+            # natural voices (requirements-voices.txt): skipped when not installed
+            "kokoro_onnx", "espeakng_loader", "phonemizer", "piper", "tltk"):
     try:
         d, b, h = collect_all(pkg)
     except Exception:

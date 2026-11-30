@@ -3,12 +3,18 @@
 Live subtitles for a church service. The preacher talks normally, and the church screen
 shows what he said on one side and the translation on the other, a line at a time, a few
 seconds behind him. No interpreter pausing every sentence, no subscription, no internet
-needed once it's set up.
+needed once it's set up. It translates into any of the 202 languages its translation model
+knows, from Thai and Chinese to Swahili, Luganda and Luo, so any church can follow a sermon
+in its own language.
 
-Works on a Mac or a Windows PC. Everything runs on that computer itself.
+Works on a Mac or a Windows PC, new or old. Everything runs on that computer itself. Each
+time it starts, the app times itself on that computer and picks what it can keep up with: a
+recent laptop gets the most accurate models, an older one (or one under 8 GB of memory) gets
+smaller ones that keep up a few seconds behind, and a very slow one shows the lines in short
+blocks so the screen never falls further behind the preacher.
 
 It also runs in a web browser with nothing to install: riahstudio.com/churchtranslate/live/
-(Chrome or Edge on a recent computer). The speech and translation models download into the
+(Chrome or Edge 94 and newer, or Safari 16.4 and newer; on an older computer, use the app). The speech and translation models download into the
 browser once and run on the computer's own chip, in the background so the rest of the
 computer stays usable; nothing said leaves the room. The site only serves a few small files,
 so it costs nothing to host. Built from this folder by `tools/build_browser.py`.
@@ -111,8 +117,17 @@ older laptop it will run behind; a recent Apple-silicon Mac should keep up (not 
   model can do the translation instead. Usually more natural, slower, still free.
 - **Other devices**: start with `--lan` and phones or a second computer on the church
   Wi-Fi can open `http://<laptop address>:8765/screen` read-only.
-- More languages are listed in `riah_translate/langs.py` (Burmese, Lao, Khmer, Korean,
-  Japanese, Spanish and more).
+- **Every language the translator knows (202)** can be picked under **Translate into**:
+  Swahili, Luganda, Luo, Kinyarwanda, Amharic, Arabic, Hausa, Yoruba and the rest. They all
+  live in the one translation model, so no extra download. The hand-picked ones come first
+  (`riah_translate/langs.py`); the rest follow A to Z (`tools/make-langs.py` writes them).
+  The spoken language is still English in the browser, and the desktop app's listed
+  languages.
+
+- **Read aloud in a natural voice**: the operator page's **Get natural voices** button
+  downloads offline neural voices once (about 420 MB): Kokoro for English, Spanish, French,
+  Hindi, Italian, Portuguese, Japanese and Mandarin (English reads as Michael by default),
+  and Piper for Thai. Without them the app falls back to the computer's own voices.
 
 ## For people working on the code
 

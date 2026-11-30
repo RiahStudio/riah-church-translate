@@ -253,10 +253,92 @@
     stage.classList.toggle("no-labels", !display.labels);
     stage.classList.toggle("is-hidden", !!display.hidden);
     setWake(!!display.wakeLock);
+    arrange(!!display.arrange && !!LAYOUT);
     // More lines asked for: rebuild, since trim() already removed the older rows.
     if (`${display.swap}|${display.showSrc}` !== before || (Number(display.visibleRows) || 3) > rowsBefore) renderAll();
     else trim();
   }
+
+  // ------------------------------------------------------------------ arrange
+  // "Move or resize" on the operator page: the bar (or column) shows a frame. Drag inside it to move
+  // it, drag an edge or corner to resize it (Captain, 2026-11-29). Only the app's own window can move;
+  // in the operator's miniature the frame just shows that arranging is on. The app remembers the spot.
+  let frame = null;
+  function arrange(on) {
+    document.documentElement.toggleAttribute("data-arrange", on);
+    if (!on || frame) return;
+    frame = document.createElement("div");
+    frame.className = "arrange";
+    const tip = document.createElement("p");
+    tip.className = "arrange-tip";
+    tip.textContent = "Drag to move · drag an edge or corner to resize";
+    frame.append(tip);
+    for (const edge of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
+      const g = document.createElement("span");
+      g.className = "grip grip-" + edge;
+      g.dataset.edge = edge;
+      frame.append(g);
+    }
+    frame.addEventListener("pointerdown", startDrag);
+    document.body.append(frame);
+  }
+
+  const api = () => (window.top === window && window.pywebview && window.pywebview.api) || null;
+  let drag = null;
+  async function startDrag(e) {
+    const a = api();
+    if (!a || e.button !== 0 || !document.documentElement.hasAttribute("data-arrange")) return;
+    e.preventDefault();
+    frame.setPointerCapture(e.pointerId);
+    const edge = (e.target.dataset && e.target.dataset.edge) || "move";
+    const d = { a, edge, k: 1, g: null, at: { sx: e.screenX, sy: e.screenY }, want: null, busy: false, id: e.pointerId };
+    drag = d;
+    try { d.g = await a.geometry(); } catch (_) { if (drag === d) drag = null; return; }
+    // The window toolkit may count in device pixels; the page counts in CSS pixels.
+    d.k = innerWidth ? d.g.width / innerWidth : 1;
+  }
+  function nextSpot(e, d = drag) {
+    const { edge, k, g, at } = d;
+    if (!g) return null;
+    const dx = (e.screenX - at.sx) * k, dy = (e.screenY - at.sy) * k;
+    let { x, y, width: w, height: h } = g;
+    if (edge === "move") { x += dx; y += dy; }
+    if (edge.includes("e")) w += dx;
+    if (edge.includes("s")) h += dy;
+    if (edge.includes("w")) { x += dx; w -= dx; }
+    if (edge.includes("n")) { y += dy; h -= dy; }
+    return { x, y, w, h };
+  }
+  // One move at a time: while the window is being placed, only the newest spot waits its turn.
+  async function push() {
+    const d = drag;
+    if (!d || d.busy || !d.want) return;
+    const s = d.want;
+    d.want = null;
+    d.busy = true;
+    try { await d.a.place(s.x, s.y, s.w, s.h); } catch (_) { /* the next move tries again */ }
+    d.busy = false;
+    if (drag === d) push();
+  }
+  addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.want = nextSpot(e);
+    push();
+  });
+  async function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    const s = nextSpot(e, d);
+    if (!s) return;                      // let go before the window answered: it never moved
+    while (d.busy) await new Promise((r) => setTimeout(r, 16));
+    try {
+      await d.a.place(s.x, s.y, s.w, s.h);
+      await d.a.remember();
+    } catch (_) { /* nothing to do: it stays where it is */ }
+  }
+  addEventListener("pointerup", endDrag);
+  addEventListener("pointercancel", endDrag);
 
   function label(code) {
     const n = names[code];

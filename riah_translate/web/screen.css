@@ -212,6 +212,39 @@ html[data-layout="side"] .rows { gap: calc(var(--fs) * 0.9); }
 html[data-layout="side"] .row { grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--fs) * 0.2); }
 html[data-layout="side"] .cell.src { font-size: calc(var(--fs) * 0.78); color: var(--soft); }
 
+/* Arrange mode ("Move or resize" on the operator page): a frame over the bar or column that the mouse can
+   grab anywhere (it is painted, so it catches the mouse even where the window is see-through). */
+.arrange { display: none; }
+html[data-arrange] .stage:not(.has-words) { opacity: 1; }
+html[data-arrange] .arrange {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  background: rgba(255, 92, 168, 0.14);
+  outline: 3px dashed var(--riah-pink, #ff5ca8);
+  outline-offset: -3px;
+}
+.arrange-tip {
+  margin: 0;
+  padding: 0.5em 0.9em;
+  background: rgba(15, 15, 17, 0.88);
+  color: var(--riah-ink, #ededef);
+  font: 600 max(14px, 2.4vh)/1.3 var(--riah-font-ui, sans-serif);
+  pointer-events: none;
+}
+.grip { position: absolute; }
+.grip-n, .grip-s { left: 18px; right: 18px; height: 14px; cursor: ns-resize; }
+.grip-e, .grip-w { top: 18px; bottom: 18px; width: 14px; cursor: ew-resize; }
+.grip-n { top: 0; } .grip-s { bottom: 0; } .grip-e { right: 0; } .grip-w { left: 0; }
+.grip-ne, .grip-nw, .grip-se, .grip-sw { width: 22px; height: 22px; background: var(--riah-pink, #ff5ca8); }
+.grip-ne { top: 0; right: 0; cursor: nesw-resize; } .grip-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.grip-nw { top: 0; left: 0; cursor: nwse-resize; } .grip-se { bottom: 0; right: 0; cursor: nwse-resize; }
+
 @media (prefers-reduced-motion: reduce) {
   .row, .cell, .cell.dst, .standby, html[data-layout] .stage { transition: none; }
 }

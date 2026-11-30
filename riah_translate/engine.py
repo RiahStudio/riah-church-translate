@@ -456,10 +456,11 @@ class Engine:
             return None
 
     def _translator(self, cfg, threads):
-        key = (cfg.get("mt", "nllb"), cfg.get("llmModel"), cfg.get("llmUrl"))
+        key = (cfg.get("mt", "nllb"), cfg.get("llmModel"), cfg.get("llmUrl"), cfg.get("lane"), cfg.get("mtBeam"))
         if key not in self.translator_cache:
             self.translator_cache[key] = make_translator(key[0], on_status=self._status, llm_model=key[1],
-                                                         llm_url=key[2], threads=threads)
+                                                         llm_url=key[2], threads=threads, lane=key[3],
+                                                         final_beam=key[4])
         return self.translator_cache[key]
 
     def _run(self, cfg):
@@ -519,7 +520,8 @@ class Engine:
             self._status("loading", "Getting ready…")
             self.progress(STALL_LOAD)  # also when starting again after a problem mid-service: loading may be slow
             device = cfg.get("device", "cpu")
-            model_name = cfg.get("model") or choose_whisper(src_code, device, asr_threads, on_status=self._status)
+            from .capability import pick as _pick
+            model_name, cfg = _pick(cfg, src_code, device, asr_threads, on_status=self._status)
             model = load_whisper(model_name, device, asr_threads, on_status=self._status)
             translator = self._translator(cfg, mt_threads)
             mine = cfg.get("glossary", {}).get("hints", "")
@@ -540,7 +542,13 @@ class Engine:
                 from .audio import MicSource
                 source = MicSource(cfg.get("input"), cfg.get("channel"), cfg.get("inputName")).start()
                 where = "Listening."
+            # a very weak computer is given fewer, longer passes instead of one a second: the same
+            # work, done in a size it can finish, so the screen stays behind the speaker rather than
+            # running further behind all service
+            min_chunk = float(cfg.get("block_seconds") or MIN_CHUNK)
             where += f" Speech model: {model_name}."
+            if cfg.get("block_seconds"):
+                where += f" Lines every {int(cfg['block_seconds'])}s (slow computer)."
             from .audio import AutoLevel
             level_up = AutoLevel()
             t0 = time.monotonic()
@@ -655,7 +663,7 @@ class Engine:
                     except Exception:
                         _log_fault("add audio")
                         _contained("repair the hearing", tr.recover, True)
-                if fresh >= MIN_CHUNK * SR or finished:
+                if fresh >= min_chunk * SR or finished:
                     fresh = 0
                     try:
                         lines, partial = tr.step(final=finished)
@@ -715,7 +723,7 @@ class Engine:
 
 # ---------------------------------------------------------------------- offline (tests, CI)
 def run_offline(path, src, tgts, model_name=None, mt_kind="nllb", out_path=None, glossary=None, device="cpu",
-                beam=1, log=print, drafts=True):
+                beam=1, log=print, drafts=True, block_seconds=0):
     """Feeds a recording through the same pipeline on a simulated clock.
 
     The clock behaves like live audio on this computer: a Whisper pass can only start once its audio
@@ -730,7 +738,9 @@ def run_offline(path, src, tgts, model_name=None, mt_kind="nllb", out_path=None,
     S = lang(src)
     asr_threads, mt_threads = _threads()
     t_load = time.perf_counter()
-    model_name = model_name or choose_whisper(src, device, asr_threads, log=log)
+    if not model_name:
+        from .capability import pick as _pick
+        model_name, _ = _pick({"model": None}, src, device, asr_threads, log=log)
     model = load_whisper(model_name, device, asr_threads)
     translator = make_translator(mt_kind if tgts else "none", threads=mt_threads)
     drafts = drafts and getattr(translator, "drafts", False)
@@ -748,7 +758,7 @@ def run_offline(path, src, tgts, model_name=None, mt_kind="nllb", out_path=None,
     asked = (None, 0)
     seg_drafts: list[dict] = []     # draft events of the current seg
     while True:
-        clock = max(clock, pos / SR + MIN_CHUNK)           # wait for at least MIN_CHUNK of new audio
+        clock = max(clock, pos / SR + (block_seconds or MIN_CHUNK))   # a slow lane waits for a whole block
         upto = min(len(audio), int(clock * SR))
         tr.push(level_up(audio[pos:upto]))
         pos = upto

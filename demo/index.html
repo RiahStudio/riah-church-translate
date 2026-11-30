@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Riah {{product}} · live sermon subtitles</title>
-<meta name="description" content="Live Thai and Chinese subtitles for an English sermon, on the church screen. Free, and it runs on the church's own computer.">
+<meta name="description" content="Live subtitles for an English sermon, in any of 200 languages, on the church screen. Free, and it runs on the church's own computer.">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="screen/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="screen/vendor/fonts/fonts.css">
@@ -32,7 +32,215 @@
   </div>
 
   <main>
-    <h1>Live Thai subtitles for an English sermon.</h1>
+    <h1>Live subtitles for an English sermon, into any language.</h1>
+
+    <div class="pick">
+      <label for="into">Into</label>
+      <select id="into" class="pick-select">
+          <option value="ace_Latn">Acehnese</option>
+          <option value="ace_Arab">Acehnese (Arabic script)</option>
+          <option value="afr_Latn">Afrikaans</option>
+          <option value="aka_Latn">Akan</option>
+          <option value="als_Latn">Albanian</option>
+          <option value="amh_Ethi">Amharic</option>
+          <option value="arb_Arab">Arabic</option>
+          <option value="arz_Arab">Arabic (Egyptian)</option>
+          <option value="acm_Arab">Arabic (Iraqi)</option>
+          <option value="ary_Arab">Arabic (Moroccan)</option>
+          <option value="ars_Arab">Arabic (Najdi)</option>
+          <option value="apc_Arab">Arabic (North Levantine)</option>
+          <option value="ajp_Arab">Arabic (South Levantine)</option>
+          <option value="acq_Arab">Arabic (Ta&#x27;izzi-Adeni)</option>
+          <option value="aeb_Arab">Arabic (Tunisian)</option>
+          <option value="hye_Armn">Armenian</option>
+          <option value="asm_Beng">Assamese</option>
+          <option value="ast_Latn">Asturian</option>
+          <option value="awa_Deva">Awadhi</option>
+          <option value="ayr_Latn">Aymara</option>
+          <option value="azj_Latn">Azerbaijani</option>
+          <option value="azb_Arab">Azerbaijani (South)</option>
+          <option value="ban_Latn">Balinese</option>
+          <option value="bam_Latn">Bambara</option>
+          <option value="bjn_Latn">Banjar</option>
+          <option value="bjn_Arab">Banjar (Arabic script)</option>
+          <option value="bak_Cyrl">Bashkir</option>
+          <option value="eus_Latn">Basque</option>
+          <option value="bel_Cyrl">Belarusian</option>
+          <option value="bem_Latn">Bemba</option>
+          <option value="ben_Beng">Bengali</option>
+          <option value="bho_Deva">Bhojpuri</option>
+          <option value="bos_Latn">Bosnian</option>
+          <option value="bug_Latn">Buginese</option>
+          <option value="bul_Cyrl">Bulgarian</option>
+          <option value="my">Burmese</option>
+          <option value="yue_Hant">Cantonese</option>
+          <option value="kea_Latn">Cape Verdean Creole</option>
+          <option value="cat_Latn">Catalan</option>
+          <option value="ceb_Latn">Cebuano</option>
+          <option value="hne_Deva">Chhattisgarhi</option>
+          <option value="nya_Latn">Chichewa (Nyanja)</option>
+          <option value="zh">Chinese (Simplified)</option>
+          <option value="zh-TW">Chinese (Traditional)</option>
+          <option value="cjk_Latn">Chokwe</option>
+          <option value="crh_Latn">Crimean Tatar</option>
+          <option value="hrv_Latn">Croatian</option>
+          <option value="ces_Latn">Czech</option>
+          <option value="dan_Latn">Danish</option>
+          <option value="prs_Arab">Dari</option>
+          <option value="dik_Latn">Dinka</option>
+          <option value="nld_Latn">Dutch</option>
+          <option value="dyu_Latn">Dyula</option>
+          <option value="dzo_Tibt">Dzongkha</option>
+          <option value="epo_Latn">Esperanto</option>
+          <option value="est_Latn">Estonian</option>
+          <option value="ewe_Latn">Ewe</option>
+          <option value="fao_Latn">Faroese</option>
+          <option value="fij_Latn">Fijian</option>
+          <option value="fin_Latn">Finnish</option>
+          <option value="fon_Latn">Fon</option>
+          <option value="fr">French</option>
+          <option value="fur_Latn">Friulian</option>
+          <option value="fuv_Latn">Fulfulde (Nigerian)</option>
+          <option value="glg_Latn">Galician</option>
+          <option value="kat_Geor">Georgian</option>
+          <option value="de">German</option>
+          <option value="ell_Grek">Greek</option>
+          <option value="grn_Latn">Guarani</option>
+          <option value="guj_Gujr">Gujarati</option>
+          <option value="hat_Latn">Haitian Creole</option>
+          <option value="hau_Latn">Hausa</option>
+          <option value="heb_Hebr">Hebrew</option>
+          <option value="hi">Hindi</option>
+          <option value="hun_Latn">Hungarian</option>
+          <option value="isl_Latn">Icelandic</option>
+          <option value="ibo_Latn">Igbo</option>
+          <option value="ilo_Latn">Ilocano</option>
+          <option value="id">Indonesian</option>
+          <option value="gle_Latn">Irish</option>
+          <option value="ita_Latn">Italian</option>
+          <option value="ja">Japanese</option>
+          <option value="jav_Latn">Javanese</option>
+          <option value="kac_Latn">Jingpho (Kachin)</option>
+          <option value="kbp_Latn">Kabiyè</option>
+          <option value="kab_Latn">Kabyle</option>
+          <option value="kam_Latn">Kamba</option>
+          <option value="kan_Knda">Kannada</option>
+          <option value="knc_Latn">Kanuri</option>
+          <option value="knc_Arab">Kanuri (Arabic script)</option>
+          <option value="kas_Arab">Kashmiri (Arabic script)</option>
+          <option value="kas_Deva">Kashmiri (Devanagari)</option>
+          <option value="kaz_Cyrl">Kazakh</option>
+          <option value="km">Khmer</option>
+          <option value="kon_Latn">Kikongo</option>
+          <option value="kik_Latn">Kikuyu</option>
+          <option value="kmb_Latn">Kimbundu</option>
+          <option value="kin_Latn">Kinyarwanda</option>
+          <option value="run_Latn">Kirundi</option>
+          <option value="ko">Korean</option>
+          <option value="kmr_Latn">Kurdish (Kurmanji)</option>
+          <option value="ckb_Arab">Kurdish (Sorani)</option>
+          <option value="kir_Cyrl">Kyrgyz</option>
+          <option value="lo">Lao</option>
+          <option value="ltg_Latn">Latgalian</option>
+          <option value="lvs_Latn">Latvian</option>
+          <option value="lij_Latn">Ligurian</option>
+          <option value="lim_Latn">Limburgish</option>
+          <option value="lin_Latn">Lingala</option>
+          <option value="lit_Latn">Lithuanian</option>
+          <option value="lmo_Latn">Lombard</option>
+          <option value="lua_Latn">Luba-Kasai</option>
+          <option value="lug_Latn">Luganda</option>
+          <option value="luo_Latn">Luo (Dholuo)</option>
+          <option value="ltz_Latn">Luxembourgish</option>
+          <option value="mkd_Cyrl">Macedonian</option>
+          <option value="mag_Deva">Magahi</option>
+          <option value="mai_Deva">Maithili</option>
+          <option value="plt_Latn">Malagasy</option>
+          <option value="zsm_Latn">Malay</option>
+          <option value="mal_Mlym">Malayalam</option>
+          <option value="mlt_Latn">Maltese</option>
+          <option value="mni_Beng">Manipuri (Meitei)</option>
+          <option value="mri_Latn">Maori</option>
+          <option value="mar_Deva">Marathi</option>
+          <option value="min_Latn">Minangkabau</option>
+          <option value="lus_Latn">Mizo</option>
+          <option value="khk_Cyrl">Mongolian</option>
+          <option value="mos_Latn">Mossi</option>
+          <option value="npi_Deva">Nepali</option>
+          <option value="nso_Latn">Northern Sotho</option>
+          <option value="nob_Latn">Norwegian (Bokmål)</option>
+          <option value="nno_Latn">Norwegian (Nynorsk)</option>
+          <option value="nus_Latn">Nuer</option>
+          <option value="oci_Latn">Occitan</option>
+          <option value="ory_Orya">Odia</option>
+          <option value="gaz_Latn">Oromo</option>
+          <option value="pag_Latn">Pangasinan</option>
+          <option value="pap_Latn">Papiamento</option>
+          <option value="pbt_Arab">Pashto</option>
+          <option value="pes_Arab">Persian (Farsi)</option>
+          <option value="pol_Latn">Polish</option>
+          <option value="pt">Portuguese</option>
+          <option value="pan_Guru">Punjabi</option>
+          <option value="quy_Latn">Quechua</option>
+          <option value="ron_Latn">Romanian</option>
+          <option value="ru">Russian</option>
+          <option value="smo_Latn">Samoan</option>
+          <option value="sag_Latn">Sango</option>
+          <option value="san_Deva">Sanskrit</option>
+          <option value="sat_Beng">Santali</option>
+          <option value="srd_Latn">Sardinian</option>
+          <option value="gla_Latn">Scottish Gaelic</option>
+          <option value="srp_Cyrl">Serbian</option>
+          <option value="sot_Latn">Sesotho</option>
+          <option value="tsn_Latn">Setswana</option>
+          <option value="shn">Shan</option>
+          <option value="sna_Latn">Shona</option>
+          <option value="scn_Latn">Sicilian</option>
+          <option value="szl_Latn">Silesian</option>
+          <option value="snd_Arab">Sindhi</option>
+          <option value="sin_Sinh">Sinhala</option>
+          <option value="slk_Latn">Slovak</option>
+          <option value="slv_Latn">Slovenian</option>
+          <option value="som_Latn">Somali</option>
+          <option value="es">Spanish</option>
+          <option value="sun_Latn">Sundanese</option>
+          <option value="swh_Latn">Swahili</option>
+          <option value="ssw_Latn">Swati</option>
+          <option value="swe_Latn">Swedish</option>
+          <option value="tl">Tagalog</option>
+          <option value="tgk_Cyrl">Tajik</option>
+          <option value="taq_Latn">Tamasheq</option>
+          <option value="taq_Tfng">Tamasheq (Tifinagh)</option>
+          <option value="tzm_Tfng">Tamazight (Central Atlas)</option>
+          <option value="tam_Taml">Tamil</option>
+          <option value="tat_Cyrl">Tatar</option>
+          <option value="tel_Telu">Telugu</option>
+          <option value="th" selected>Thai</option>
+          <option value="bod_Tibt">Tibetan</option>
+          <option value="tir_Ethi">Tigrinya</option>
+          <option value="tpi_Latn">Tok Pisin</option>
+          <option value="tso_Latn">Tsonga</option>
+          <option value="tum_Latn">Tumbuka</option>
+          <option value="tur_Latn">Turkish</option>
+          <option value="tuk_Latn">Turkmen</option>
+          <option value="twi_Latn">Twi</option>
+          <option value="ukr_Cyrl">Ukrainian</option>
+          <option value="umb_Latn">Umbundu</option>
+          <option value="urd_Arab">Urdu</option>
+          <option value="uig_Arab">Uyghur</option>
+          <option value="uzn_Latn">Uzbek</option>
+          <option value="vec_Latn">Venetian</option>
+          <option value="vi">Vietnamese</option>
+          <option value="war_Latn">Waray</option>
+          <option value="cym_Latn">Welsh</option>
+          <option value="wol_Latn">Wolof</option>
+          <option value="xho_Latn">Xhosa</option>
+          <option value="ydd_Hebr">Yiddish</option>
+          <option value="yor_Latn">Yoruba</option>
+          <option value="zul_Latn">Zulu</option>
+      </select>
+      <p class="pick-note" id="pick-note" aria-live="polite">The app translates into all 201 of these. The demo below shows Thai and Chinese.</p>
+    </div>
 
     <section class="get" aria-label="Download the app">
       <a class="riah-button riah-button--primary get-main" id="get-main" href="#get-other" hidden>Download</a>
@@ -64,16 +272,49 @@
       <p class="caption" id="caption" aria-live="polite"></p>
     </section>
 
-    <ul class="rows riah-surface" aria-label="About the app">
-      <li><strong>Try it</strong><span>In Chrome or Edge, free, for English sermons.</span></li>
-      <li><strong>App</strong><span>Free and open source, for the church's Mac or Windows PC.</span></li>
-      <li><strong>Offline</strong><span>The app needs no internet during the service.</span></li>
-      <li><strong>Slides</strong><span>The app can sit as a bar under the slides.</span></li>
-      <li><strong>Sound</strong><span>The sound desk's USB, or any microphone.</span></li>
-      <li><strong>Stuck</strong><span>Press Restart next to Stop. Still wrong: More settings, then Send a problem report.</span></li>
-      <li><strong>Notes</strong><span>Add sermon notes and it listens for the names in them.</span></li>
-      <li><strong>Quality</strong><span>Machine translation: good to follow along, not word-perfect.</span></li>
-    </ul>
+    <section class="faq" aria-label="Questions">
+      <h2>Questions</h2>
+      <details class="faq-item">
+        <summary>Can I try it without installing anything?</summary>
+        <p>Yes. Press Try it live in Chrome or Edge. It's free and works for English sermons.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What does it cost?</summary>
+        <p>Nothing. The app is free and open source, for the church's Mac or Windows PC.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does it need the internet?</summary>
+        <p>Only once, to download. During the service the app runs on the church's own computer with no internet.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Will it work on our old computer?</summary>
+        <p>The app checks the computer each time it starts and picks what that computer can keep up with. On an older laptop it uses smaller models, and on a very slow one it shows the lines in short blocks so the screen never falls behind. The browser version needs a recent browser (Chrome 94 or Safari 16.4 and newer), so older machines should use the app.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can it sit under our slides?</summary>
+        <p>Yes. The app can run as a bar along the bottom (or a column at the side), on top of PowerPoint, Keynote or ProPresenter. Drag it to move it, pull an edge to resize it.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Which languages?</summary>
+        <p>Any of the 201 languages in the list above, from an English sermon. Pick them on the operator page.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What microphone do we need?</summary>
+        <p>The sound desk's USB output, or any microphone.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can it read the translation aloud?</summary>
+        <p>Yes, with natural voices that run on the computer itself, no internet. English uses Michael by default.</p>
+      </details>
+      <details class="faq-item">
+        <summary>How good is the translation?</summary>
+        <p>It's machine translation: good for following along, not word-perfect. Add your sermon notes and it listens for the names in them.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Something went wrong. What now?</summary>
+        <p>Press Restart next to Stop. Still wrong: open More settings, then Send a problem report.</p>
+      </details>
+    </section>
   </main>
 
   <footer class="riah-fine">Made by <a href="https://riahstudio.com/">Riah Studio</a></footer>

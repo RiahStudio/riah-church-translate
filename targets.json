@@ -1,0 +1,43 @@
+{
+ "_what": "The unreasonable goals, written down where a machine can check them. Felix Rieseberg's rule, which Captain picked: pick a target that sounds impossible, state plainly that it is very much solvable, and then let an instrument decide. A target without an instrument in this file is a wish, and tools/targets.py refuses it.",
+ "_how_to_use": "python tools/targets.py  — measures what can be measured here and prints PASS / MISS. Add a target only with the command that measures it, or it is not a target.",
+ "targets": [
+  {
+   "id": "captions_in_step",
+   "claim": "Captions never more than 2.0 s behind the preacher on the worst machine we support.",
+   "why_reasonable": "The pipeline already does 3.6 s on this machine with the accurate model and 6.1 s of work for 7.8 s of speech in block mode; the time is spent on per-second drafts, not on arithmetic. Halving it is a scheduling change, not a new model.",
+   "instrument": "tools/targets.py --only captions_in_step  (rehearsal, tiny.en, the reference sermon clip, simulated live clock)",
+   "unit": "seconds",
+   "target": 2.0,
+   "direction": "below"
+  },
+  {
+   "id": "thai_reads_like_luganda",
+   "claim": "Thai scores within 3 chrF++ of Luganda against the Bible a church already reads.",
+   "why_reasonable": "Luganda reaches 45-49 today; Thai sits at 22-26. The gap is not model size — the bigger model only recovers 3.6 points — so the work is Thai word segmentation, particles and the handful of church words the app already keeps in its glossary.",
+   "instrument": "python tools/quality.py --lang th --lang lug_Latn --model-dir <model>",
+   "unit": "chrF++ points behind Luganda",
+   "target": 3.0,
+   "direction": "below"
+  },
+  {
+   "id": "no_foreign_letters",
+   "claim": "No line in any language ever shows another language's alphabet.",
+   "why_reasonable": "One Devanagari word appeared inside Thai on the held-out verses. A script filter costs nothing and the app now carries it; the target is that it holds across 234 verses in every shipped language, not just the one that broke.",
+   "instrument": "tools/targets.py --only no_foreign_letters",
+   "unit": "lines",
+   "target": 0,
+   "direction": "below"
+  },
+  {
+   "id": "listening_in_twenty_seconds",
+   "claim": "From double-click to 'Listening' in under 20 s on a 2012 laptop.",
+   "why_reasonable": "The heavy part is the model check, and the app already measures the machine once per start. Caching that result against the machine's own fingerprint removes the repeated 6-10 s.",
+   "instrument": "manual stopwatch on a real 2012 laptop (the only part this box cannot fake)",
+   "unit": "seconds",
+   "target": 20.0,
+   "direction": "below",
+   "measured_where": "a real old laptop"
+  }
+ ]
+}

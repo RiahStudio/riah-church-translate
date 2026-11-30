@@ -30,11 +30,54 @@ from .transcript import Transcript
 SETTINGS_DEFAULTS = dict(src="en", tgts=["th"], input=None, inputName=None, channel=None, mt="nllb", model=None, beam=1, churchWords=True,
                          llmModel="qwen3:8b", llmUrl="http://127.0.0.1:11434", voice={},
                          crashReports=False)    # off until someone ticks it on this computer (report.py)
-DISPLAY_KEYS = {"fontScale", "swap", "labels", "visibleRows", "wakeLock", "showSrc", "hidden", "layout"}
+DISPLAY_KEYS = {"fontScale", "swap", "labels", "visibleRows", "wakeLock", "showSrc", "hidden", "layout",
+                "barSize", "sideSize", "arrange"}
+# "Arrange" (move and resize the bar or column with the mouse) and "hidden" last for this run only.
+RUN_ONLY = {"hidden", "arrange"}
+# Where the operator dragged the bar or column, kept as fractions of the church screen (Captain, 2026-11-29:
+# "you should be able to drag the size and location of the translate box"). The size slider clears it.
+PLACE_KEYS = {"bar": "barPlace", "side": "sidePlace"}
 # Where the subtitles go on the church screen: all of it, a bar along the bottom over the slides, or a
 # column on the right beside them. The bar and column are their own small window on top of the slideshow.
 LAYOUTS = ("full", "bar", "side")
 BAR, SIDE = 0.28, 0.30      # how much of the church screen the bar (height) and column (width) take; control.js too
+# The operator can make the bar or column bigger or smaller (Captain, 2026-11-29: "it needs to be able to be
+# adjusted the area of it"), within these limits so it can't vanish or swallow the slides.
+AREA_MIN, AREA_MAX = 0.12, 0.6
+
+
+def area(value, default):
+    try:
+        v = float(value)
+    except (TypeError, ValueError):
+        return default
+    return default if v != v else min(AREA_MAX, max(AREA_MIN, v))
+
+
+MIN_PLACE = (160, 120)       # the smallest the bar or column window can be dragged to
+
+
+def fit_place(x, y, w, h, sw, sh):
+    """A window spot (pixels, relative to its screen) kept whole on a sw x sh screen and no smaller
+    than MIN_PLACE."""
+    w = int(min(max(w, MIN_PLACE[0]), sw))
+    h = int(min(max(h, MIN_PLACE[1]), sh))
+    x = int(min(max(x, 0), sw - w))
+    y = int(min(max(y, 0), sh - h))
+    return x, y, w, h
+
+
+def place_from(saved, sw, sh):
+    """A saved spot ({x, y, w, h} as fractions of the screen) in pixels on this screen, or None."""
+    try:
+        fx, fy, fw, fh = (float(saved[k]) for k in ("x", "y", "w", "h"))
+    except (TypeError, KeyError, ValueError):
+        return None
+    if not all(0 <= v <= 1 for v in (fx, fy, fw, fh)) or sw <= 0 or sh <= 0:
+        return None
+    return fit_place(round(fx * sw), round(fy * sh), round(fw * sw), round(fh * sh), sw, sh)
+
+
 MAX_TGTS = 2
 
 
@@ -176,9 +219,24 @@ class App(Api):
         return list_outputs(fresh=True)          # one plugged in just now shows up, with no restart
 
     def voices(self):
-        """Which languages have a voice installed on this computer, and which voices they have."""
-        from .voice import available, list_voices
-        return dict(available=available(), voices=list_voices())
+        """Which languages have a voice installed on this computer, and which voices they have.
+
+        `suggest`: for each language, the good voices this Mac does not have yet. The operator panel
+        shows them under the picker, because the fastest way off a robotic reader is not a different
+        engine — it is the Premium voice that macOS will download for free."""
+        from .voice import available, list_voices, suggestions
+        installed = list_voices()
+        return dict(available=available(), voices=installed,
+                    suggest={lang: suggestions(lang, names) for lang, names in installed.items()})
+
+    def voice_pack(self):
+        """The natural-voice download: what this build can speak, what is here, how a fetch is going."""
+        from . import voice_pack
+        return voice_pack.status()
+
+    def voice_pack_start(self):
+        from . import voice_pack
+        return voice_pack.start()
 
     def voice_test(self, body):
         from .voice import pair_of, test_voice
@@ -244,6 +302,37 @@ class App(Api):
         threading.Thread(target=self.engine.stop, daemon=True).start()
         return dict(ok=True)
 
+    def pack_status(self):
+        """Every downloadable language pack and whether it is already on this computer."""
+        from . import packs
+        return dict(packs=packs.list_packs())
+
+    def pack_download(self, body):
+        """The one click: fetch a language pack, verify it, install it. Progress is published to
+        the operator page as it goes, because a gigabyte download with a silent bar is frightening."""
+        from . import packs
+        pid = body.get("pack")
+        if pid not in packs.REGISTRY:
+            return dict(ok=False, error="Unknown pack")
+        p = packs.REGISTRY[pid]
+        self.hub.publish(dict(type="pack", pack=pid, state="downloading", what=p["what"],
+                              size_mb=p["size_mb"], done_mb=0))
+        try:
+            def progress(done, total):
+                self.hub.publish(dict(type="pack", pack=pid, state="downloading",
+                                      done_mb=round(done / 1_048_576), size_mb=round(total / 1_048_576)))
+            packs.download_pack(pid, progress=progress)
+        except Exception as e:
+            self.hub.publish(dict(type="pack", pack=pid, state="failed", error=str(e)[:120]))
+            return dict(ok=False, error=str(e))
+        self.hub.publish(dict(type="pack", pack=pid, state="installed", what=p["what"]))
+        return dict(ok=True, pack=pid)
+
+    def pack_remove(self, body):
+        """A pack a church no longer needs is one press to delete; nothing of the app goes with it."""
+        from . import packs
+        return dict(ok=packs.remove_pack(body.get("pack", "")))
+
     def restart(self):
         """The sound person's Restart: a fresh sound input and hearing in about a second. The
         screen keeps its lines."""
@@ -290,13 +379,37 @@ class App(Api):
         d = {k: v for k, v in body.items() if k in DISPLAY_KEYS}
         if "layout" in d and d["layout"] not in LAYOUTS:
             del d["layout"]
-        moved = "layout" in d and d["layout"] != (self.hub.display.get("layout") or "full")
+        for k, default in (("barSize", BAR), ("sideSize", SIDE)):
+            if k in d:
+                d[k] = area(d[k], self.hub.display.get(k, default))
+        if "arrange" in d:
+            d["arrange"] = d["arrange"] is True
+        saved = self.settings.data.setdefault("display", {})
+        # The slider snaps the bar back to full width along the bottom (the column to full height on the
+        # right) at the new size, so a dragged spot no longer applies.
+        for size_key, l in (("barSize", "bar"), ("sideSize", "side")):
+            if size_key in d and d[size_key] != self.hub.display.get(size_key):
+                saved.pop(PLACE_KEYS[l], None)
+                self.hub.display.pop(PLACE_KEYS[l], None)
+        layout = d.get("layout", self.hub.display.get("layout") or "full")
+        moved = ("layout" in d and d["layout"] != (self.hub.display.get("layout") or "full")) or (
+            (layout == "bar" and d.get("barSize", self.hub.display.get("barSize")) != self.hub.display.get("barSize"))
+            or (layout == "side" and d.get("sideSize", self.hub.display.get("sideSize")) != self.hub.display.get("sideSize")))
         # "Hidden" lasts for this run only, so the app never opens with a dark screen.
-        self.settings.data.setdefault("display", {}).update({k: v for k, v in d.items() if k != "hidden"})
+        saved.update({k: v for k, v in d.items() if k not in RUN_ONLY})
         self.settings.save()
         self.hub.publish(dict(type="display", display=d))
         if moved and self.relayout_hook:
-            self.relayout_hook(d["layout"])
+            self.relayout_hook(layout)
+
+    def remember_place(self, layout, frac):
+        """Keep where the bar or column was dragged, so it opens there next time."""
+        key = PLACE_KEYS.get(layout)
+        if key is None or place_from(frac, 1000, 1000) is None:
+            return
+        self.settings.data.setdefault("display", {})[key] = frac
+        self.hub.display[key] = frac
+        self.settings.save()
 
     def notes(self, body):
         """Sermon notes, sent as the file itself. Only what helps the listening is kept (the names to
@@ -502,18 +615,25 @@ def run_windows(app, control, screen):
         if layout in ("bar", "side") and target is not None:
             w, h = int(target.width), int(target.height)
             if layout == "bar":
-                ww, wh = w, round(h * BAR)
+                ww, wh = w, round(h * area(app.hub.display.get("barSize"), BAR))
                 x, y = 0, h - wh
             else:
-                ww, wh = round(w * SIDE), h
+                ww, wh = round(w * area(app.hub.display.get("sideSize"), SIDE)), h
                 x, y = w - ww, 0
+            spot = place_from(app.hub.display.get(PLACE_KEYS[layout]), w, h)
+            if spot:                           # where the operator last dragged it
+                x, y, ww, wh = spot
             if sys.platform != "darwin":       # Windows places windows on the whole desktop, the Mac per display
                 x, y = x + int(target.x), y + int(target.y)
             # Frameless, on top of the slideshow, see-through where there are no words, and it never takes
-            # the keyboard from the slides (the clicker keeps working).
+            # the keyboard from the slides (the clicker keeps working). It moves and resizes only in
+            # "Arrange" mode, through BarApi, so a stray click on the slides never shifts it.
+            api = BarApi(app, layout, target)
             win = webview.create_window(title, f"{screen}?layout={layout}", x=x, y=y, width=ww, height=wh,
                                         screen=target, frameless=True, on_top=True, focus=False,
-                                        transparent=True, background_color="#000000", min_size=(160, 120))
+                                        easy_drag=False, js_api=api,
+                                        transparent=True, background_color="#000000", min_size=MIN_PLACE)
+            api._win = win
             if sys.platform == "darwin":
                 win.events.shown += lambda: _over_full_screen(win)
         else:
@@ -535,6 +655,40 @@ def run_windows(app, control, screen):
     win.events.closed += lambda: app.engine.stop()
     # On Windows ask for Edge WebView2 by name: without it pywebview would quietly use old Internet Explorer.
     webview.start(gui="edgechromium" if sys.platform == "win32" else None)
+
+
+class BarApi:
+    """What the bar or column window's own page may call (window.pywebview.api) to be moved and resized
+    with the mouse in Arrange mode. Positions are relative to the church screen, in the window toolkit's
+    own units; the page converts its mouse moves using the ratio between geometry() and its own size."""
+
+    def __init__(self, app, layout, target):
+        self._app, self._layout, self._target = app, layout, target
+        self._win = None
+        # Windows places windows on the whole desktop, the Mac per display (as in open_screen).
+        self._ox = 0 if sys.platform == "darwin" else int(target.x)
+        self._oy = 0 if sys.platform == "darwin" else int(target.y)
+
+    def geometry(self):
+        w = self._win
+        return dict(x=int(w.x) - self._ox, y=int(w.y) - self._oy, width=int(w.width), height=int(w.height))
+
+    def place(self, x, y, width, height):
+        sw, sh = int(self._target.width), int(self._target.height)
+        x, y, width, height = fit_place(float(x), float(y), float(width), float(height), sw, sh)
+        w = self._win
+        if (int(w.width), int(w.height)) != (width, height):
+            w.resize(width, height)
+        w.move(x + self._ox, y + self._oy)
+        return dict(x=x, y=y, width=width, height=height)
+
+    def remember(self):
+        g = self.geometry()
+        sw, sh = int(self._target.width), int(self._target.height)
+        x, y, w, h = fit_place(g["x"], g["y"], g["width"], g["height"], sw, sh)
+        self._app.remember_place(self._layout, dict(x=round(x / sw, 4), y=round(y / sh, 4),
+                                                    w=round(w / sw, 4), h=round(h / sh, 4)))
+        return dict(ok=True)
 
 
 def _over_full_screen(win):

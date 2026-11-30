@@ -35,6 +35,12 @@
     <button class="riah-button" id="updateLater" type="button">Not now</button>
   </div>
 
+  <!-- Download progress for a language pack. The question itself is a confirm box: nothing
+       here explains or sells; the app asks, the bar reports, done. -->
+  <div class="update-note" id="packNote" role="status" hidden>
+    <span id="packText"></span>
+  </div>
+
   <main class="grid">
     <section class="riah-surface panel" aria-labelledby="run-h">
       <h2 class="riah-label" id="run-h">Service</h2>
@@ -75,7 +81,12 @@
       <p class="hint">The translation read aloud into a headphone system: each language goes out of its own
         sound output (or its own pair of channels on one interface with several), and the church's headphone
         transmitter carries it as that language's channel. Changes apply when you next press Start. Headphones only — never into speakers with the microphones open.</p>
+      <div class="voice-pack" id="voicePack" hidden>
+        <button type="button" class="riah-button" id="voicePackGo">Get natural voices</button>
+        <p class="hint" id="voicePackNote" aria-live="polite"></p>
+      </div>
       <div id="voiceRows"></div>
+      <p class="hint" id="voiceSuggest"></p>
       <p class="hint" id="voiceNote" aria-live="polite"></p>
     </section>
 
@@ -92,6 +103,12 @@
           <option value="side">A column on the right, beside the slides</option>
         </select></label>
       <p class="hint">The bar and the column sit on top of the slideshow. Where there are no words, the slides show through.</p>
+      <label class="field size" id="areaField" hidden><span class="riah-label"><span id="areaName">Bar height</span> <output id="areaOut">28%</output></span>
+        <input type="range" id="area" min="0.12" max="0.6" step="0.01" value="0.28"></label>
+      <div class="field" id="arrangeField" hidden>
+        <button type="button" class="riah-button" id="arrange" aria-pressed="false">Move or resize on the church screen</button>
+        <p class="hint" id="arrangeHint">Shows a frame on the church screen: drag it where you want it, pull an edge or corner to resize it, then press Done. It opens there next time. The slider above puts it back along the edge.</p>
+      </div>
 
       <div class="controls">
         <label class="field size"><span class="riah-label">Text size <output id="sizeOut">100%</output></span>

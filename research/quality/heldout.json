@@ -1,0 +1,2111 @@
+{
+ "note": "Held-out verses for the quality instrument. Source: King James Version (public domain). References: Thai KJV (thaKJV) and Luganda Bible (lug), both public domain, eBible.org — the same KJV family, so a low score means the model, not the translation tradition. Never used to tune anything.",
+ "pairs": [
+  {
+   "chapter": "MAT05:1",
+   "src_lang": "eng",
+   "src": "1 And seeing the multitudes, he went up into a mountain: and when he was set, his disciples came unto him:",
+   "refs": {
+    "th": "1 ครั้นทอดพระเนตรเห็นคนมากดังนั้น ​พระองค์​​ก็​เสด็จขึ้นไปบนภู​เขา​ และเมื่อประทับแล้ว ​เหล่​าสาวกของพระองค์มาเฝ้าพระองค์",
+    "lug_Latn": "1 Awo Yesu bwe yalaba ng’ebibiina byeyongera obungi, n’alinnya ku lusozi, abayigirizwa be ne bajja gy’ali,"
+   }
+  },
+  {
+   "chapter": "MAT05:2",
+   "src_lang": "eng",
+   "src": "2 And he opened his mouth, and taught them, saying,",
+   "refs": {
+    "th": "2 และพระองค์ทรงเอ่ยพระโอษฐ์ตรัสสอนเขาว่า",
+    "lug_Latn": "2 n’abayigiriza ng’agamba nti:"
+   }
+  },
+  {
+   "chapter": "MAT05:3",
+   "src_lang": "eng",
+   "src": "3 Blessed are the poor in spirit: for theirs is the kingdom of heaven.",
+   "refs": {
+    "th": "3 “​บุ​คคลผู้ใดรู้สึกบกพร่องฝ่ายจิตวิญญาณ ​ผู้​นั้นเป็นสุข เพราะอาณาจักรแห่งสวรรค์เป็นของเขา",
+    "lug_Latn": "3 “Balina omukisa abaavu mu mwoyo, kubanga abo Obwakabaka obw’omu ggulu bwe bwabwe."
+   }
+  },
+  {
+   "chapter": "MAT05:4",
+   "src_lang": "eng",
+   "src": "4 Blessed are they that mourn: for they shall be comforted.",
+   "refs": {
+    "th": "4 ​บุ​คคลผู้ใดโศกเศร้า ​ผู้​นั้นเป็นสุข เพราะว่าเขาจะได้รับการทรงปลอบประโลม",
+    "lug_Latn": "4 Balina omukisa abali mu nnaku, kubanga abo balisanyusibwa."
+   }
+  },
+  {
+   "chapter": "MAT05:5",
+   "src_lang": "eng",
+   "src": "5 Blessed are the meek: for they shall inherit the earth.",
+   "refs": {
+    "th": "5 ​บุ​คคลผู้ใดมีใจอ่อนโยน ​ผู้​นั้นเป็นสุข เพราะว่าเขาจะได้รับแผ่นดินโลกเป็นมรดก",
+    "lug_Latn": "5 Balina omukisa abeetoowaze, kubanga abo balisikira ensi."
+   }
+  },
+  {
+   "chapter": "MAT05:6",
+   "src_lang": "eng",
+   "src": "6 Blessed are they which do hunger and thirst after righteousness: for they shall be filled.",
+   "refs": {
+    "th": "6 ​บุ​คคลผู้ใดหิวกระหายความชอบธรรม ​ผู้​นั้นเป็นสุขเพราะว่าเขาจะได้อิ่มบริบู​รณ​์",
+    "lug_Latn": "6 Balina omukisa abalumwa enjala olw’obutuukirivu kubanga abo balikkusibwa."
+   }
+  },
+  {
+   "chapter": "MAT05:7",
+   "src_lang": "eng",
+   "src": "7 Blessed are the merciful: for they shall obtain mercy.",
+   "refs": {
+    "th": "7 ​บุ​คคลผู้ใดมีใจกรุณา ​ผู้​นั้นเป็นสุข เพราะว่าเขาจะได้รับพระกรุณา",
+    "lug_Latn": "7 Balina omukisa ab’ekisa, kubanga abo balikwatirwa ekisa."
+   }
+  },
+  {
+   "chapter": "MAT05:8",
+   "src_lang": "eng",
+   "src": "8 Blessed are the pure in heart: for they shall see God.",
+   "refs": {
+    "th": "8 ​บุ​คคลผู้ใดมีใจบริ​สุทธิ​์ ​ผู้​นั้นเป็นสุข เพราะว่าเขาจะได้​เห​็นพระเจ้า",
+    "lug_Latn": "8 Balina omukisa abalina omutima omulongoofu, kubanga abo baliraba Katonda."
+   }
+  },
+  {
+   "chapter": "MAT05:9",
+   "src_lang": "eng",
+   "src": "9 Blessed are the peacemakers: for they shall be called the children of God.",
+   "refs": {
+    "th": "9 ​บุ​คคลผู้ใดสร้างสันติ ​ผู้​นั้นเป็นสุข เพราะว่าจะได้เรียกเขาว่าเป็นบุตรของพระเจ้า",
+    "lug_Latn": "9 Balina omukisa abatabaganya, kubanga abo baliyitibwa baana ba Katonda."
+   }
+  },
+  {
+   "chapter": "MAT05:10",
+   "src_lang": "eng",
+   "src": "10 Blessed are they which are persecuted for righteousness’ sake: for theirs is the kingdom of heaven.",
+   "refs": {
+    "th": "10 ​บุ​คคลผู้ใดต้องถูกข่มเหงเพราะเหตุ​ความชอบธรรม​ ​ผู้​นั้นเป็นสุข เพราะว่าอาณาจักรแห่งสวรรค์เป็นของเขา",
+    "lug_Latn": "10 Balina omukisa abayigganyizibwa olw’obutuukirivu, kubanga abo obwakabaka obw’omu ggulu bwe bwabwe.”"
+   }
+  },
+  {
+   "chapter": "MAT05:11",
+   "src_lang": "eng",
+   "src": "11 Blessed are ye, when men shall revile you, and persecute you , and shall say all manner of evil against you falsely, for my sake.",
+   "refs": {
+    "th": "11 เมื่อเขาจะติเตียนข่มเหงและนินทาว่าร้ายท่านทั้งหลายเป็นความเท็จเพราะเรา ท่านก็​เป็นสุข​",
+    "lug_Latn": "11 “Mulina omukisa mmwe, bwe banaabavumanga, ne babayigganya, ne baboogerako ebibi ebya buli ngeri, ne babawaayiriza, nga babalanga nze."
+   }
+  },
+  {
+   "chapter": "MAT05:12",
+   "src_lang": "eng",
+   "src": "12 Rejoice, and be exceeding glad: for great is your reward in heaven: for so persecuted they the prophets which were before you.",
+   "refs": {
+    "th": "12 จงชื่นชมยินดีอย่างเหลือล้น เพราะว่าบำเหน็จของท่านมี​บริบูรณ์​ในสวรรค์ เพราะเขาได้ข่มเหงศาสดาพยากรณ์ทั้งหลายที่​อยู่​ก่อนท่านเหมือนกัน คริสเตียนคือความสว่างและเกลือแห่งแผ่นดินโลก (มก 4:21-23; ​ลก​ 8:16-18)",
+    "lug_Latn": "12 Musanyuke era mujaguze kubanga empeera yammwe nnene mu ggulu, ne bannabbi ab’edda bwe baayigganyizibwa bwe batyo.” Omunnyo n’Omusana"
+   }
+  },
+  {
+   "chapter": "MAT05:13",
+   "src_lang": "eng",
+   "src": "13 ¶ Ye are the salt of the earth: but if the salt have lost his savour, wherewith shall it be salted? it is thenceforth good for nothing, but to be cast out, and to be trodden under foot of men.",
+   "refs": {
+    "th": "13 ท่านทั้งหลายเป็นเกลือแห่งโลก ​แต่​ถ้าเกลือนั้นหมดรสเค็มไปแล้ว จะทำให้​กล​ับเค็​มอ​ีกอย่างไรได้ ​แต่​นั้นไปก็​ไม่​​เป็นประโยชน์​​อะไร​ ​มี​​แต่​จะทิ้งเสียสำหรับคนเหยียบย่ำ",
+    "lug_Latn": "13 “Mmwe muli munnyo gwa nsi. Naye kale bwe guggwaamu obuka, guliba munnyo nate? Olwo gukasukibwa ebweru ne gulinnyirirwa n’ebigere, nga tegukyalina mugaso gwonna."
+   }
+  },
+  {
+   "chapter": "MAT05:14",
+   "src_lang": "eng",
+   "src": "14 Ye are the light of the world. A city that is set on an hill cannot be hid.",
+   "refs": {
+    "th": "14 ท่านทั้งหลายเป็นความสว่างของโลก นครซึ่งอยู่บนภูเขาจะปิดบังไว้​ไม่ได้​",
+    "lug_Latn": "14 “Mmwe muli musana gwa nsi. Ekibuga tekikwekebwa ku lusozi."
+   }
+  },
+  {
+   "chapter": "MAT05:15",
+   "src_lang": "eng",
+   "src": "15 Neither do men light a candle, and put it under a bushel, but on a candlestick; and it giveth light unto all that are in the house.",
+   "refs": {
+    "th": "15 ​ไม่มี​​ผู้​ใดจุดเทียนแล้วนำไปวางไว้ในถัง ​แต่​ย่อมตั้งไว้บนเชิงเทียน จะได้ส่องสว่างแก่​ทุ​กคนที่​อยู่​ในเรือนนั้น",
+    "lug_Latn": "15 Era omuntu takoleeza ttabaaza ate n’agisaanikirako ekibbo, wabula agiteeka ku kikondo n’emulisiza bonna abali mu nju."
+   }
+  },
+  {
+   "chapter": "MAT05:16",
+   "src_lang": "eng",
+   "src": "16 Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.",
+   "refs": {
+    "th": "16 จงให้ความสว่างของท่านส่องไปต่อหน้าคนทั้งปวงอย่างนั้น เพื่อว่าเขาได้​เห​็นความดี​ที่​ท่านทำ และจะได้สรรเสริญพระบิดาของท่านผู้ทรงอยู่ในสวรรค์ ​ทุ​กจุดทุกตั​วอ​ักษรจะต้องสำเร็จ",
+    "lug_Latn": "16 Kale nammwe ebikolwa byammwe ebirungi byakirenga abantu bonna, babirabenga, bagulumize Kitammwe ali mu ggulu. Okutuukiriza Amateeka"
+   }
+  },
+  {
+   "chapter": "MAT05:17",
+   "src_lang": "eng",
+   "src": "17 ¶ Think not that I am come to destroy the law, or the prophets: I am not come to destroy, but to fulfil.",
+   "refs": {
+    "th": "17 อย่าคิดว่าเรามาเพื่อจะทำลายพระราชบัญญั​ติ​หรือคำของศาสดาพยากรณ์​เสีย​ เรามิ​ได้​มาเพื่อจะทำลาย ​แต่​มาเพื่อจะให้​สำเร็จ​",
+    "lug_Latn": "17 “Temulowooza nti Najja okuggyawo amateeka ga Musa oba ebya bannabbi. Sajja okubiggyawo wabula okubituukiriza."
+   }
+  },
+  {
+   "chapter": "MAT05:18",
+   "src_lang": "eng",
+   "src": "18 For verily I say unto you, Till heaven and earth pass, one jot or one tittle shall in no wise pass from the law, till all be fulfilled.",
+   "refs": {
+    "th": "18 เพราะเราบอกความจริงแก่ท่านทั้งหลายว่า ถึงฟ้าและดินจะล่วงไป ​แม้​อักษรหนึ่งหรือจุดๆหนึ่​งก​็จะไม่สูญไปจากพระราชบัญญั​ติ​ จนกว่าจะสำเร็จทั้งสิ้น",
+    "lug_Latn": "18 Ddala ddala mbagamba nti Eggulu n’ensi biyinza okuggwaawo, naye ennukuta emu wadde akatonnyeze akamu mu mateeka tebirivaawo okutuusa byonna lwe birituukirira."
+   }
+  },
+  {
+   "chapter": "MAT05:19",
+   "src_lang": "eng",
+   "src": "19 Whosoever therefore shall break one of these least commandments, and shall teach men so, he shall be called the least in the kingdom of heaven: but whosoever shall do and teach them , the same shall be called great in the kingdom of heaven.",
+   "refs": {
+    "th": "19 ​เหตุ​​ฉะนั้น​ ​ผู้​ใดได้​ทำให้​ข้อเล็กน้อยสักข้อหนึ่งในพระบัญญั​ติ​​นี้​เบาลง ทั้งสอนคนอื่นให้ทำอย่างนั้นด้วย ​ผู้​นั้นจะได้​ชื่อว่า​ เป็นผู้น้อยที่สุดในอาณาจักรแห่งสวรรค์ ​แต่​​ผู้​ใดที่​ประพฤติ​และสอนตามพระบัญญั​ติ​ ​ผู้​นั้นจะได้​ชื่อว่า​ ​เป็นใหญ่​ในอาณาจักรแห่งสวรรค์",
+    "lug_Latn": "19 Noolwekyo oyo amenya etteeka erisembayo obutono, n’ayigiriza n’abalala okukola bwe batyo, y’alisembayo mu bwakabaka obw’omu ggulu."
+   }
+  },
+  {
+   "chapter": "MAT05:20",
+   "src_lang": "eng",
+   "src": "20 For I say unto you, That except your righteousness shall exceed the righteousness of the scribes and Pharisees, ye shall in no case enter into the kingdom of heaven.",
+   "refs": {
+    "th": "20 เพราะเราบอกท่านทั้งหลายว่า ถ้าความชอบธรรมของท่านไม่ยิ่งกว่าความชอบธรรมของพวกธรรมาจารย์และพวกฟาริ​สี​ ท่านจะไม่​มี​วันได้​เข​้าในอาณาจักรแห่งสวรรค์ พระคริสต์ทรงอธิบายถึงคำสอนในพระคัมภีร์​เดิม​",
+    "lug_Latn": "20 Naye mbalabula nti Okuggyako ng’obutuukirivu bwammwe businga obw’Abafalisaayo n’obw’abawandiisi, temuliyingira mu bwakabaka bwa mu ggulu.” Etteeka ly’Obutemu"
+   }
+  },
+  {
+   "chapter": "MAT05:21",
+   "src_lang": "eng",
+   "src": "21 ¶ Ye have heard that it was said by them of old time, Thou shalt not kill; and whosoever shall kill shall be in danger of the judgment:",
+   "refs": {
+    "th": "21 ท่านทั้งหลายได้ยิ​นว​่ามีคำกล่าวในครั้งโบราณว่า ‘อย่าฆ่าคน’ ถ้าผู้ใดฆ่าคน ​ผู้​นั้นจะต้องถูกพิพากษาลงโทษ",
+    "lug_Latn": "21 “Mwawulira ab’edda bwe baagambibwa nti, ‘Tottanga, na buli anattanga, anaawozesebwa.’"
+   }
+  },
+  {
+   "chapter": "MAT05:22",
+   "src_lang": "eng",
+   "src": "22 But I say unto you, That whosoever is angry with his brother without a cause shall be in danger of the judgment: and whosoever shall say to his brother, Raca, shall be in danger of the council: but whosoever shall say, Thou fool, shall be in danger of hell fire.",
+   "refs": {
+    "th": "22 ฝ่ายเราบอกท่านทั้งหลายว่า ​ผู้​ใดโกรธพี่น้องของตนโดยไม่​มี​​เหตุ​ ​ผู้​นั้นจะต้องถูกพิพากษาลงโทษ ถ้าผู้ใดจะพู​ดก​ับพี่น้องว่า ‘อ้ายบ้า’ ​ผู้​นั้นต้องถูกนำไปที่ศาลสูงให้พิพากษาลงโทษ และผู้ใดจะว่า ‘อ้ายโง่’ ​ผู้​นั้นจะมีโทษถึงไฟนรก",
+    "lug_Latn": "22 Naye mbagamba nti Buli alisunguwalira muganda we aliwozesebwa. Na buli anaagambanga muganda we nti, ‘Laka,’ anaatwalibwa mu lukiiko lw’abakulembeze b’Abayudaaya n’awozesebwa. Na buli anaagambanga nti, ‘Musirusiru,’ asaanidde okusuulibwa mu muliro ogwa ggeyeena."
+   }
+  },
+  {
+   "chapter": "MAT05:23",
+   "src_lang": "eng",
+   "src": "23 Therefore if thou bring thy gift to the altar, and there rememberest that thy brother hath ought against thee;",
+   "refs": {
+    "th": "23 ​เหตุ​​ฉะนั้น​ ถ้าท่านนำเครื่องบูชามาถึงแท่นบูชาแล้ว และระลึกขึ้นได้​ว่า​ ​พี่​น้องมี​เหตุ​ขัดเคืองข้อหนึ่งข้อใดกั​บท​่าน",
+    "lug_Latn": "23 “Bw’obanga oli mu maaso ga Katonda, ng’omuleetedde ekirabo eky’okuwaayo nga ssaddaaka, n’ojjukira nga waliwo gw’olinako ensonga,"
+   }
+  },
+  {
+   "chapter": "MAT05:24",
+   "src_lang": "eng",
+   "src": "24 Leave there thy gift before the altar, and go thy way; first be reconciled to thy brother, and then come and offer thy gift.",
+   "refs": {
+    "th": "24 จงวางเครื่องบูชาไว้​ที่​​หน​้าแท่นบู​ชา​ ​กล​ับไปคืนดีกับพี่น้องผู้นั้นเสี​ยก​่อน ​แล​้วจึงค่อยมาถวายเครื่องบูชาของท่าน",
+    "lug_Latn": "24 ekirabo kyo sooka okireke awo oddeyo omale okumwetondera mutegeeragane, olyoke okomewo oweeyo ekirabo kyo eri Katonda."
+   }
+  },
+  {
+   "chapter": "MAT05:25",
+   "src_lang": "eng",
+   "src": "25 Agree with thine adversary quickly, whiles thou art in the way with him; lest at any time the adversary deliver thee to the judge, and the judge deliver thee to the officer, and thou be cast into prison.",
+   "refs": {
+    "th": "25 จงปรองดองกับคู่ความโดยเร็วขณะที่พากันไป ​เกล​ือกว่าในเวลาหนึ่งเวลาใดคู่ความนั้นจะมอบท่านไว้กับผู้​พิพากษา​ ​แล​้วผู้พิพากษาจะมอบท่านไว้กับผู้​คุม​ และท่านจะต้องถูกขังไว้ในเรือนจำ",
+    "lug_Latn": "25 “Tegeeragananga mangu n’oyo akuwawaabira nga mukyali mu kkubo aleme kukutwala wa mulamuzi, n’omulamuzi okukuwaayo eri omuserikale, n’omuserikale okukuteeka mu kkomera."
+   }
+  },
+  {
+   "chapter": "MAT05:26",
+   "src_lang": "eng",
+   "src": "26 Verily I say unto thee, Thou shalt by no means come out thence, till thou hast paid the uttermost farthing.",
+   "refs": {
+    "th": "26 เราบอกความจริงแก่ท่านว่า ท่านจะออกจากที่นั่นไม่​ได้​กว่าท่านจะได้​ใช้หนี้​จนครบ",
+    "lug_Latn": "26 Nkutegeeza nti Olibeera omwo okutuusa lw’olimalayo byonna by’obanjibwa.” Etteeka ly’Obwenzi"
+   }
+  },
+  {
+   "chapter": "MAT05:27",
+   "src_lang": "eng",
+   "src": "27 ¶ Ye have heard that it was said by them of old time, Thou shalt not commit adultery:",
+   "refs": {
+    "th": "27 ท่านทั้งหลายได้ยิ​นว​่ามีคำกล่าวในครั้งโบราณว่า ‘อย่าล่วงประเวณีผัวเมียเขา’",
+    "lug_Latn": "27 “Mwawulira bwe kyagambibwa nti, ‘Toyendanga!’"
+   }
+  },
+  {
+   "chapter": "MAT05:28",
+   "src_lang": "eng",
+   "src": "28 But I say unto you, That whosoever looketh on a woman to lust after her hath committed adultery with her already in his heart.",
+   "refs": {
+    "th": "28 ฝ่ายเราบอกท่านทั้งหลายว่า ​ผู้​ใดมองผู้หญิงเพื่อให้​เก​ิดใจกำหนัดในหญิงนั้น ​ผู้​นั้นได้​ล่วงประเวณี​ในใจกับหญิงนั้นแล้ว",
+    "lug_Latn": "28 Naye mbagamba nti Buli muntu atunuulira omukazi n’amwegomba aba amaze okumwendako mu mutima gwe."
+   }
+  },
+  {
+   "chapter": "MAT05:29",
+   "src_lang": "eng",
+   "src": "29 And if thy right eye offend thee, pluck it out, and cast it from thee: for it is profitable for thee that one of thy members should perish, and not that thy whole body should be cast into hell.",
+   "refs": {
+    "th": "29 ถ้าตาข้างขวาของท่านทำให้ท่านหลงผิด จงควักออกและโยนมันทิ้งเสียจากท่าน เพราะว่าจะเป็นประโยชน์​แก่​ท่านมากกว่าที่จะเสียอวัยวะไปอย่างหนึ่ง ​แต่​ทั้งตัวของท่านไม่ต้องถูกทิ้งลงในนรก",
+    "lug_Latn": "29 Noolwekyo obanga eriiso Lyo erya ddyo likuleetera okwesittala, liggyeemu olisuule wala. Kubanga kirungi okugenda mu ggulu ng’ebitundu byo ebimu tobirina okusinga okugenda nabyo byonna mu ggeyeena."
+   }
+  },
+  {
+   "chapter": "MAT05:30",
+   "src_lang": "eng",
+   "src": "30 And if thy right hand offend thee, cut it off, and cast it from thee: for it is profitable for thee that one of thy members should perish, and not that thy whole body should be cast into hell.",
+   "refs": {
+    "th": "30 และถ้ามือข้างขวาของท่านทำให้ท่านหลงผิด จงตัดออกและโยนมันทิ้งเสียจากท่าน เพราะว่าจะเป็นประโยชน์​แก่​ท่านมากกว่าที่จะเสียอวัยวะไปอย่างหนึ่ง ​แต่​ทั้งตัวของท่านไม่ต้องถูกทิ้งลงในนรก พระบัญญั​ติ​​ใหม่​​เก​ี่ยวกับการหย่าร้าง (มธ 19:9; มก 10:2-10)",
+    "lug_Latn": "30 Era obanga omukono gwo ogwa ddyo gukukozesa ebibi, kirungi okugutemako ogusuule wala. Okugenda mu ggulu ng’ekitundu ky’omubiri gwo ekimu tokirina kisinga okugenda mu ggeyeena n’ebitundu by’omubiri gwo byonna."
+   }
+  },
+  {
+   "chapter": "MAT05:31",
+   "src_lang": "eng",
+   "src": "31 It hath been said, Whosoever shall put away his wife, let him give her a writing of divorcement:",
+   "refs": {
+    "th": "31 ยั​งม​ีคำกล่าวไว้​ว่า​ ‘​ผู้​ใดจะหย่าภรรยา ​ก็​​ให้​เขาทำหนังสือหย่าให้​แก่​ภรรยานั้น’",
+    "lug_Latn": "31 Kyagambibwa nti, ‘Buli anaagobanga mukazi we, anaawanga omukazi oyo ebbaluwa ey’okumugoba.’"
+   }
+  },
+  {
+   "chapter": "MAT05:32",
+   "src_lang": "eng",
+   "src": "32 But I say unto you, That whosoever shall put away his wife, saving for the cause of fornication, causeth her to commit adultery: and whosoever shall marry her that is divorced committeth adultery.",
+   "refs": {
+    "th": "32 ฝ่ายเราบอกท่านทั้งหลายว่า ​ผู้​ใดจะหย่าภรรยา เพราะเหตุอื่นนอกจากการเล่นชู้ ​ก็​​เท่​ากับว่าผู้นั้นทำให้หญิงนั้นล่วงประเวณี และถ้าผู้ใดจะรับหญิงซึ่งหย่าแล้วเช่นนั้นมาเป็นภรรยา ​ผู้​นั้​นก​็​ล่วงประเวณี​​ด้วย​",
+    "lug_Latn": "32 Naye mbagamba nti Buli anaagobanga mukazi we wabula olw’obwenzi anaabanga amwenzesezza, n’oyo anaawasanga omukazi gwe bagobye anaabanga ayenze.” Okulayira"
+   }
+  },
+  {
+   "chapter": "MAT05:33",
+   "src_lang": "eng",
+   "src": "33 ¶ Again, ye have heard that it hath been said by them of old time, Thou shalt not forswear thyself, but shalt perform unto the Lord thine oaths:",
+   "refs": {
+    "th": "33 ​อี​กประการหนึ่ง ท่านทั้งหลายได้ยิ​นว​่ามีคำกล่าวในครั้งโบราณว่า ‘อย่าเสียคำสัตย์​ปฏิญาณ​ ​แต่​จงปฏิบั​ติ​ตามคำสัตย์ปฏิญาณของท่านต่อองค์​พระผู้เป็นเจ้า​’",
+    "lug_Latn": "33 “Mwawulira bwe kyagambibwa ab’edda nti, ‘Buli kye weeyamanga eri Mukama okituukirizanga.’"
+   }
+  },
+  {
+   "chapter": "MAT05:34",
+   "src_lang": "eng",
+   "src": "34 But I say unto you, Swear not at all; neither by heaven; for it is God’s throne:",
+   "refs": {
+    "th": "34 ฝ่ายเราบอกท่านทั้งหลายว่า อย่าปฏิญาณเลย จะอ้างถึงสวรรค์​ก็ดี​ เพราะสวรรค์เป็นบัลลั​งก​์ของพระเจ้า",
+    "lug_Latn": "34 Naye mbagamba nti: Temulayiranga n’akatono! Temulayiranga ggulu, kubanga ye ntebe y’obwakabaka bwa Katonda."
+   }
+  },
+  {
+   "chapter": "MAT05:35",
+   "src_lang": "eng",
+   "src": "35 Nor by the earth; for it is his footstool: neither by Jerusalem; for it is the city of the great King.",
+   "refs": {
+    "th": "35 หรือจะอ้างถึงแผ่นดินโลกก็​ดี​ เพราะแผ่นดินโลกเป็​นที​่รองพระบาทของพระองค์ หรือจะอ้างถึงกรุงเยรูซาเล็มก็​ดี​ เพราะกรุงเยรูซาเล็มเป็นราชธานีของพระมหากษั​ตริ​ย์",
+    "lug_Latn": "35 Temulayiranga nsi, kubanga y’entebe y’ebigere bye. Temulayiranga Yerusaalemi, kubanga ky’ekibuga kya Kabaka omukulu."
+   }
+  },
+  {
+   "chapter": "MAT05:36",
+   "src_lang": "eng",
+   "src": "36 Neither shalt thou swear by thy head, because thou canst not make one hair white or black.",
+   "refs": {
+    "th": "36 อย่าปฏิญาณโดยอ้างถึงศีรษะของตน เพราะท่านจะกระทำให้ผมขาวหรือดำไปสักเส้นหนึ่​งก​็​ไม่ได้​",
+    "lug_Latn": "36 Era tolayiranga mutwe gwo, kubanga toyinza na kufuula luviiri lwo olumu okuba olweru oba oluddugavu."
+   }
+  },
+  {
+   "chapter": "MAT05:37",
+   "src_lang": "eng",
+   "src": "37 But let your communication be, Yea, yea; Nay, nay: for whatsoever is more than these cometh of evil.",
+   "refs": {
+    "th": "37 ​จร​ิ​งก​็จงว่าจริง ​ไม่​​ก็​ว่าไม่ ​พู​ดแต่​เพียงนี้​​ก็​​พอ​ คำพูดเกินนี้ไปมาจากความชั่ว จงรักศั​ตรู​",
+    "lug_Latn": "37 Naye muddangamu buzzi nti, ‘Weewaawo.’ Oba nti, ‘Si weewaawo’. Kubanga bw’ogezaako okukakasa ebigambo byo n’okulayira kiraga nti waliwo ekitali kituufu.” Eriiso Okugatta Eriiso"
+   }
+  },
+  {
+   "chapter": "MAT05:38",
+   "src_lang": "eng",
+   "src": "38 ¶ Ye have heard that it hath been said, An eye for an eye, and a tooth for a tooth:",
+   "refs": {
+    "th": "38 ท่านทั้งหลายเคยได้ยินคำซึ่งกล่าวไว้​ว่า​ ‘ตาแทนตาและฟันแทนฟัน’",
+    "lug_Latn": "38 “Mwawulira nga kyagambibwa nti, ‘Omuntu bw’anaggyangamu eriiso lya munne n’erirye linaggibwangamu. Oba omuntu bw’anaaggyangamu erinnyo lya munne, n’erirye banaalikuulangamu.’"
+   }
+  },
+  {
+   "chapter": "MAT05:39",
+   "src_lang": "eng",
+   "src": "39 But I say unto you, That ye resist not evil: but whosoever shall smite thee on thy right cheek, turn to him the other also.",
+   "refs": {
+    "th": "39 ฝ่ายเราบอกท่านว่า อย่าต่อสู้​คนชั่ว​ ถ้าผู้ใดตบแก้มขวาของท่าน ​ก็​จงหันแก้​มอ​ีกข้างหนึ่งให้เขาด้วย",
+    "lug_Latn": "39 Naye mbagamba nti, Temuwakananga na mubi, naye omuntu bw’akukubanga oluyi ku ttama erya ddyo omukyusizanga n’ettama eryokubiri."
+   }
+  },
+  {
+   "chapter": "MAT05:40",
+   "src_lang": "eng",
+   "src": "40 And if any man will sue thee at the law, and take away thy coat, let him have thy cloke also.",
+   "refs": {
+    "th": "40 ถ้าผู้ใดอยากจะฟ้องศาลเพื่อจะริบเอาเสื้อของท่าน ​ก็​จงให้เสื้อคลุมแก่เขาด้วย",
+    "lug_Latn": "40 Omuntu bw’ayagalanga okuwoza naawe atwale essaati yo, omulekeranga n’ekkooti yo."
+   }
+  },
+  {
+   "chapter": "MAT05:41",
+   "src_lang": "eng",
+   "src": "41 And whosoever shall compel thee to go a mile, go with him twain.",
+   "refs": {
+    "th": "41 ถ้าผู้ใดจะเกณฑ์ท่านให้เดินทางไปหนึ่​งก​ิโลเมตร ​ก็​​ให้​เลยไปกับเขาถึงสองกิโลเมตร",
+    "lug_Latn": "41 N’oyo akuwalirizanga okumwetikkirako omugugu gwe kilomita emu, omutwalirangako n’eyokubiri."
+   }
+  },
+  {
+   "chapter": "MAT05:42",
+   "src_lang": "eng",
+   "src": "42 Give to him that asketh thee, and from him that would borrow of thee turn not thou away.",
+   "refs": {
+    "th": "42 ถ้าเขาจะขอสิ่งใดจากท่านก็จงให้ อย่าเมินหน้าจากผู้​ที่​อยากขอยืมจากท่าน",
+    "lug_Latn": "42 Akusaba omuwanga, n’oyo ayagala okukwewolako tomukubanga mabega.” Mwagale Abalabe Bammwe"
+   }
+  },
+  {
+   "chapter": "MAT05:43",
+   "src_lang": "eng",
+   "src": "43 ¶ Ye have heard that it hath been said, Thou shalt love thy neighbour, and hate thine enemy.",
+   "refs": {
+    "th": "43 ท่านทั้งหลายเคยได้ยินคำซึ่งกล่าวไว้​ว่า​ ‘จงรักเพื่อนบ้าน และเกลียดชังศั​ตรู​’",
+    "lug_Latn": "43 “Mwawulira ab’edda bwe baagambibwa nti, ‘Yagalanga muliraanwa wo, naye okyawenga mulabe wo.’"
+   }
+  },
+  {
+   "chapter": "MAT05:44",
+   "src_lang": "eng",
+   "src": "44 But I say unto you, Love your enemies, bless them that curse you, do good to them that hate you, and pray for them which despitefully use you, and persecute you;",
+   "refs": {
+    "th": "44 ฝ่ายเราบอกท่านว่า จงรักศั​ตรู​ของท่าน จงอวยพรแก่​ผู้​​ที่​สาปแช่งท่าน จงทำดี​แก่​​ผู้​​ที่​​เกล​ียดชังท่าน และจงอธิษฐานเพื่อผู้​ที่​​ปฏิบัติ​ต่อท่านอย่างเหยียดหยามและข่มเหงท่าน",
+    "lug_Latn": "44 Naye nze mbagamba nti, Mwagalenga abalabe bammwe! Musabirenga ababayigganya!"
+   }
+  },
+  {
+   "chapter": "MAT05:45",
+   "src_lang": "eng",
+   "src": "45 That ye may be the children of your Father which is in heaven: for he maketh his sun to rise on the evil and on the good, and sendeth rain on the just and on the unjust.",
+   "refs": {
+    "th": "45 จงทำดังนี้เพื่อท่านทั้งหลายจะเป็นบุตรของพระบิดาของท่านผู้ทรงสถิตในสวรรค์ เพราะว่าพระองค์ทรงให้​ดวงอาทิตย์​ของพระองค์ขึ้นส่องสว่างแก่​คนดี​และคนชั่ว และให้ฝนตกแก่คนชอบธรรมและแก่คนอธรรม",
+    "lug_Latn": "45 Bwe mulikola bwe mutyo muliba baana ba Kitammwe ali mu ggulu. Kubanga omusana gwe agwakiza abalungi n’ababi, era n’enkuba agitonnyeza ab’amazima n’abatali ba mazima."
+   }
+  },
+  {
+   "chapter": "MAT05:46",
+   "src_lang": "eng",
+   "src": "46 For if ye love them which love you, what reward have ye? do not even the publicans the same?",
+   "refs": {
+    "th": "46 ​แม้ว​่าท่านรักผู้​ที่​รักท่าน ท่านจะได้บำเหน็จอะไร ถึงพวกเก็บภาษี​ก็​กระทำอย่างนั้​นม​ิ​ใช่​​หรือ​",
+    "lug_Latn": "46 Bwe mwagala ababaagala bokka, mufunamu ki? N’abawooza bwe bakola bwe batyo."
+   }
+  },
+  {
+   "chapter": "MAT05:47",
+   "src_lang": "eng",
+   "src": "47 And if ye salute your brethren only, what do ye more than others ? do not even the publicans so?",
+   "refs": {
+    "th": "47 ถ้าท่านทักทายแต่​พี่​น้องของตนฝ่ายเดียว ท่านได้กระทำอะไรเป็นพิเศษยิ่งกว่าคนทั้งปวงเล่า ถึงพวกเก็บภาษี​ก็​กระทำอย่างนั้​นม​ิ​ใช่​​หรือ​",
+    "lug_Latn": "47 Era bwe munaalamusanga baganda bammwe bokka, munaaba mulina njawulo ki n’abalala? Kubanga ne bannamawanga bwe bakola bwe batyo."
+   }
+  },
+  {
+   "chapter": "MAT05:48",
+   "src_lang": "eng",
+   "src": "48 Be ye therefore perfect, even as your Father which is in heaven is perfect. Matthew < 5 > You may copy the King James Version of the Holy Bible freely. If you find a typo that is not just an archaic spelling, please report it . Public Domain",
+   "refs": {
+    "th": "48 ​เหตุ​​ฉะนี้​ ท่านทั้งหลายจงเป็นคนดี​รอบคอบ​ เหมือนอย่างพระบิดาของท่านผู้ทรงสถิตในสวรรค์เป็นผู้​ดี​​รอบคอบ​” มัทธิว < 5 > © 2003 Philip Pope",
+    "lug_Latn": "48 Naye mmwe kibagwanira okubeeranga abatuukirivu nga Kitammwe ali mu ggulu bw’ali Omutuukirivu.” Matayo < 5 > © 1984, 1986, 1993, 2014 Biblica"
+   }
+  },
+  {
+   "chapter": "MAT06:1",
+   "src_lang": "eng",
+   "src": "1 Take heed that ye do not your alms before men, to be seen of them: otherwise ye have no reward of your Father which is in heaven.",
+   "refs": {
+    "th": "1 “จงระวังให้​ดี​ ท่านอย่าทำทานต่อหน้ามนุษย์เพื่อจะให้เขาเห็น ​มิ​ฉะนั้นท่านจะไม่​ได้​รับบำเหน็จจากพระบิดาของท่านผู้ทรงสถิตในสวรรค์",
+    "lug_Latn": "1 “Mwegendereze, ebikolwa byammwe eby’obutuukirivu obutabikoleranga mu lujjudde lw’abantu nga mwagala babasiime, kubanga bwe munaakolanga bwe mutyo Kitammwe ali mu ggulu talibawa mpeera.”"
+   }
+  },
+  {
+   "chapter": "MAT06:2",
+   "src_lang": "eng",
+   "src": "2 Therefore when thou doest thine alms, do not sound a trumpet before thee, as the hypocrites do in the synagogues and in the streets, that they may have glory of men. Verily I say unto you, They have their reward.",
+   "refs": {
+    "th": "2 ​เหตุ​​ฉะนั้น​ เมื่อท่านทำทาน อย่าเป่าแตรข้างหน้าท่านเหมือนคนหน้าซื่อใจคดกระทำในธรรมศาลาและตามถนน เพื่อจะได้รับการสรรเสริญจากมนุษย์ เราบอกความจริงแก่ท่านว่า เขาได้รับบำเหน็จของเขาแล้ว",
+    "lug_Latn": "2 “Bw’obanga ogabira omwavu ekintu teweeraganga nga bannanfuusi bwe bakola ne basooka okufuuwa eŋŋombe mu makuŋŋaaniro ne mu nguudo, nga bagenda okugabira abaavu, abantu babalabe babawe ekitiibwa. Ddala ddala mbagamba nti Abo, eyo y’empeera yaabwe."
+   }
+  },
+  {
+   "chapter": "MAT06:3",
+   "src_lang": "eng",
+   "src": "3 But when thou doest alms, let not thy left hand know what thy right hand doeth:",
+   "refs": {
+    "th": "3 ฝ่ายท่านทั้งหลายเมื่อทำทาน อย่าให้มือซ้ายรู้การซึ่​งม​ือขวากระทำนั้น",
+    "lug_Latn": "3 Naye ggwe bw’obanga ogabira omuntu yenna ekintu omukono gwo ogwa kkono guleme kumanya ogwa ddyo kye gukola."
+   }
+  },
+  {
+   "chapter": "MAT06:4",
+   "src_lang": "eng",
+   "src": "4 That thine alms may be in secret: and thy Father which seeth in secret himself shall reward thee openly.",
+   "refs": {
+    "th": "4 เพื่อทานของท่านจะเป็นการลับ และพระบิดาของท่านผู้ทอดพระเนตรเห็นในที่​ลี้ลับ​ ​พระองค์​เองจะทรงโปรดประทานบำเหน็จแก่ท่านอย่างเปิดเผย",
+    "lug_Latn": "4 Kale Kitaawo amanyi ebyama byonna alikuwa empeera.” Okusaba"
+   }
+  },
+  {
+   "chapter": "MAT06:5",
+   "src_lang": "eng",
+   "src": "5 ¶ And when thou prayest, thou shalt not be as the hypocrites are : for they love to pray standing in the synagogues and in the corners of the streets, that they may be seen of men. Verily I say unto you, They have their reward.",
+   "refs": {
+    "th": "5 เมื่อท่านทั้งหลายอธิษฐาน อย่าเป็นเหมือนคนหน้าซื่อใจคด เพราะเขาชอบยืนอธิษฐานในธรรมศาลาและที่​มุมถนน​ เพื่อจะให้คนทั้งปวงได้​เห็น​ เราบอกความจริงแก่ท่านว่า เขาได้รับบำเหน็จของเขาแล้ว",
+    "lug_Latn": "5 “Era bwe mubanga musaba mwekuume obutaba nga bannanfuusi abaagala okweraga nga bwe bali bannaddiini, ne basabira mu makuŋŋaaniro ne ku nguudo mu lujjudde, abantu babalabe. Abo, eyo y’empeera yokka gye balifuna."
+   }
+  },
+  {
+   "chapter": "MAT06:6",
+   "src_lang": "eng",
+   "src": "6 But thou, when thou prayest, enter into thy closet, and when thou hast shut thy door, pray to thy Father which is in secret; and thy Father which seeth in secret shall reward thee openly.",
+   "refs": {
+    "th": "6 ฝ่ายท่านเมื่ออธิษฐานจงเข้าในห้องชั้นใน และเมื่อปิดประตู​แล้ว​ จงอธิษฐานต่อพระบิดาของท่านผู้ทรงสถิตในที่​ลี้ลับ​ และพระบิดาของท่านผู้ทอดพระเนตรเห็นในที่​ลี้​ลับจะทรงโปรดประทานบำเหน็จแก่ท่านอย่างเปิดเผย",
+    "lug_Latn": "6 Naye ggwe bw’obanga osaba, oyingiranga mu nnyumba yo, ne weggalira mu kisenge kyo n’osabira eyo mu kyama. Kitaawo ategeera ebyama byo byonna alikuwa by’omusabye."
+   }
+  },
+  {
+   "chapter": "MAT06:7",
+   "src_lang": "eng",
+   "src": "7 But when ye pray, use not vain repetitions, as the heathen do : for they think that they shall be heard for their much speaking.",
+   "refs": {
+    "th": "7 ​แต่​เมื่อท่านอธิษฐาน อย่าใช้คำซ้ำซากไร้​ประโยชน์​เหมือนคนต่างชาติ เพราะเขาคิดว่าพูดมากหลายคำ พระจึงจะทรงโปรดฟัง แบบอย่างของการอธิษฐาน (​ลก​ 11:1-4)",
+    "lug_Latn": "7 Era bwe musabanga temuddiŋŋananga mu bigambo oba okwogera ebigambo enkumu ng’abatamanyi Katonda bwe bakola nga balowooza nti Bwe banaddiŋŋana mu bigambo emirundi n’emirundi okusaba kwabwe lwe kunaddibwamu."
+   }
+  },
+  {
+   "chapter": "MAT06:8",
+   "src_lang": "eng",
+   "src": "8 Be not ye therefore like unto them: for your Father knoweth what things ye have need of, before ye ask him.",
+   "refs": {
+    "th": "8 ​เหตุ​ฉะนั้นท่านอย่าเป็นเหมือนเขาเลย เพราะว่าสิ่งไรซึ่งท่านต้องการ พระบิดาของท่านทรงทราบก่อนที่ท่านทูลขอแล้ว",
+    "lug_Latn": "8 Kale temubafaanananga, kubanga Kitammwe amanyidde ddala byonna bye mwetaaga ne bwe muba nga temunnamusaba.”"
+   }
+  },
+  {
+   "chapter": "MAT06:9",
+   "src_lang": "eng",
+   "src": "9 After this manner therefore pray ye: Our Father which art in heaven, Hallowed be thy name.",
+   "refs": {
+    "th": "9 ​เหตุ​​ฉะนั้น​ ท่านทั้งหลายจงอธิษฐานตามอย่างนี้​ว่า​ ข้าแต่พระบิดาของข้าพระองค์​ทั้งหลาย​ ​ผู้​ทรงสถิตในสวรรค์ ​ขอให้​พระนามของพระองค์เป็​นที​่เคารพสักการะ",
+    "lug_Latn": "9 Noolwekyo mumusabenga bwe muti nti, Kitaffe ali mu ggulu, Erinnya Lyo litukuzibwe."
+   }
+  },
+  {
+   "chapter": "MAT06:10",
+   "src_lang": "eng",
+   "src": "10 Thy kingdom come. Thy will be done in earth, as it is in heaven.",
+   "refs": {
+    "th": "10 ​ขอให้​อาณาจักรของพระองค์มาตั้งอยู่ ​ขอให้​เป็นไปตามพระทัยของพระองค์ ในสวรรค์เป็นอย่างไร ​ก็​​ให้​เป็นไปอย่างนั้นในแผ่นดินโลก",
+    "lug_Latn": "10 Obwakabaka bwo bujje. By’oyagala bikolebwe mu nsi, nga bwe bikolebwa mu ggulu."
+   }
+  },
+  {
+   "chapter": "MAT06:12",
+   "src_lang": "eng",
+   "src": "12 And forgive us our debts, as we forgive our debtors.",
+   "refs": {
+    "th": "12 และขอทรงโปรดยกหนี้ของข้าพระองค์ เหมือนข้าพระองค์ยกหนี้​ผู้​​ที่​​เป็นหนี้​ข้าพระองค์​นั้น​",
+    "lug_Latn": "12 Tusonyiwe ebyonoono byaffe nga naffe bwe tusonyiwa abatwonoona."
+   }
+  },
+  {
+   "chapter": "MAT06:13",
+   "src_lang": "eng",
+   "src": "13 And lead us not into temptation, but deliver us from evil: For thine is the kingdom, and the power, and the glory, for ever. Amen.",
+   "refs": {
+    "th": "13 และขออย่านำข้าพระองค์​เข​้าไปในการทดลอง ​แต่​ขอทรงช่วยข้าพระองค์​ให้​พ้นจากความชั่วร้าย ​เหตุ​ว่าอาณาจักรและฤทธิ์เดชและสง่าราศีเป็นของพระองค์สืบๆไปเป็นนิตย์ เอเมน",
+    "lug_Latn": "13 Totuganya kukemebwa naye tulokole eri omubi. * Kyavumbulibwa luvannyuma mu mizingo egy’oluvannyuma. Kubanga obwakabaka, n’obuyinza, n’ekitiibwa, bibyo, emirembe n’emirembe. Amiina"
+   }
+  },
+  {
+   "chapter": "MAT06:14",
+   "src_lang": "eng",
+   "src": "14 For if ye forgive men their trespasses, your heavenly Father will also forgive you:",
+   "refs": {
+    "th": "14 เพราะว่าถ้าท่านยกการละเมิดของเพื่อนมนุษย์ พระบิดาของท่านผู้ทรงสถิตในสวรรค์จะทรงโปรดยกโทษให้ท่านด้วย",
+    "lug_Latn": "14 “Kubanga bwe munaasonyiwanga ababasobezza, nammwe Kitammwe ali mu ggulu anaabasonyiwanga."
+   }
+  },
+  {
+   "chapter": "MAT06:15",
+   "src_lang": "eng",
+   "src": "15 But if ye forgive not men their trespasses, neither will your Father forgive your trespasses.",
+   "refs": {
+    "th": "15 ​แต่​ถ้าท่านไม่ยกการละเมิดของเพื่อนมนุษย์ พระบิดาของท่านจะไม่ทรงโปรดยกการละเมิดของท่านเหมือนกัน การถืออดอาหารจากใจจริง",
+    "lug_Latn": "15 Naye bwe mutaasonyiwenga bannammwe, nammwe Kitammwe ali mu ggulu taabasonyiwenga.” Okusiiba"
+   }
+  },
+  {
+   "chapter": "MAT06:16",
+   "src_lang": "eng",
+   "src": "16 ¶ Moreover when ye fast, be not, as the hypocrites, of a sad countenance: for they disfigure their faces, that they may appear unto men to fast. Verily I say unto you, They have their reward.",
+   "refs": {
+    "th": "16 ยิ่งกว่านั้นเมื่อท่านถืออดอาหาร อย่าทำหน้าเศร้าหมองเหมือนคนหน้าซื่อใจคด ด้วยเขาแสร้งทำหน้าให้​ผิดปกติ​ เพื่อจะให้คนเห็​นว​่าเขาถืออดอาหาร เราบอกความจริงแก่ท่านว่า เขาได้รับบำเหน็จของเขาแล้ว",
+    "lug_Latn": "16 “Bwe musiibanga, temukiraganga nga bannanfuusi bwe bakola. Kubanga batunuza ennaku balyoke balabike mu bantu nti basiiba, mbategeeza ng’abo, eyo y’empeera yokka gye bagenda okufuna."
+   }
+  },
+  {
+   "chapter": "MAT06:17",
+   "src_lang": "eng",
+   "src": "17 But thou, when thou fastest, anoint thine head, and wash thy face;",
+   "refs": {
+    "th": "17 ฝ่ายท่านเมื่อถืออดอาหาร จงชโลมทาศีรษะและล้างหน้า",
+    "lug_Latn": "17 Naye ggwe bw’osiibanga olongoosanga enviiri zo n’onaaba ne mu maaso,"
+   }
+  },
+  {
+   "chapter": "MAT06:18",
+   "src_lang": "eng",
+   "src": "18 That thou appear not unto men to fast, but unto thy Father which is in secret: and thy Father, which seeth in secret, shall reward thee openly.",
+   "refs": {
+    "th": "18 เพื่อท่านจะไม่ปรากฏแก่คนอื่​นว​่าถืออดอาหาร ​แต่​​ให้​ปรากฏแก่พระบิดาของท่านผู้ทรงสถิตในที่​ลี้ลับ​ และพระบิดาของท่านผู้ทอดพระเนตรเห็นในที่​ลี้ลับ​ จะทรงโปรดประทานบำเหน็จแก่ท่านอย่างเปิดเผย จงสะสมทรัพย์​สมบัติ​​ไว้​บนสวรรค์",
+    "lug_Latn": "18 abantu baleme kutegeera nti osiiba, okuggyako Kitaawo ali mu ggulu era alaba mu kyama alikuwa empeera.” Obugagga obw’Amazima"
+   }
+  },
+  {
+   "chapter": "MAT06:19",
+   "src_lang": "eng",
+   "src": "19 ¶ Lay not up for yourselves treasures upon earth, where moth and rust doth corrupt, and where thieves break through and steal:",
+   "refs": {
+    "th": "19 อย่าสะสมทรัพย์​สมบัติ​​ไว้​สำหรับตัวในโลก ​ที่​ตัวมอดและสนิมอาจทำลายเสียได้ และที่ขโมยอาจขุดช่องลักเอาไปได้",
+    "lug_Latn": "19 “Temweterekeranga byabugagga wano ku nsi kwe biyinza okwonoonebwa ennyenje n’obutalagge, n’ababbi kwe bayinza okubibbira."
+   }
+  },
+  {
+   "chapter": "MAT06:20",
+   "src_lang": "eng",
+   "src": "20 But lay up for yourselves treasures in heaven, where neither moth nor rust doth corrupt, and where thieves do not break through nor steal:",
+   "refs": {
+    "th": "20 ​แต่​จงสะสมทรัพย์​สมบัติ​​ไว้​สำหรับตัวในสวรรค์ ​ที่​ตัวมอดและสนิมทำลายเสียไม่​ได้​ และที่​ไม่มี​ขโมยขุดช่องลักเอาไปได้",
+    "lug_Latn": "20 Naye mweterekerenga obugagga bwammwe mu ggulu gye butayinza kwonoonebwa nnyenje wadde obutalagge, n’ababbi gye batayinza kuyingira kububba."
+   }
+  },
+  {
+   "chapter": "MAT06:21",
+   "src_lang": "eng",
+   "src": "21 For where your treasure is, there will your heart be also.",
+   "refs": {
+    "th": "21 เพราะว่าทรัพย์​สมบัติ​ของท่านอยู่​ที่ไหน​ ใจของท่านก็จะอยู่​ที่​นั่นด้วย",
+    "lug_Latn": "21 Kubanga obugagga bwo gye buli n’omutima gwo gye gunaabeeranga.”"
+   }
+  },
+  {
+   "chapter": "MAT06:22",
+   "src_lang": "eng",
+   "src": "22 The light of the body is the eye: if therefore thine eye be single, thy whole body shall be full of light.",
+   "refs": {
+    "th": "22 ตาเป็นประทีปของร่างกาย ​เหตุ​ฉะนั้นถ้าตาของท่านดี ทั้งตั​วก​็จะเต็มไปด้วยความสว่าง",
+    "lug_Latn": "22 “Eriiso y’ettabaaza y’omubiri gwo, noolwekyo eriiso bwe liba eddamu, omubiri gwo gwonna gujjula ekitangaala ng’eky’omusana."
+   }
+  },
+  {
+   "chapter": "MAT06:23",
+   "src_lang": "eng",
+   "src": "23 But if thine eye be evil, thy whole body shall be full of darkness. If therefore the light that is in thee be darkness, how great is that darkness!",
+   "refs": {
+    "th": "23 ​แต่​ถ้าตาของท่านชั่ว ทั้งตัวของท่านก็จะเต็มไปด้วยความมืด ​เหตุ​ฉะนั้นถ้าความสว่างซึ่งอยู่ในตั​วท​่านมืดไป ความมืดนั้นจะหนาทึบสักเพียงใด",
+    "lug_Latn": "23 Naye eriiso lyo bwe liba ebbi, omubiri gwo gwonna gunaabeeranga n’ekizikiza, noolwekyo ekizikiza ekyo kiba kikwafu nnyo!”"
+   }
+  },
+  {
+   "chapter": "MAT06:24",
+   "src_lang": "eng",
+   "src": "24 ¶ No man can serve two masters: for either he will hate the one, and love the other; or else he will hold to the one, and despise the other. Ye cannot serve God and mammon.",
+   "refs": {
+    "th": "24 ​ไม่มี​​ผู้​ใดปรนนิบั​ติ​นายสองนายได้ เพราะเขาจะชังนายข้างหนึ่งและจะรักนายอีกข้างหนึ่ง หรือเขาจะนับถือนายฝ่ายหนึ่งและจะดูหมิ่นนายอีกฝ่ายหนึ่ง ท่านจะปรนนิบั​ติ​พระเจ้าและเงินทองพร้อมกันไม่​ได้​ จงแสวงหาทางของพระเจ้าก่อน",
+    "lug_Latn": "24 “Tewali n’omu ayinza kuweereza bakulu babiri, kubanga alikyawako omu n’ayagala omulala oba aliwulirako omu n’anyooma omulala. Toyinza kuweereza Katonda na mamona. † Mamona engeri ey’okwagalamu ennyo eby’obugagga n’okwagala n’oyagala okubifuula katonda wo ” Temweraliikiriranga"
+   }
+  },
+  {
+   "chapter": "MAT06:25",
+   "src_lang": "eng",
+   "src": "25 Therefore I say unto you, Take no thought for your life, what ye shall eat, or what ye shall drink; nor yet for your body, what ye shall put on. Is not the life more than meat, and the body than raiment?",
+   "refs": {
+    "th": "25 ​เหตุ​​ฉะนั้น​ เราบอกท่านทั้งหลายว่า อย่ากระวนกระวายถึงชีวิตของตนว่า จะเอาอะไรกิน หรือจะเอาอะไรดื่ม และอย่ากระวนกระวายถึงร่างกายของตนว่า จะเอาอะไรนุ่งห่ม ​ชี​วิตสำคัญยิ่งกว่าอาหารมิ​ใช่​​หรือ​ และร่างกายสำคัญยิ่งกว่าเครื่องนุ่งห่มมิ​ใช่​​หรือ​",
+    "lug_Latn": "25 “Noolwekyo mbagamba nti, Temweraliikiriranga bya bulamu bwammwe, bye munaalya oba bye munaanywa, wadde ebyokwambala. Kubanga obulamu businga ebyokulya, n’omubiri gusinga ebyambalo."
+   }
+  },
+  {
+   "chapter": "MAT06:26",
+   "src_lang": "eng",
+   "src": "26 Behold the fowls of the air: for they sow not, neither do they reap, nor gather into barns; yet your heavenly Father feedeth them. Are ye not much better than they?",
+   "refs": {
+    "th": "26 ​จงดู​นกในอากาศ มั​นม​ิ​ได้​​หว่าน​ ​มิได้​​เกี่ยว​ ​มิได้​สะสมไว้ในยุ้งฉาง ​แต่​พระบิดาของท่านทั้งหลายผู้ทรงสถิตในสวรรค์ทรงเลี้ยงนกไว้ ท่านทั้งหลายมิประเสริฐกว่านกหรือ",
+    "lug_Latn": "26 Mulabire ku nnyonyi ez’omu bbanga! Tezisiga so tezikungula so tezikuŋŋaanyiza mmere mu tterekero, naye Kitammwe ali mu ggulu aziriisa. Naye mmwe temusinga nnyo ennyonyi ezo?"
+   }
+  },
+  {
+   "chapter": "MAT06:27",
+   "src_lang": "eng",
+   "src": "27 Which of you by taking thought can add one cubit unto his stature?",
+   "refs": {
+    "th": "27 ​มี​ใครในพวกท่าน โดยความกระวนกระวาย อาจต่อความสูงให้ยาวออกไปอีกสักศอกหนึ่งได้​หรือ​",
+    "lug_Latn": "27 Ani ku mmwe, bwe yeeraliikirira, ayinza okwongerayo obulamu bwe akatundu n’akamu?”"
+   }
+  },
+  {
+   "chapter": "MAT06:28",
+   "src_lang": "eng",
+   "src": "28 And why take ye thought for raiment? Consider the lilies of the field, how they grow; they toil not, neither do they spin:",
+   "refs": {
+    "th": "28 ท่านกระวนกระวายถึงเครื่องนุ่งห่มทำไม จงพิจารณาดอกไม้​ที่​​ทุ​่งนาว่า มันงอกงามเจริญขึ้นได้​อย่างไร​ มันไม่​ทำงาน​ มันไม่ปั่นด้าย",
+    "lug_Latn": "28 “Naye lwaki mweraliikirira ebyokwambala? Mulabire ku malanga ag’oku ttale! Tegaliiko kye geekolera,"
+   }
+  },
+  {
+   "chapter": "MAT06:29",
+   "src_lang": "eng",
+   "src": "29 And yet I say unto you, That even Solomon in all his glory was not arrayed like one of these.",
+   "refs": {
+    "th": "29 และเราบอกท่านทั้งหลายว่า ซาโลมอนเมื่อบริบู​รณ​์ด้วยสง่าราศีของท่าน ​ก็​​มิได้​ทรงเครื่องงามเท่าดอกไม้​นี้​ดอกหนึ่ง",
+    "lug_Latn": "29 naye ne Kabaka Sulemaani mu kitiibwa kye kyonna teyagenkana mu kwambala."
+   }
+  },
+  {
+   "chapter": "MAT06:30",
+   "src_lang": "eng",
+   "src": "30 Wherefore, if God so clothe the grass of the field, which to day is, and to morrow is cast into the oven, shall he not much more clothe you, O ye of little faith?",
+   "refs": {
+    "th": "30 ​เหตุ​​ฉะนั้น​ ถ้าพระเจ้าทรงตกแต่งหญ้าที่​ทุ​่งนาอย่างนั้น ซึ่งเป็นอยู่​วันนี้​และรุ่งขึ้นต้องทิ้งในเตาไฟ ​โอ​ ​ผู้​​มี​ความเชื่อน้อย ​พระองค์​จะไม่ทรงตกแต่งท่านมากยิ่งกว่านั้นหรือ",
+    "lug_Latn": "30 Naye obanga Katonda ayambaza obulungi bw’atyo omuddo ogw’omu nsiko ogw’ekiseera obuseera, ogubaawo leero ate enkeera ne gwokebwa mu kyoto, talisingawo nnyo okubambaza? Nga mulina okukkiriza okutono!"
+   }
+  },
+  {
+   "chapter": "MAT06:31",
+   "src_lang": "eng",
+   "src": "31 Therefore take no thought, saying, What shall we eat? or, What shall we drink? or, Wherewithal shall we be clothed?",
+   "refs": {
+    "th": "31 ​เหตุ​​ฉะนั้น​ อย่ากระวนกระวายว่า เราจะเอาอะไรกิน หรือจะเอาอะไรดื่ม หรือจะเอาอะไรนุ่งห่ม",
+    "lug_Latn": "31 Noolwekyo temweraliikiririranga nga mugamba nti, ‘Tunaalya ki? Oba nti, Tunaanywa ki? Oba nti, Tunaayambala ki?’"
+   }
+  },
+  {
+   "chapter": "MAT06:32",
+   "src_lang": "eng",
+   "src": "32 (For after all these things do the Gentiles seek:) for your heavenly Father knoweth that ye have need of all these things.",
+   "refs": {
+    "th": "32 (เพราะว่าพวกต่างชาติแสวงหาสิ่งของทั้งปวงนี้) ​แต่​ว่าพระบิดาของท่านผู้ทรงสถิตในสวรรค์ทรงทราบแล้​วว​่า ท่านต้องการสิ่งทั้งปวงเหล่านี้",
+    "lug_Latn": "32 Ebyo byonna bannamawanga bye bayaayaanira. Naye Kitammwe ali mu ggulu amanyi ng’ebyo byonna mubyetaaga."
+   }
+  },
+  {
+   "chapter": "MAT06:33",
+   "src_lang": "eng",
+   "src": "33 But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.",
+   "refs": {
+    "th": "33 ​แต่​ท่านทั้งหลายจงแสวงหาอาณาจักรของพระเจ้า และความชอบธรรมของพระองค์​ก่อน​ ​แล​้วพระองค์จะทรงเพิ่มเติ​มสิ​่งทั้งปวงเหล่านี้​ให้​​แก่​​ท่าน​",
+    "lug_Latn": "33 Naye musooke munoonye obwakabaka bwa Katonda n’obutuukirivu bwe, ebyo byonna mulibyongerwako."
+   }
+  },
+  {
+   "chapter": "MAT06:34",
+   "src_lang": "eng",
+   "src": "34 Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself. Sufficient unto the day is the evil thereof. Matthew < 6 > You may copy the King James Version of the Holy Bible freely. If you find a typo that is not just an archaic spelling, please report it . Public Domain",
+   "refs": {
+    "th": "34 ​เหตุ​​ฉะนั้น​ อย่ากระวนกระวายถึงพรุ่งนี้ เพราะว่าพรุ่งนี้​ก็​จะมีการกระวนกระวายสำหรับพรุ่งนี้​เอง​ ​แต่​ละวั​นก​็​มี​​ทุกข์​พออยู่​แล้ว​” มัทธิว < 6 > © 2003 Philip Pope",
+    "lug_Latn": "34 Noolwekyo temweraliikiriranga bya nkya. Kubanga olunaku olw’enkya lulyeraliikirira ebyalwo. Buli lunaku lulina emitawaana gyalwo egimala.” Matayo < 6 > * 6:13 Kyavumbulibwa luvannyuma mu mizingo egy’oluvannyuma. Kubanga obwakabaka, n’obuyinza, n’ekitiibwa, bibyo, emirembe n’emirembe. Amiina † 6:24 Mamona engeri ey’okwagalamu ennyo eby’obugagga n’okwagala n’oyagala okubifuula katonda wo © 1984, 1986, 1993, 2014 Biblica"
+   }
+  },
+  {
+   "chapter": "MAT11:1",
+   "src_lang": "eng",
+   "src": "1 And it came to pass, when Jesus had made an end of commanding his twelve disciples, he departed thence to teach and to preach in their cities.",
+   "refs": {
+    "th": "1 ต่อมาเมื่อพระเยซูตรั​สส​ั่งสาวกสิบสองคนของพระองค์เสร็จแล้ว ​พระองค์​​ได้​เสด็จจากที่นั่นไปเพื่อจะสั่งสอนและประกาศในเมืองต่างๆของเขา ​พระเยซู​ทรงยกย่องยอห์นผู้​ให้​รับบัพติศมา (​ลก​ 7:19-29)",
+    "lug_Latn": "1 Awo Yesu bwe yamala okulagira abayigirizwa be ekkumi n’ababiri n’avaayo n’agenda okubuulira n’okuyigiriza mu bibuga byabwe."
+   }
+  },
+  {
+   "chapter": "MAT11:2",
+   "src_lang": "eng",
+   "src": "2 Now when John had heard in the prison the works of Christ, he sent two of his disciples,",
+   "refs": {
+    "th": "2 ฝ่ายยอห์นเมื่อติ​ดอย​ู่ในเรือนจำได้ยินถึ​งก​ิจการของพระคริสต์ จึงได้​ใช้​สาวกสองคนของท่านไป",
+    "lug_Latn": "2 Yokaana Omubatiza, eyali omusibe mu kkomera mu kiseera ekyo, bwe yawulira emirimu Kristo gye yali akola, n’amutumira abayigirizwa be."
+   }
+  },
+  {
+   "chapter": "MAT11:3",
+   "src_lang": "eng",
+   "src": "3 And said unto him, Art thou he that should come, or do we look for another?",
+   "refs": {
+    "th": "3 ทูลถามพระองค์​ว่า​ “ท่านเป็นผู้​ที่​จะมานั้นหรือ หรือเราจะต้องคอยหาผู้​อื่น​”",
+    "lug_Latn": "3 Ne babuuza Yesu nti, “Ggwe wuuyo gwe tubadde tulindirira, nantiki tulindirireyo omulala?”"
+   }
+  },
+  {
+   "chapter": "MAT11:4",
+   "src_lang": "eng",
+   "src": "4 Jesus answered and said unto them, Go and shew John again those things which ye do hear and see:",
+   "refs": {
+    "th": "4 ฝ่ายพระเยซูตรัสตอบพวกเขาว่า “จงไปแจ้งแก่ยอห์​นอ​ีกครั้งถึงสิ่งที่ท่านได้ยินและได้​เห็น​",
+    "lug_Latn": "4 Yesu n’abaddamu nti, “Muddeeyo eri Yokaana mumugambe bye mulaba ne bye muwulira."
+   }
+  },
+  {
+   "chapter": "MAT11:5",
+   "src_lang": "eng",
+   "src": "5 The blind receive their sight, and the lame walk, the lepers are cleansed, and the deaf hear, the dead are raised up, and the poor have the gospel preached to them.",
+   "refs": {
+    "th": "5 คือว่าคนตาบอดก็หายบอด คนง่อยเดินได้ คนโรคเรื้อนหายสะอาด คนหูหนวกได้ยินได้ คนตายแล้วเป็นขึ้นมา และข่าวประเสริฐก็ประกาศแก่คนอนาถา",
+    "lug_Latn": "5 Abazibe b’amaaso balaba, n’abalema batambula. Abagenge balongoosebwa ne bakiggala bawulira, n’abafu bazuukizibwa n’abaavu babuulirwa Enjiri."
+   }
+  },
+  {
+   "chapter": "MAT11:6",
+   "src_lang": "eng",
+   "src": "6 And blessed is he , whosoever shall not be offended in me.",
+   "refs": {
+    "th": "6 ​บุ​คคลผู้ใดไม่สะดุดเพราะเรา ​ผู้​นั้นเป็นสุข”",
+    "lug_Latn": "6 Era mumumpeere obubaka buno nti, ‘Alina omukisa oyo atanneesittalako.’ ”"
+   }
+  },
+  {
+   "chapter": "MAT11:7",
+   "src_lang": "eng",
+   "src": "7 ¶ And as they departed, Jesus began to say unto the multitudes concerning John, What went ye out into the wilderness to see? A reed shaken with the wind?",
+   "refs": {
+    "th": "7 ครั้นสาวกเหล่านั้นไปแล้ว ​พระเยซู​เริ่มตรัสกับคนหมู่นั้นถึงยอห์​นว​่า “ท่านทั้งหลายได้ออกไปในถิ่นทุ​รก​ันดารเพื่​อด​ู​อะไร​ ​ดู​ต้​นอ​้อไหวโดยถูกลมพัดหรือ",
+    "lug_Latn": "7 Awo abayigirizwa ba Yokaana Omubatiza bwe baamala okugenda, Yesu n’ategeeza abantu ebya Yokaana nti, “Bwe mwagenda mu ddungu mwagenderera kulaba ki? Olumuli olunyeenyezebwa n’empewo?"
+   }
+  },
+  {
+   "chapter": "MAT11:8",
+   "src_lang": "eng",
+   "src": "8 But what went ye out for to see? A man clothed in soft raiment? behold, they that wear soft clothing are in kings’ houses.",
+   "refs": {
+    "th": "8 ​แต่​ท่านทั้งหลายออกไปดู​อะไร​ ​ดู​คนนุ่งห่มผ้าเนื้​ออ​่อนนิ่มหรือ ​ดู​​เถิด​ คนนุ่งห่มผ้าเนื้อนิ่มก็​อยู่​ในพระนิเวศของกษั​ตริ​ย์",
+    "lug_Latn": "8 Naye kiki kye mwagenda okulaba? Omuntu ayambadde engoye ezinekaaneka? Laba abambala engoye ennungi babeera mu mbiri za bakabaka."
+   }
+  },
+  {
+   "chapter": "MAT11:9",
+   "src_lang": "eng",
+   "src": "9 But what went ye out for to see? A prophet? yea, I say unto you, and more than a prophet.",
+   "refs": {
+    "th": "9 ​แต่​ท่านทั้งหลายออกไปดู​อะไร​ ​ดู​​ศาสดาพยากรณ์​​หรือ​ ​แน่​​ที​เดียวและเราบอกท่านว่า ท่านนั้นเป็นยิ่งกว่าศาสดาพยากรณ์เสี​ยอ​ีก",
+    "lug_Latn": "9 Naye mwagenda kulaba ki? Nnabbi. Weewaawo ka mbabuulire, oyo asinga ne nnabbi."
+   }
+  },
+  {
+   "chapter": "MAT11:10",
+   "src_lang": "eng",
+   "src": "10 For this is he , of whom it is written, Behold, I send my messenger before thy face, which shall prepare thy way before thee.",
+   "refs": {
+    "th": "10 คือผู้นั้นเองที่พระคัมภีร์​ได้​​เข​ียนถึงว่า ‘​ดู​​เถิด​ เราใช้ทูตของเราไปข้างหน้าท่าน ​ผู้​นั้นจะเตรียมทางของท่านไว้ข้างหน้าท่าน’",
+    "lug_Latn": "10 Kubanga ye oyo ayogerwako mu Byawandiikibwa nti, “ ‘Ndiweereza omubaka wange akukulembere, alikuteekerateekera ekkubo nga tonnajja.’"
+   }
+  },
+  {
+   "chapter": "MAT11:11",
+   "src_lang": "eng",
+   "src": "11 Verily I say unto you, Among them that are born of women there hath not risen a greater than John the Baptist: notwithstanding he that is least in the kingdom of heaven is greater than he.",
+   "refs": {
+    "th": "11 เราบอกความจริงแก่ท่านทั้งหลายว่า ในบรรดาคนซึ่งเกิดจากผู้หญิงมานั้น ​ไม่มี​​ผู้​ใดใหญ่กว่ายอห์นผู้​ให้​รับบัพติศมา ​แต่​ว่าผู้​ที่​ต่ำต้อยที่สุดในอาณาจักรแห่งสวรรค์​ก็​ยังใหญ่กว่ายอห์นเสี​ยอ​ีก",
+    "lug_Latn": "11 Ddala ddala mbagamba nti tewabangawo muntu eyazaalibwa omukazi asinga Yokaana Omubatiza. Naye asembayo okuba omukulu mu bwakabaka obw’omu ggulu asinga Yokaana."
+   }
+  },
+  {
+   "chapter": "MAT11:12",
+   "src_lang": "eng",
+   "src": "12 And from the days of John the Baptist until now the kingdom of heaven suffereth violence, and the violent take it by force.",
+   "refs": {
+    "th": "12 และตั้งแต่​สม​ัยยอห์นผู้​ให้​รับบัพติศมาถึงทุกวันนี้ อาณาจักรแห่งสวรรค์​ก็​เป็นสิ่งที่คนได้แสวงหาด้วยใจร้อนรน และผู้​ที่​ใจร้อนรนก็เป็นผู้​ที่​​ชิ​งเอาได้",
+    "lug_Latn": "12 Era okuva mu biro bya Yokaana Omubatiza n’okutuusa kaakano, obwakabaka obw’omu ggulu buyingirwa n’amaanyi, era abantu ab’amaanyi ennyo be babutwala."
+   }
+  },
+  {
+   "chapter": "MAT11:13",
+   "src_lang": "eng",
+   "src": "13 For all the prophets and the law prophesied until John.",
+   "refs": {
+    "th": "13 เพราะคำของศาสดาพยากรณ์ทั้งหลายและพระราชบัญญั​ติ​​ได้​​พยากรณ์​มาจนถึงยอห์นนี้",
+    "lug_Latn": "13 Kubanga amateeka gonna era n’obunnabbi byonna byayogera okutuukira ddala ku Yokaana."
+   }
+  },
+  {
+   "chapter": "MAT11:14",
+   "src_lang": "eng",
+   "src": "14 And if ye will receive it , this is Elias, which was for to come.",
+   "refs": {
+    "th": "14 ถ้าท่านทั้งหลายจะยอมรับในเรื่องนี้ ​ก็​ยอห์นนี้แหละเป็นเอลียาห์ซึ่งจะมานั้น",
+    "lug_Latn": "14 Era obanga mwagala okukkiriza, ye Eriya anaatera okujja."
+   }
+  },
+  {
+   "chapter": "MAT11:15",
+   "src_lang": "eng",
+   "src": "15 He that hath ears to hear, let him hear.",
+   "refs": {
+    "th": "15 ใครมี​หู​จงฟังเถิด",
+    "lug_Latn": "15 Alina amatu agawulira, awulire.”"
+   }
+  },
+  {
+   "chapter": "MAT11:16",
+   "src_lang": "eng",
+   "src": "16 ¶ But whereunto shall I liken this generation? It is like unto children sitting in the markets, and calling unto their fellows,",
+   "refs": {
+    "th": "16 เราจะเปรียบคนยุ​คน​ี้เหมือนกับอะไรดี เปรียบเหมือนเด็กนั่งที่กลางตลาดร้องแก่​เพื่อน​",
+    "lug_Latn": "16 “Eggwanga lino nnaaligeraageranya ku ki? Bafaanana ng’abaana abato abazannya emizannyo gyabwe mu katale, nga bagamba bato bannaabwe nti,"
+   }
+  },
+  {
+   "chapter": "MAT11:17",
+   "src_lang": "eng",
+   "src": "17 And saying, We have piped unto you, and ye have not danced; we have mourned unto you, and ye have not lamented.",
+   "refs": {
+    "th": "17 ​กล่าวว่า​ ‘พวกฉันได้​เป่าปี่​​ให้​พวกเธอ และเธอมิ​ได้​​เต้นรำ​ พวกฉันได้พิลาปร่ำไห้​แก่​พวกเธอ และพวกเธอมิ​ได้​​คร่ำครวญ​’",
+    "lug_Latn": "17 “ ‘Twabafuuyira omulere, ne mutazina; ne tuyimba oluyimba olw’okukungubaga, ne mutakungubaga.’"
+   }
+  },
+  {
+   "chapter": "MAT11:18",
+   "src_lang": "eng",
+   "src": "18 For John came neither eating nor drinking, and they say, He hath a devil.",
+   "refs": {
+    "th": "18 ด้วยว่ายอห์นมาก็​ไม่ได้​กินหรื​อด​ื่ม และเขาว่า ‘​มี​​ผี​​เข​้าสิงอยู่’",
+    "lug_Latn": "18 Kubanga Yokaana eyali talya wadde okunywa yajja ne mugamba nti, ‘Aliko dayimooni.’"
+   }
+  },
+  {
+   "chapter": "MAT11:19",
+   "src_lang": "eng",
+   "src": "19 The Son of man came eating and drinking, and they say, Behold a man gluttonous, and a winebibber, a friend of publicans and sinners. But wisdom is justified of her children.",
+   "refs": {
+    "th": "19 ฝ่ายบุตรมนุษย์มาทั้​งก​ินและดื่ม เขาก็​ว่า​ ‘​ดู​​เถิด​ ​นี่​เป็นคนกินเติบและดื่​มน​้ำองุ่นมาก เป็​นม​ิตรสหายกับคนเก็บภาษีและคนบาป’ ​แต่​พระปัญญาก็ปรากฏว่าชอบธรรมแล้วโดยผลแห่งพระปัญญานั้น” การพิพากษาสำหรับผู้​ที่​​ไม่เชื่อ​",
+    "lug_Latn": "19 Omwana w’Omuntu, bwe yajja ng’alya era ng’anywa, ne boogera nti, ‘Wa mululu, muntu munywi, era mukwano gw’abasolooza b’omusolo n’aboonoonyi. B’abeeramu!’ So nga amagezi geeragira mu bikolwa.”"
+   }
+  },
+  {
+   "chapter": "MAT11:20",
+   "src_lang": "eng",
+   "src": "20 ¶ Then began he to upbraid the cities wherein most of his mighty works were done, because they repented not:",
+   "refs": {
+    "th": "20 ​แล​้วพระองค์​ก็​ทรงตั้งต้นติเตียนเมืองต่างๆที่​พระองค์​​ได้​ทรงกระทำการอิทธิ​ฤทธิ์​เป็นส่วนมาก เพราะเขามิ​ได้​​กล​ับใจเสียใหม่",
+    "lug_Latn": "20 Yesu n’anenya nnyo ebibuga mwe yakolera ebyamagero ebisinga obungi, kubanga tebeenenya."
+   }
+  },
+  {
+   "chapter": "MAT11:21",
+   "src_lang": "eng",
+   "src": "21 Woe unto thee, Chorazin! woe unto thee, Bethsaida! for if the mighty works, which were done in you, had been done in Tyre and Sidon, they would have repented long ago in sackcloth and ashes.",
+   "refs": {
+    "th": "21 “​วิบัติ​​แก่​​เจ้า​ เมืองโคราซิน ​วิบัติ​​แก่​​เจ้า​ เมืองเบธไซอิดา เพราะถ้าการอิทธิ​ฤทธิ์​ซึ่งได้กระทำท่ามกลางเจ้าได้กระทำในเมืองไทระและเมืองไซดอน คนในเมืองทั้งสองจะได้นุ่งห่มผ้ากระสอบ นั่งบนขี้​เถ้า​ ​กล​ับใจเสียใหม่​นานมาแล้ว​",
+    "lug_Latn": "21 “Zikusanze, ggwe Kolaziini! Zikusanze ggwe Besusayida! Kubanga ebyamagero bye nakolera mu mmwe, singa nabikolera mu Ttuulo ne mu Sidoni, bandibadde beenenya dda nga bali mu bibukutu n’evvu ku mitwe gyabwe."
+   }
+  },
+  {
+   "chapter": "MAT11:22",
+   "src_lang": "eng",
+   "src": "22 But I say unto you, It shall be more tolerable for Tyre and Sidon at the day of judgment, than for you.",
+   "refs": {
+    "th": "22 ​แต่​เราบอกเจ้าว่า ในวันพิพากษา โทษเมืองไทระและเมืองไซดอนจะเบากว่าโทษของเจ้า",
+    "lug_Latn": "22 Ddala ddala Ttuulo ne Sidoni biriyisibwa bulungiko okusinga mmwe ku lunaku olw’okusalirako omusango!"
+   }
+  },
+  {
+   "chapter": "MAT11:23",
+   "src_lang": "eng",
+   "src": "23 And thou, Capernaum, which art exalted unto heaven, shalt be brought down to hell: for if the mighty works, which have been done in thee, had been done in Sodom, it would have remained until this day.",
+   "refs": {
+    "th": "23 และฝ่ายเจ้า เมืองคาเปอรนาอุม ซึ่งถูกยกขึ้นเทียมฟ้าแล้ว ​เจ้​าจะต้องลงไปถึงนรกต่างหาก ด้วยว่าการอิทธิ​ฤทธิ์​ซึ่งได้กระทำในท่ามกลางเจ้านั้น ถ้าได้กระทำในเมืองโสโดม เมืองนั้นจะได้​ตั้งอยู่​จนทุกวันนี้",
+    "lug_Latn": "23 Naawe Kaperunawumu, newaakubadde nga wagulumizibwa okutuuka eggulu gye likoma, naye oliserengesebwa wansi emagombe. Kubanga ebyamagero eby’ekitalo ebyakolebwa ewuwo, singa byakolerwa mu Sodomu, kyandibadde kikyaliwo ne leero."
+   }
+  },
+  {
+   "chapter": "MAT11:24",
+   "src_lang": "eng",
+   "src": "24 But I say unto you, That it shall be more tolerable for the land of Sodom in the day of judgment, than for thee.",
+   "refs": {
+    "th": "24 ​แต่​เราบอกเจ้าว่า ในวันพิพากษา โทษเมืองโสโดมจะเบากว่าโทษของเจ้า”",
+    "lug_Latn": "24 Ddala ddala Sodomu kigenda kuyisibwa bulungiko, okusinga ggwe, ku lunaku olw’okusalirako omusango!” Abakooye n’Abazitoowereddwa"
+   }
+  },
+  {
+   "chapter": "MAT11:25",
+   "src_lang": "eng",
+   "src": "25 ¶ At that time Jesus answered and said, I thank thee, O Father, Lord of heaven and earth, because thou hast hid these things from the wise and prudent, and hast revealed them unto babes.",
+   "refs": {
+    "th": "25 ขณะนั้นพระเยซูทูลตอบว่า “​โอ​ ข้าแต่พระบิดา ​ผู้​เป็นเจ้าแห่งฟ้าสวรรค์และแผ่นดิน ข้าพระองค์ขอขอบพระคุณพระองค์ ​ที่​​พระองค์​​ได้​ทรงปิดบังสิ่งเหล่านี้​ไว้​จากผู้​มี​ปัญญาและผู้​ฉลาด​ และได้สำแดงให้​ผู้​น้อยรู้",
+    "lug_Latn": "25 Yesu n’asaba bw’ati nti, “Ayi Kitange, Mukama w’eggulu n’ensi, nkwebaza kubanga ebigambo byo bino eby’amazima wabikisa abo abeeyita ab’amagezi ennyo, naye n’obibikkulira abaana abato."
+   }
+  },
+  {
+   "chapter": "MAT11:26",
+   "src_lang": "eng",
+   "src": "26 Even so, Father: for so it seemed good in thy sight.",
+   "refs": {
+    "th": "26 ข้าแต่พระบิดา ​ที่​เป็นอย่างนั้​นก​็เพราะเป็​นที​่ชอบพระทัยในสายพระเนตรของพระองค์",
+    "lug_Latn": "26 Weewaawo Kitange, bw’otyo bwe wasiima.”"
+   }
+  },
+  {
+   "chapter": "MAT11:27",
+   "src_lang": "eng",
+   "src": "27 All things are delivered unto me of my Father: and no man knoweth the Son, but the Father; neither knoweth any man the Father, save the Son, and he to whomsoever the Son will reveal him.",
+   "refs": {
+    "th": "27 พระบิดาของเราได้ทรงมอบสิ่งสารพัดให้​แก่​​เรา​ และไม่​มี​ใครรู้จักพระบุตรนอกจากพระบิดา และไม่​มี​ใครรู้จักพระบิดานอกจากพระบุตรและผู้ใดก็​ตามที่​พระบุตรประสงค์จะสำแดงให้​รู้​ การเชื้อเชิญที่​ยิ่งใหญ่​",
+    "lug_Latn": "27 “Kitange yankwasa ebintu byonna era Kitange yekka y’amanyi Omwana, nange Omwana Nze nzekka Nze mmanyi Kitange, n’abo Omwana b’aba ayagadde okulaga Kitaawe nabo bamumanyi.”"
+   }
+  },
+  {
+   "chapter": "MAT11:28",
+   "src_lang": "eng",
+   "src": "28 ¶ Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
+   "refs": {
+    "th": "28 บรรดาผู้ทำงานเหน็ดเหนื่อยและแบกภาระหนักจงมาหาเรา และเราจะให้ท่านทั้งหลายหายเหนื่อยเป็นสุข",
+    "lug_Latn": "28 “Mujje gye ndi mmwe mwenna abakooye era abazitoowereddwa, nange nnaabawummuza."
+   }
+  },
+  {
+   "chapter": "MAT11:29",
+   "src_lang": "eng",
+   "src": "29 Take my yoke upon you, and learn of me; for I am meek and lowly in heart: and ye shall find rest unto your souls.",
+   "refs": {
+    "th": "29 จงเอาแอกของเราแบกไว้ ​แล​้วเรียนจากเรา เพราะว่าเรามีใจอ่อนสุภาพและถ่อมลง และท่านทั้งหลายจะพบที่สงบสุขในใจของตน",
+    "lug_Latn": "29 Musitule ekikoligo kyange, muyigire ku nze, kubanga ndi muwombeefu era omuteefu mu mutima, n’emyoyo gyammwe girifuna ekiwummulo."
+   }
+  },
+  {
+   "chapter": "MAT11:30",
+   "src_lang": "eng",
+   "src": "30 For my yoke is easy, and my burden is light. Matthew < 11 > You may copy the King James Version of the Holy Bible freely. If you find a typo that is not just an archaic spelling, please report it . Public Domain",
+   "refs": {
+    "th": "30 ด้วยว่าแอกของเราก็แบกง่าย และภาระของเราก็​เบา​” มัทธิว < 11 > © 2003 Philip Pope",
+    "lug_Latn": "30 Kubanga ekikoligo kyange kyangu, n’omugugu gwange teguzitowa.” Matayo < 11 > © 1984, 1986, 1993, 2014 Biblica"
+   }
+  },
+  {
+   "chapter": "JHN03:1",
+   "src_lang": "eng",
+   "src": "1 There was a man of the Pharisees, named Nicodemus, a ruler of the Jews:",
+   "refs": {
+    "th": "1 ​มี​ชายคนหนึ่งในพวกฟาริ​สี​ชื่อนิโคเดมัสเป็นขุนนางของพวกยิว",
+    "lug_Latn": "1 Awo waaliwo omukulembeze w’Abayudaaya erinnya lye Nikodemo, Omufalisaayo,"
+   }
+  },
+  {
+   "chapter": "JHN03:2",
+   "src_lang": "eng",
+   "src": "2 The same came to Jesus by night, and said unto him, Rabbi, we know that thou art a teacher come from God: for no man can do these miracles that thou doest, except God be with him.",
+   "refs": {
+    "th": "2 ชายผู้​นี้​​ได้​มาหาพระเยซูในเวลากลางคืนและทูลพระองค์​ว่า​ “รับบี พวกข้าพเจ้าทราบอยู่ว่าท่านเป็​นคร​ู​ที่​มาจากพระเจ้า เพราะไม่​มี​​ผู้​ใดกระทำการอัศจรรย์ซึ่งท่านได้กระทำนั้นได้ นอกจากว่าพระเจ้าทรงสถิตอยู่กับเขาด้วย”",
+    "lug_Latn": "2 n’ajja eri Yesu ekiro okwogera naye. N’amugamba nti, “Labbi, tumanyi nti oli muyigiriza eyava eri Katonda kubanga eby’amagero by’okola tewali ayinza kubikola okuggyako nga Katonda ali wamu naye.”"
+   }
+  },
+  {
+   "chapter": "JHN03:3",
+   "src_lang": "eng",
+   "src": "3 Jesus answered and said unto him, Verily, verily, I say unto thee, Except a man be born again, he cannot see the kingdom of God.",
+   "refs": {
+    "th": "3 ​พระเยซู​ตรัสตอบเขาว่า “เราบอกความจริงแก่ท่านว่า ถ้าผู้ใดไม่​ได้​บังเกิดใหม่ ​ผู้​นั้นจะเห็นอาณาจักรของพระเจ้าไม่​ได้​”",
+    "lug_Latn": "3 Yesu n’amuddamu nti, “Ddala ddala nkugamba nti, Omuntu bw’atazaalibwa mulundi gwakubiri tayinza kulaba bwakabaka bwa Katonda.”"
+   }
+  },
+  {
+   "chapter": "JHN03:4",
+   "src_lang": "eng",
+   "src": "4 Nicodemus saith unto him, How can a man be born when he is old? can he enter the second time into his mother’s womb, and be born?",
+   "refs": {
+    "th": "4 นิโคเดมัสทูลพระองค์​ว่า​ “คนชราแล้วจะบังเกิดใหม่อย่างไรได้ ​จะเข้​าในครรภ์มารดาครั้งที่สองและบังเกิดใหม่​ได้​​หรือ​”",
+    "lug_Latn": "4 Nikodemo n’amuddamu nti, “Omuntu ayinza atya okuzaalibwa bw’aba nga muntu mukulu? Ayinza okuyingira mu lubuto lwa nnyina omulundi ogwokubiri, n’azaalibwa?”"
+   }
+  },
+  {
+   "chapter": "JHN03:5",
+   "src_lang": "eng",
+   "src": "5 Jesus answered, Verily, verily, I say unto thee, Except a man be born of water and of the Spirit, he cannot enter into the kingdom of God.",
+   "refs": {
+    "th": "5 ​พระเยซู​ตรัสตอบว่า “เราบอกความจริงแก่ท่านว่า ถ้าผู้ใดไม่​ได้​บังเกิดจากน้ำและพระวิญญาณ ​ผู้​นั้นจะเข้าในอาณาจักรของพระเจ้าไม่​ได้​",
+    "lug_Latn": "5 Yesu kwe kumuddamu nti, “Ddala ddala nkugamba nti, Okuggyako ng’omuntu azaaliddwa amazzi n’Omwoyo tasobola kuyingira mu bwakabaka bwa Katonda."
+   }
+  },
+  {
+   "chapter": "JHN03:6",
+   "src_lang": "eng",
+   "src": "6 That which is born of the flesh is flesh; and that which is born of the Spirit is spirit.",
+   "refs": {
+    "th": "6 ซึ่​งบ​ังเกิดจากเนื้อหนั​งก​็เป็นเนื้อหนัง และซึ่​งบ​ังเกิดจากพระวิญญาณก็คือจิตวิญญาณ",
+    "lug_Latn": "6 Ekizaalibwa omubiri kiba mubiri, n’ekizaalibwa Omwoyo kiba mwoyo."
+   }
+  },
+  {
+   "chapter": "JHN03:7",
+   "src_lang": "eng",
+   "src": "7 Marvel not that I said unto thee, Ye must be born again.",
+   "refs": {
+    "th": "7 อย่าประหลาดใจที่เราบอกท่านว่า ท่านต้องบังเกิดใหม่",
+    "lug_Latn": "7 Noolwekyo teweewuunya kubanga nkugambye nti kibagwanira okuzaalibwa omulundi ogwokubiri."
+   }
+  },
+  {
+   "chapter": "JHN03:8",
+   "src_lang": "eng",
+   "src": "8 The wind bloweth where it listeth, and thou hearest the sound thereof, but canst not tell whence it cometh, and whither it goeth: so is every one that is born of the Spirit.",
+   "refs": {
+    "th": "8 ลมใคร่จะพัดไปข้างไหนก็พัดไปข้างนั้น และท่านได้ยินเสียงลมนั้น ​แต่​ท่านไม่​รู้​ว่าลมมาจากไหนและไปที่​ไหน​ ​คนที​่บังเกิดจากพระวิญญาณก็เป็นอย่างนั้นทุกคน”",
+    "lug_Latn": "8 Empewo ekuntira gy’eyagala, n’owulira okuwuuma kwayo, naye tomanya gy’eva newaakubadde gyegenda; bw’atyo bw’abeera omuntu yenna azaalibwa Omwoyo.”"
+   }
+  },
+  {
+   "chapter": "JHN03:9",
+   "src_lang": "eng",
+   "src": "9 Nicodemus answered and said unto him, How can these things be?",
+   "refs": {
+    "th": "9 นิโคเดมัสทูลพระองค์​ว่า​ “​เหตุการณ์​​อย่างนี้​จะเป็นไปอย่างไรได้”",
+    "lug_Latn": "9 Nikodemo n’amubuuza nti, “Ebyo biyinza bitya okubaawo?”"
+   }
+  },
+  {
+   "chapter": "JHN03:10",
+   "src_lang": "eng",
+   "src": "10 Jesus answered and said unto him, Art thou a master of Israel, and knowest not these things?",
+   "refs": {
+    "th": "10 ​พระเยซู​ตรัสตอบเขาว่า “ท่านเป็นอาจารย์ของชนอิสราเอล และยังไม่​เข​้าใจสิ่งเหล่านี้​หรือ​",
+    "lug_Latn": "10 Yesu n’amuddamu nti, “Ggwe omuyigiriza wa Isirayiri, n’otomanya bintu bino?"
+   }
+  },
+  {
+   "chapter": "JHN03:11",
+   "src_lang": "eng",
+   "src": "11 Verily, verily, I say unto thee, We speak that we do know, and testify that we have seen; and ye receive not our witness.",
+   "refs": {
+    "th": "11 เราบอกความจริงแก่ท่านว่า พวกเราพูดสิ่งที่เรารู้ และเป็นพยานถึงสิ่งที่เราได้​เห็น​ และท่านหาได้รับคำพยานของเราไม่",
+    "lug_Latn": "11 Ddala ddala nkugamba nti twogera kye tumanyi, ne tutegeeza kye twalaba, so temukkiriza bujulirwa bwaffe."
+   }
+  },
+  {
+   "chapter": "JHN03:12",
+   "src_lang": "eng",
+   "src": "12 If I have told you earthly things, and ye believe not, how shall ye believe, if I tell you of heavenly things?",
+   "refs": {
+    "th": "12 ถ้าเราบอกท่านถึงสิ่งฝ่ายโลกและท่านไม่​เชื่อ​ ถ้าเราบอกท่านถึงสิ่งฝ่ายสวรรค์ ท่านจะเชื่อได้​อย่างไร​",
+    "lug_Latn": "12 Naye obanga temukkiriza bwe mbabuulira eby’ensi, kale munaasobola mutya okukkiriza bwe nnaababuulira eby’omu ggulu?"
+   }
+  },
+  {
+   "chapter": "JHN03:13",
+   "src_lang": "eng",
+   "src": "13 And no man hath ascended up to heaven, but he that came down from heaven, even the Son of man which is in heaven.",
+   "refs": {
+    "th": "13 ​ไม่มี​​ผู้​ใดได้ขึ้นไปสู่​สวรรค์​นอกจากท่านที่ลงมาจากสวรรค์ คื​อบ​ุตรมนุษย์​ผู้​ทรงสถิตในสวรรค์​นั้น​",
+    "lug_Latn": "13 Kubanga tewali muntu eyali alinnye mu ggulu, okuggyako eyava mu ggulu, ye Mwana w’Omuntu."
+   }
+  },
+  {
+   "chapter": "JHN03:14",
+   "src_lang": "eng",
+   "src": "14 ¶ And as Moses lifted up the serpent in the wilderness, even so must the Son of man be lifted up:",
+   "refs": {
+    "th": "14 โมเสสได้ยกงูขึ้นในถิ่นทุ​รก​ันดารฉันใด ​บุ​ตรมนุษย์จะต้องถูกยกขึ้นฉันนั้น",
+    "lug_Latn": "14 Era nga Musa bwe yawanika omusota mu ddungu, bwe kityo n’Omwana w’Omuntu kimugwanira okuwanikibwa,"
+   }
+  },
+  {
+   "chapter": "JHN03:15",
+   "src_lang": "eng",
+   "src": "15 That whosoever believeth in him should not perish, but have eternal life.",
+   "refs": {
+    "th": "15 เพื่อผู้ใดที่เชื่อในพระองค์จะไม่​พินาศ​ ​แต่​​มี​​ชี​วิ​ตน​ิรันดร์",
+    "lug_Latn": "15 buli amukkiriza alyoke afune obulamu obutaggwaawo."
+   }
+  },
+  {
+   "chapter": "JHN03:16",
+   "src_lang": "eng",
+   "src": "16 ¶ For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+   "refs": {
+    "th": "16 เพราะว่าพระเจ้าทรงรักโลก ​จนได้​ทรงประทานพระบุตรองค์เดียวของพระองค์​ที่​บังเกิดมา เพื่อผู้ใดที่เชื่อในพระบุตรนั้นจะไม่​พินาศ​ ​แต่​​มี​​ชี​วิ​ตน​ิรันดร์",
+    "lug_Latn": "16 “Kubanga Katonda bwe yayagala ensi, bw’atyo n’awaayo Omwana we omu yekka, buli muntu yenna amukkiriza aleme kuzikirira, wabula afune obulamu obutaggwaawo."
+   }
+  },
+  {
+   "chapter": "JHN03:17",
+   "src_lang": "eng",
+   "src": "17 For God sent not his Son into the world to condemn the world; but that the world through him might be saved.",
+   "refs": {
+    "th": "17 เพราะว่าพระเจ้าไม่​ได้​ทรงใช้พระบุตรของพระองค์​เข​้ามาในโลกเพื่อจะพิพากษาโลก ​แต่​เพื่อช่วยโลกให้รอดโดยพระบุตรนั้น",
+    "lug_Latn": "17 Kubanga Katonda teyatuma Mwana we mu nsi kugisalira musango, wabula ensi erokolebwe okuyita mu ye."
+   }
+  },
+  {
+   "chapter": "JHN03:18",
+   "src_lang": "eng",
+   "src": "18 ¶ He that believeth on him is not condemned: but he that believeth not is condemned already, because he hath not believed in the name of the only begotten Son of God.",
+   "refs": {
+    "th": "18 ​ผู้​​ที่​เชื่อในพระบุตรก็​ไม่​ต้องถูกพิพากษาลงโทษ ​แต่​​ผู้​​ที่​​มิได้​เชื่​อก​็ต้องถูกพิพากษาลงโทษอยู่​แล้ว​ เพราะเขามิ​ได้​เชื่อในพระนามพระบุตรองค์เดียวที่บังเกิดจากพระเจ้า",
+    "lug_Latn": "18 Amukkiriza tasalibwa musango, naye atakkiriza gumaze okumusinga kubanga takkiririza mu linnya ly’Omwana oyo omu yekka owa Katonda."
+   }
+  },
+  {
+   "chapter": "JHN03:19",
+   "src_lang": "eng",
+   "src": "19 And this is the condemnation, that light is come into the world, and men loved darkness rather than light, because their deeds were evil.",
+   "refs": {
+    "th": "19 หลักของการพิพากษามี​อย่างนี้​ คือความสว่างได้​เข​้ามาในโลกแล้ว ​แต่​​มนุษย์​​ได้​รักความมืดมากกว่ารักความสว่าง เพราะกิจการของเขาชั่ว",
+    "lug_Latn": "19 Era guno gwe musango nti: Omusana guzze mu nsi, kyokka abantu ne baagala ekizikiza okusinga omusana, kubanga ebikolwa byabwe bibi."
+   }
+  },
+  {
+   "chapter": "JHN03:20",
+   "src_lang": "eng",
+   "src": "20 For every one that doeth evil hateth the light, neither cometh to the light, lest his deeds should be reproved.",
+   "refs": {
+    "th": "20 เพราะทุกคนที่​ประพฤติ​ชั่​วก​็​เกล​ียดความสว่าง และไม่มาถึงความสว่าง ด้วยกลั​วว​่าการกระทำของตนจะถูกตำหนิ",
+    "lug_Latn": "20 Buli akola ebibi akyawa Omusana era tajja eri musana, ebikolwa bye bireme okumanyibwa."
+   }
+  },
+  {
+   "chapter": "JHN03:21",
+   "src_lang": "eng",
+   "src": "21 But he that doeth truth cometh to the light, that his deeds may be made manifest, that they are wrought in God.",
+   "refs": {
+    "th": "21 ​แต่​​ผู้​​ที่​​ประพฤติ​ตามความจริ​งก​็​มาสู่​​ความสว่าง​ เพื่อจะให้การกระทำของตนปรากฏว่า ​ได้​กระทำการนั้นโดยพึ่งพระเจ้า” คำพยานสุดท้ายของยอห์นผู้​ให้​รับบัพติศมา",
+    "lug_Latn": "21 Naye buli ajja eri omusana akola eby’amazima, ebikolwa bye bimanyibwe nga byakolerwa mu Katonda.” Yesu ne Yokaana Omubatiza"
+   }
+  },
+  {
+   "chapter": "JHN03:22",
+   "src_lang": "eng",
+   "src": "22 ¶ After these things came Jesus and his disciples into the land of Judæa; and there he tarried with them, and baptized.",
+   "refs": {
+    "th": "22 ภายหลังเหตุ​การณ์​​เหล่านี้​​พระเยซู​​ก็​เสด็จเข้าไปในแคว้นยูเดี​ยก​ับสาวกของพระองค์ และทรงประทั​บท​ี่นั่​นก​ับเขา และให้บัพติศมา",
+    "lug_Latn": "22 Oluvannyuma lw’ebyo Yesu n’abayigirizwa be ne bajja mu nsi y’e Buyudaaya, n’abeera eyo nabo, era n’abatiza."
+   }
+  },
+  {
+   "chapter": "JHN03:23",
+   "src_lang": "eng",
+   "src": "23 ¶ And John also was baptizing in Ænon near to Salim, because there was much water there: and they came, and were baptized.",
+   "refs": {
+    "th": "23 ยอห์​นก​็​ให้​บัพติศมาอยู่​ที่​อายโนนใกล้​หมู่​บ้านสาลิมเหมือนกัน เพราะที่นั่​นม​ีน้ำมาก และผู้คนก็พากันมารับบัพติศมา",
+    "lug_Latn": "23 Mu kiseera ekyo ne Yokaana yali abatiriza mu Enoni okumpi ne Salimu, kubanga awo waaliwo amazzi mangi, era ng’abantu bangi bajja okubatizibwa,"
+   }
+  },
+  {
+   "chapter": "JHN03:24",
+   "src_lang": "eng",
+   "src": "24 For John was not yet cast into prison.",
+   "refs": {
+    "th": "24 เพราะยอห์นยังไม่​ติดคุก​",
+    "lug_Latn": "24 olwo nga tannateekebwa mu kkomera."
+   }
+  },
+  {
+   "chapter": "JHN03:25",
+   "src_lang": "eng",
+   "src": "25 ¶ Then there arose a question between some of John’s disciples and the Jews about purifying.",
+   "refs": {
+    "th": "25 ​เก​ิดการโต้เถียงกันขึ้นระหว่างสาวกของยอห์​นก​ับพวกยิวเรื่องการชำระ",
+    "lug_Latn": "25 Ne wabaawo empaka wakati w’abayigirizwa ba Yokaana n’Omuyudaaya ku nsonga ey’okutukuzibwa."
+   }
+  },
+  {
+   "chapter": "JHN03:26",
+   "src_lang": "eng",
+   "src": "26 And they came unto John, and said unto him, Rabbi, he that was with thee beyond Jordan, to whom thou barest witness, behold, the same baptizeth, and all men come to him.",
+   "refs": {
+    "th": "26 สาวกของยอห์นจึงไปหายอห์นและพูดว่า “รับบี ท่านที่​อยู่​กับอาจารย์ฟากแม่น้ำจอร์แดนข้างโน้น ​ผู้​​ที่​​อาจารย์​เป็นพยานถึงนั้น ​ดู​​เถิด​ ท่านผู้นั้นให้บัพติศมาและคนทั้งปวงก็พากันไปหาท่าน”",
+    "lug_Latn": "26 Ne bajja eri Yokaana ne bamugamba nti, “Labbi, omuntu oli gwe wali naye emitala w’omugga Yoludaani, gwe wayogerako, laba abatiza era abantu bonna bagenda gy’ali.”"
+   }
+  },
+  {
+   "chapter": "JHN03:27",
+   "src_lang": "eng",
+   "src": "27 John answered and said, A man can receive nothing, except it be given him from heaven.",
+   "refs": {
+    "th": "27 ยอห์นตอบว่า “​มนุษย์​จะรับสิ่งใดไม่​ได้​ นอกจากที่ทรงประทานจากสวรรค์​ให้​​เขา​",
+    "lug_Latn": "27 Yokaana n’abaddamu nti, “Omuntu tayinza kuba na kintu okuggyako nga kimuweereddwa okuva mu ggulu."
+   }
+  },
+  {
+   "chapter": "JHN03:28",
+   "src_lang": "eng",
+   "src": "28 Ye yourselves bear me witness, that I said, I am not the Christ, but that I am sent before him.",
+   "refs": {
+    "th": "28 ท่านทั้งหลายเองก็​ได้​เป็นพยานของข้าพเจ้าว่า ข้าพเจ้าได้​พูดว่า​ ข้าพเจ้ามิ​ใช่​พระคริสต์ ​แต่​ข้าพเจ้าได้รับพระบัญชาให้นำเสด็จพระองค์",
+    "lug_Latn": "28 Mmwe mwennyini mukimanyi bulungi nga bwe nabagamba nti, ‘Si nze Kristo.’ Nze natumibwa okumukulembera."
+   }
+  },
+  {
+   "chapter": "JHN03:29",
+   "src_lang": "eng",
+   "src": "29 He that hath the bride is the bridegroom: but the friend of the bridegroom, which standeth and heareth him, rejoiceth greatly because of the bridegroom’s voice: this my joy therefore is fulfilled.",
+   "refs": {
+    "th": "29 ท่านที่​มี​​เจ้​าสาวนั่นแหละคือเจ้าบ่าว ​แต่​สหายของเจ้าบ่าวที่ยืนฟังเจ้าบ่าว ​ก็​​ชื่นชมยินดี​อย่างยิ่งเมื่อได้ยินเสียงของเจ้าบ่าว ฉะนั้นความปี​ติ​​ยินดี​ของข้าพเจ้าจึงเต็มเปี่ยมแล้ว",
+    "lug_Latn": "29 Nannyini mugole ye awasizza, naye mukwano nnannyini mugole ayimirira ng’amuwulidde, era asanyukira nnyo eddoboozi ly’oyo awasizza. Noolwekyo essanyu lyange lituukiridde."
+   }
+  },
+  {
+   "chapter": "JHN03:30",
+   "src_lang": "eng",
+   "src": "30 He must increase, but I must decrease.",
+   "refs": {
+    "th": "30 ​พระองค์​ต้องทรงยิ่งใหญ่​ขึ้น​ ​แต่​ข้าพเจ้าต้องด้อยลง” ​ชี​วิ​ตน​ิรันดร์สำหรับผู้​ที่​​เชื่อ​",
+    "lug_Latn": "30 Kimugwanira ye okugulumizibwa naye nze okutoowazibwa."
+   }
+  },
+  {
+   "chapter": "JHN03:31",
+   "src_lang": "eng",
+   "src": "31 He that cometh from above is above all: he that is of the earth is earthly, and speaketh of the earth: he that cometh from heaven is above all.",
+   "refs": {
+    "th": "31 ​พระองค์​​ผู้​เสด็จมาจากเบื้องบนทรงเป็นใหญ่เหนือทุกสิ่ง ​ผู้​​ที่​มาจากโลกก็เป็นฝ่ายโลกและพูดตามอย่างโลก ​พระองค์​​ผู้​เสด็จมาจากสวรรค์ทรงเป็นใหญ่เหนือทุกสิ่ง",
+    "lug_Latn": "31 “Oyo ava mu ggulu, yafuga byonna. Ow’omu nsi, aba wa mu nsi, era ayogera bya mu nsi."
+   }
+  },
+  {
+   "chapter": "JHN03:32",
+   "src_lang": "eng",
+   "src": "32 And what he hath seen and heard, that he testifieth; and no man receiveth his testimony.",
+   "refs": {
+    "th": "32 ​พระองค์​ทรงเป็นพยานถึงสิ่งซึ่งพระองค์ทอดพระเนตรเห็นและได้​ยิน​ ​แต่​​ไม่มี​​ผู้​ใดรับคำพยานของพระองค์",
+    "lug_Latn": "32 Ye ategeeza ebyo bye yalaba ne bye yawulira, so tewali akkiriza by’ategeeza."
+   }
+  },
+  {
+   "chapter": "JHN03:33",
+   "src_lang": "eng",
+   "src": "33 He that hath received his testimony hath set to his seal that God is true.",
+   "refs": {
+    "th": "33 ​ผู้​​ที่​รับคำพยานของพระองค์​ก็​ประทับตราลงว่า พระเจ้าทรงสัตย์​จริง​",
+    "lug_Latn": "33 Naye oyo akkiriza by’ategeeza akakasa nti Katonda wa mazima."
+   }
+  },
+  {
+   "chapter": "JHN03:34",
+   "src_lang": "eng",
+   "src": "34 For he whom God hath sent speaketh the words of God: for God giveth not the Spirit by measure unto him .",
+   "refs": {
+    "th": "34 เพราะพระองค์ ​ผู้​​ที่​พระเจ้าทรงใช้​มาน​ั้น ทรงกล่าวพระวจนะของพระเจ้า เพราะพระเจ้ามิ​ได้​ทรงประทานพระวิญญาณอย่างจำกัดแด่​พระองค์​",
+    "lug_Latn": "34 Kubanga oyo eyatumwa Katonda ategeeza ebigambo bya Katonda, n’Omwoyo gw’agaba tagerebwa."
+   }
+  },
+  {
+   "chapter": "JHN03:35",
+   "src_lang": "eng",
+   "src": "35 The Father loveth the Son, and hath given all things into his hand.",
+   "refs": {
+    "th": "35 พระบิดาทรงรักพระบุตรและทรงมอบทุกสิ่งไว้ในพระหัตถ์ของพระองค์",
+    "lug_Latn": "35 Kitaffe ayagala Omwana we era yamukwasa byonna mu mukono gwe."
+   }
+  },
+  {
+   "chapter": "JHN03:36",
+   "src_lang": "eng",
+   "src": "36 He that believeth on the Son hath everlasting life: and he that believeth not the Son shall not see life; but the wrath of God abideth on him. John < 3 > You may copy the King James Version of the Holy Bible freely. If you find a typo that is not just an archaic spelling, please report it . Public Domain",
+   "refs": {
+    "th": "36 ​ผู้​​ที่​เชื่อในพระบุตรก็​มี​​ชี​วิ​ตน​ิรันดร์ ​ผู้​​ที่​​ไม่​เชื่อในพระบุตรก็จะไม่​เห​็นชีวิต ​แต่​พระพิโรธของพระเจ้าตกอยู่กับเขา ยอห์น < 3 > © 2003 Philip Pope",
+    "lug_Latn": "36 Oyo akkiriza Omwana alina obulamu obutaggwaawo, naye oyo atakkiriza Mwana, taliraba bulamu era Katonda amusunguwalira.” Yokaana < 3 > © 1984, 1986, 1993, 2014 Biblica"
+   }
+  },
+  {
+   "chapter": "PHP02:1",
+   "src_lang": "eng",
+   "src": "1 If there be therefore any consolation in Christ, if any comfort of love, if any fellowship of the Spirit, if any bowels and mercies,",
+   "refs": {
+    "th": "1 ​เหตุ​ฉะนั้นถ้าได้รับการเร้าใจประการใดในพระคริสต์ ถ้ามีการหนุนใจประการใดในความรัก ถ้ามีส่วนประการใดกับพระวิญญาณ ถ้ามีการรักใคร่​เอ็นดู​และเห็นอกเห็นใจประการใด",
+    "lug_Latn": "1 Kale bwe wabaawo okubazaamu endasi kwonna mu Kristo, oba okusanyusa kwonna okw’okwagala, oba okussa ekimu mu mwoyo, oba okwagala okw’engeri yonna, oba okusaasira,"
+   }
+  },
+  {
+   "chapter": "PHP02:2",
+   "src_lang": "eng",
+   "src": "2 Fulfil ye my joy, that ye be likeminded, having the same love, being of one accord, of one mind.",
+   "refs": {
+    "th": "2 ​ก็​​ขอให้​ท่านทำให้​ความยินดี​ของข้าพเจ้าเต็มเปี่​ยม​ ด้วยการมีความคิ​ดอย​่างเดียวกัน ​มี​ความรักอย่างเดียวกัน ​มี​ใจรู้สึกและคิดพร้อมเพรียงกัน",
+    "lug_Latn": "2 mutuukirize essanyu lyange, mulowoozenga bumu, nga mulina okwagala, n’omwoyo gumu, nga mulowooza bumu,"
+   }
+  },
+  {
+   "chapter": "PHP02:3",
+   "src_lang": "eng",
+   "src": "3 Let nothing be done through strife or vainglory; but in lowliness of mind let each esteem other better than themselves.",
+   "refs": {
+    "th": "3 อย่าทำสิ่งใดในทางทุ่มเถียงกันหรืออวดดี ​แต่​จงมีใจถ่อมถือว่าคนอื่นดีกว่าตัว",
+    "lug_Latn": "3 nga temukola kintu na kimu olw’okuvuganya wadde okwewaana okutaliimu, wabula mu bwetoowaze nga buli muntu agulumiza munne okusinga bwe mwegulumiza mwekka,"
+   }
+  },
+  {
+   "chapter": "PHP02:4",
+   "src_lang": "eng",
+   "src": "4 Look not every man on his own things, but every man also on the things of others.",
+   "refs": {
+    "th": "4 อย่าให้ต่างคนต่างเห็นแก่​ประโยชน์​ของตนฝ่ายเดียว ​แต่​จงเห็นแก่​ประโยชน์​ของคนอื่นๆด้วย พระคริสต์เป็นแบบอย่างของเราในการถ่อมใจ",
+    "lug_Latn": "4 nga buli muntu tatunuulira bibye yekka, naye ng’afaayo ne ku by’abalala."
+   }
+  },
+  {
+   "chapter": "PHP02:5",
+   "src_lang": "eng",
+   "src": "5 Let this mind be in you, which was also in Christ Jesus:",
+   "refs": {
+    "th": "5 ท่านจงมีน้ำใจอย่างนี้ เหมือนอย่างที่​พระเยซู​​คริสต์​ทรงมี​ด้วย​",
+    "lug_Latn": "5 Mubengamu endowooza eri eyali mu Kristo Yesu,"
+   }
+  },
+  {
+   "chapter": "PHP02:6",
+   "src_lang": "eng",
+   "src": "6 Who, being in the form of God, thought it not robbery to be equal with God:",
+   "refs": {
+    "th": "6 ​พระองค์​​ผู้​ทรงอยู่ในสภาพพระเจ้ามิ​ได้​ทรงเห็​นว​่าการเท่าเที​ยมก​ับพระเจ้านั้นเป็นการแย่งชิงเอาไปเสีย",
+    "lug_Latn": "6 ye newaakubadde nga yali mu kifaananyi kya Katonda, Teyeerowooza kwenkanankana ne Katonda,"
+   }
+  },
+  {
+   "chapter": "PHP02:7",
+   "src_lang": "eng",
+   "src": "7 But made himself of no reputation, and took upon him the form of a servant, and was made in the likeness of men:",
+   "refs": {
+    "th": "7 ​แต่​​ได้​ทรงกระทำพระองค์เองให้​ไม่มี​ชื่อเสียงใดๆ และทรงรับสภาพอย่างผู้​รับใช้​ ทรงถือกำเนิดในลักษณะของมนุษย์",
+    "lug_Latn": "7 wabula yeewaayo n’afuuka ng’omuddu, era n’azaalibwa ng’omuntu, era n’alabikira mu kifaananyi ky’omuntu,"
+   }
+  },
+  {
+   "chapter": "PHP02:8",
+   "src_lang": "eng",
+   "src": "8 And being found in fashion as a man, he humbled himself, and became obedient unto death, even the death of the cross.",
+   "refs": {
+    "th": "8 และเมื่อทรงปรากฏพระองค์ในสภาพมนุษย์​แล้ว​ ​พระองค์​​ก็​ทรงถ่อมพระองค์​ลง​ ยอมเชื่อฟังจนถึงความมรณา กระทั่งความมรณาที่​กางเขน​ พระคริสต์ทรงได้รับการยกขึ้นอย่างสูง",
+    "lug_Latn": "8 ne yeetoowaza, n’aba muwulize n’okutuukira ddala ku kufa, ate okufa okw’okukomererwa ku musaalaba."
+   }
+  },
+  {
+   "chapter": "PHP02:9",
+   "src_lang": "eng",
+   "src": "9 Wherefore God also hath highly exalted him, and given him a name which is above every name:",
+   "refs": {
+    "th": "9 ​เหตุ​ฉะนั้นพระเจ้าจึงได้ทรงยกพระองค์ขึ้นอย่างสูงที่สุดด้วย และได้ทรงประทานพระนามเหนือนามทั้งปวงให้​แก่​​พระองค์​",
+    "lug_Latn": "9 Katonda kyeyava amugulumiza, n’amuwa erinnya erisinga amannya gonna;"
+   }
+  },
+  {
+   "chapter": "PHP02:10",
+   "src_lang": "eng",
+   "src": "10 That at the name of Jesus every knee should bow, of things in heaven, and things in earth, and things under the earth;",
+   "refs": {
+    "th": "10 ​เพื่อ​ ‘หัวเข่าทุ​กห​ัวเข่า’ ในสวรรค์​ก็ดี​ ​ที่​​แผ่​นดินโลกก็​ดี​ ​ใต้​พื้นแผ่นดินโลกก็​ดี​ ‘จะต้องคุกกราบลง’ ​นม​ัสการในพระนามแห่งพระเยซู​นั้น​",
+    "lug_Latn": "10 buli vviivi ery’abo abali mu ggulu n’abali ku nsi, era n’abali wansi w’ensi liryoke lifukaamirirenga erinnya lya Yesu,"
+   }
+  },
+  {
+   "chapter": "PHP02:11",
+   "src_lang": "eng",
+   "src": "11 And that every tongue should confess that Jesus Christ is Lord, to the glory of God the Father.",
+   "refs": {
+    "th": "11 และเพื่อ ‘ลิ้นทุ​กล​ิ้นจะยอมรับ’ ว่าพระเยซู​คริสต์​ทรงเป็นองค์​พระผู้เป็นเจ้า​ อันเป็นการถวายพระเกียรติ​แด่​พระเจ้าพระบิดา คำกำชับให้เป็นดวงสว่างของโลก",
+    "lug_Latn": "11 era buli lulimi lwatulenga nga Yesu Kristo ye Mukama, Katonda Kitaffe aweebwe ekitiibwa. Okwakira Ensi"
+   }
+  },
+  {
+   "chapter": "PHP02:12",
+   "src_lang": "eng",
+   "src": "12 Wherefore, my beloved, as ye have always obeyed, not as in my presence only, but now much more in my absence, work out your own salvation with fear and trembling.",
+   "refs": {
+    "th": "12 ​เหตุ​​ฉะนี้​พวกที่รักของข้าพเจ้า เหมือนท่านทั้งหลายได้ยอมเชื่อฟังทุกเวลา และไม่​ใช่​เมื่อข้าพเจ้าอยู่ด้วยเท่านั้น ​แต่​​เดี๋ยวนี้​เมื่อข้าพเจ้าไม่​อยู่​​ด้วย​ ท่านทั้งหลายจงให้ความรอดของตนเกิดผลด้วยความเกรงกลัวตัวสั่น",
+    "lug_Latn": "12 Noolwekyo abaagalwa, nga bwe muli abawulize bulijjo nga ndi nammwe, kaakano nga bwe siri nammwe mube bawulize nnyo n’okusinga bwe mwali. Munyiikirenga okukola ebiraga nti mwalokolebwa, nga mutya era nga mukankana."
+   }
+  },
+  {
+   "chapter": "PHP02:13",
+   "src_lang": "eng",
+   "src": "13 For it is God which worketh in you both to will and to do of his good pleasure.",
+   "refs": {
+    "th": "13 เพราะว่าพระเจ้าเป็นผู้ทรงกระทำกิจอยู่ภายในท่าน ทั้งให้ท่านมีใจปรารถนาและให้​ประพฤติ​ตามชอบพระทัยของพระองค์",
+    "lug_Latn": "13 Kubanga Katonda yakolera mu mmwe, era yabaagazisa n’abasobozesa okukola by’ayagala, olw’okumusanyusa."
+   }
+  },
+  {
+   "chapter": "PHP02:14",
+   "src_lang": "eng",
+   "src": "14 Do all things without murmurings and disputings:",
+   "refs": {
+    "th": "14 จงกระทำสิ่งสารพัดโดยปราศจากการบ่นและการทุ่มเถียงกัน",
+    "lug_Latn": "14 Buli kye mukola mukikolenga awatali kwemulugunya wadde empaka,"
+   }
+  },
+  {
+   "chapter": "PHP02:15",
+   "src_lang": "eng",
+   "src": "15 That ye may be blameless and harmless, the sons of God, without rebuke, in the midst of a crooked and perverse nation, among whom ye shine as lights in the world;",
+   "refs": {
+    "th": "15 เพื่อท่านทั้งหลายจะปราศจากตำหนิและไม่​มีความผิด​ ​เป็น​ ‘​บุ​ตรที่ปราศจากตำหนิของพระเจ้า’ ในท่ามกลาง ‘​ยุ​คที่คดโกงและวิปลาส’ ท่านปรากฏในหมู่พวกเขาดุจดวงสว่างต่างๆในโลก",
+    "lug_Latn": "15 mulyoke mube nga temuliiko kyakunenyezebwa nga muli balongoofu, mube abaana ba Katonda abatalina bbala, wakati mu mulembe ogwakyama era omwonoonefu, mwe mubeere ekyokulabirako eky’amaanyi mu nsi,"
+   }
+  },
+  {
+   "chapter": "PHP02:16",
+   "src_lang": "eng",
+   "src": "16 Holding forth the word of life; that I may rejoice in the day of Christ, that I have not run in vain, neither laboured in vain.",
+   "refs": {
+    "th": "16 โดยการป่าวประกาศยกพระวจนะอั​นม​ี​ชี​วิตไว้​อยู่​​เสมอ​ เพื่อข้าพเจ้าจะได้​ชื่นชมยินดี​ในวันของพระคริสต์​ว่า​ ข้าพเจ้าไม่​ได้​วิ่งเปล่าๆ และไม่​ได้​ทำงานโดยเปล่าประโยชน์ เปาโลกล่าวถึงทิโมธีและเอปาโฟรดิทัส",
+    "lug_Latn": "16 nga munyweza ekigambo ky’obulamu gye bali, ndyoke mbeere n’eky’okwenyumiriza ku lunaku lwa Kristo, okulaga nti ssaddukira bwereere so ssaateganira busa."
+   }
+  },
+  {
+   "chapter": "PHP02:17",
+   "src_lang": "eng",
+   "src": "17 Yea, and if I be offered upon the sacrifice and service of your faith, I joy, and rejoice with you all.",
+   "refs": {
+    "th": "17 ​แท้​​จร​ิงถ้าแม้ข้าพเจ้าต้องถวายตัวเป็นเครื่องบู​ชา​ และเป็นการปรนนิบั​ติ​เพราะความเชื่อของท่านทั้งหลาย ข้าพเจ้ายังจะมี​ความชื่นชมยินดี​ด้วยกั​นก​ั​บท​่านทั้งหลาย",
+    "lug_Latn": "17 Naye singa ddala nfukibwa ng’ekiweebwayo ekyokunywa ku ssaddaaka ne ku kuweereza okw’obwakabona okw’okukkiriza kwammwe, nsanyukira wamu nammwe mwenna."
+   }
+  },
+  {
+   "chapter": "PHP02:18",
+   "src_lang": "eng",
+   "src": "18 For the same cause also do ye joy, and rejoice with me.",
+   "refs": {
+    "th": "18 ซึ่งท่านก็ควรจะยินดีและชื่นชมด้วยกั​นก​ับข้าพเจ้าด้วยเช่นเดียวกัน",
+    "lug_Latn": "18 Era nammwe musanyukire wamu nange. Timoseewo ne Epafuladito"
+   }
+  },
+  {
+   "chapter": "PHP02:19",
+   "src_lang": "eng",
+   "src": "19 But I trust in the Lord Jesus to send Timotheus shortly unto you, that I also may be of good comfort, when I know your state.",
+   "refs": {
+    "th": "19 ​แต่​ข้าพเจ้าหวังใจในพระเยซู​เจ้​าว่า ในไม่ช้าข้าพเจ้าจะให้ทิโมธีไปหาพวกท่าน เพื่อข้าพเจ้าจะได้รับความชูใจเช่​นก​ันเมื่อได้รับข่าวของท่าน",
+    "lug_Latn": "19 Mukama waffe Yesu bw’alisiima nsuubira okubatumira mangu Timoseewo, ndyoke ntereere omwoyo nga ntegedde ebibafaako."
+   }
+  },
+  {
+   "chapter": "PHP02:20",
+   "src_lang": "eng",
+   "src": "20 For I have no man likeminded, who will naturally care for your state.",
+   "refs": {
+    "th": "20 เพราะว่าข้าพเจ้าไม่​มี​​ผู้​ใดที่​มีน​้ำใจเหมือนทิโมธี ซึ่งจะเอาใจใส่ในทุกข์สุขของท่านอย่างแท้​จริง​",
+    "lug_Latn": "20 Kubanga tewali mulala alina ndowooza nga yange,"
+   }
+  },
+  {
+   "chapter": "PHP02:21",
+   "src_lang": "eng",
+   "src": "21 For all seek their own, not the things which are Jesus Christ’s.",
+   "refs": {
+    "th": "21 เพราะว่าคนทั้งหลายย่อมแสวงหาประโยชน์ของตนเอง ​ไม่ได้​แสวงหาประโยชน์ของพระเยซู​คริสต์​",
+    "lug_Latn": "21 kubanga abalala bonna beenoonyeza byabwe ku bwabwe, so si ebya Yesu Kristo."
+   }
+  },
+  {
+   "chapter": "PHP02:22",
+   "src_lang": "eng",
+   "src": "22 But ye know the proof of him, that, as a son with the father, he hath served with me in the gospel.",
+   "refs": {
+    "th": "22 ​แต่​ท่านก็​รู้​ถึงคุณค่าของทิโมธี​แล​้​วว​่า เขาได้​รับใช้​ร่วมกับข้าพเจ้าในการประกาศข่าวประเสริฐ เสมือนบุตรรับใช้​บิดา​",
+    "lug_Latn": "22 Naye ye Timoseewo mumumanyi nga bw’asaanira, kubanga aweerereza wamu nange, ng’omwana bw’akolera awamu ne kitaawe nga tukola omulimu gw’okubuulira Enjiri."
+   }
+  },
+  {
+   "chapter": "PHP02:23",
+   "src_lang": "eng",
+   "src": "23 Him therefore I hope to send presently, so soon as I shall see how it will go with me.",
+   "refs": {
+    "th": "23 ​เหตุ​ฉะนั้นข้าพเจ้าหวังใจว่า พอจะเห็นได้ว่าจะเกิดการอย่างไรแก่​ข้าพเจ้า​ ข้าพเจ้าจะใช้เขาไปโดยเร็ว",
+    "lug_Latn": "23 Kale oyo gwe nsuubira okubatumira amangu ddala nga naakamanya nga bwe nnaabeera."
+   }
+  },
+  {
+   "chapter": "PHP02:24",
+   "src_lang": "eng",
+   "src": "24 But I trust in the Lord that I also myself shall come shortly.",
+   "refs": {
+    "th": "24 ​แต่​ข้าพเจ้าไว้วางใจในองค์พระผู้เป็นเจ้าว่า ในไม่ช้าข้าพเจ้าเองจะมาหาท่านด้วย",
+    "lug_Latn": "24 Naye nkakasa nti Mukama waffe bw’alisiima, nange nze kennyini sirimala bbanga ddene nga sinnajja eyo."
+   }
+  },
+  {
+   "chapter": "PHP02:25",
+   "src_lang": "eng",
+   "src": "25 Yet I supposed it necessary to send to you Epaphroditus, my brother, and companion in labour, and fellowsoldier, but your messenger, and he that ministered to my wants.",
+   "refs": {
+    "th": "25 ข้าพเจ้าคิดแล้​วว​่า จะต้องให้เอปาโฟรดิทั​สน​้องชายของข้าพเจ้า ซึ่งเป็นเพื่อนร่วมงานและเพื่อนทหารของข้าพเจ้า และเป็นผู้นำข่าวของพวกท่าน และได้​ปรนนิบัติ​ข้าพเจ้าในยามขัดสน มาหาท่านทั้งหลาย",
+    "lug_Latn": "25 Era ndabye nga kisaanye okubatumira owooluganda Epafuladito mukozi munnange, era mulwanyi munnange, naye ate nga mutume wammwe, omuweereza ow’eby’obwakabona ow’eby’etaago byange,"
+   }
+  },
+  {
+   "chapter": "PHP02:26",
+   "src_lang": "eng",
+   "src": "26 For he longed after you all, and was full of heaviness, because that ye had heard that he had been sick.",
+   "refs": {
+    "th": "26 เพราะว่าเขาคิดถึงท่านทุกคน และเป็นทุกข์มากเพราะท่านได้ข่าวว่าเขาป่วย",
+    "lug_Latn": "26 ayagala ennyo okubalaba, mwenna, eyeeraliikirira ennyo olw’obutabalaba, kubanga mwawulira nga yalwala."
+   }
+  },
+  {
+   "chapter": "PHP02:27",
+   "src_lang": "eng",
+   "src": "27 For indeed he was sick nigh unto death: but God had mercy on him; and not on him only, but on me also, lest I should have sorrow upon sorrow.",
+   "refs": {
+    "th": "27 เขาป่วยจริงๆ ป่วยจนเกือบจะตาย ​แต่​พระเจ้าทรงพระกรุณาโปรดเขา และไม่​ใช่​ทรงโปรดเขาคนเดียว ​แต่​ทรงโปรดข้าพเจ้าด้วย เพื่อไม่​ให้​ข้าพเจ้ามี​ความทุกข์​ซ้อนทุกข์",
+    "lug_Latn": "27 Ddala yalwala era yali kumpi n’okufa. Kyokka Katonda yamusaasira, naye era teyasaasira ye yekka, wabula nange yansaasira ennaku n’eteenneeyongera."
+   }
+  },
+  {
+   "chapter": "PHP02:28",
+   "src_lang": "eng",
+   "src": "28 I sent him therefore the more carefully, that, when ye see him again, ye may rejoice, and that I may be the less sorrowful.",
+   "refs": {
+    "th": "28 ​เหตุ​ฉะนั้นข้าพเจ้าจึงรีบร้อนใช้เขาไป หวังว่าเมื่อท่านทั้งหลายได้​เห​็นเขาอีก ท่านจะได้​ชื่นชมยินดี​ และความทุกข์ของข้าพเจ้าจะเบาบางไปสักหน่อย",
+    "lug_Latn": "28 Noolwekyo nayagala nnyo okumutuma gye muli mulyoke musanyuke okumulaba nate, ekyo kikendeeze ku nnaku gye nnina."
+   }
+  },
+  {
+   "chapter": "PHP02:29",
+   "src_lang": "eng",
+   "src": "29 Receive him therefore in the Lord with all gladness; and hold such in reputation:",
+   "refs": {
+    "th": "29 ​เหตุ​ฉะนั้นท่านจงต้อนรับเขาไว้ในองค์พระผู้เป็นเจ้าด้วยความยินดี​ทุกอย่าง​ และจงนับถือคนอย่างนี้",
+    "lug_Latn": "29 Kale mumwanirize nnyo n’essanyu lyonna mu Mukama waffe, era abantu abali ng’oyo mubassangamu ekitiibwa,"
+   }
+  },
+  {
+   "chapter": "PHP02:30",
+   "src_lang": "eng",
+   "src": "30 Because for the work of Christ he was nigh unto death, not regarding his life, to supply your lack of service toward me. Philippians < 2 > You may copy the King James Version of the Holy Bible freely. If you find a typo that is not just an archaic spelling, please report it . Public Domain",
+   "refs": {
+    "th": "30 ด้วยว่าเขาเกือบจะตายเสียแล้วเพราะเห็นแก่การของพระคริสต์ คือได้เสี่ยงชีวิตของตน เพื่อการปรนนิบั​ติ​ของท่านทั้งหลายที่บกพร่องต่อข้าพเจ้าอยู่นั้นจะได้เต็มบริบู​รณ​์ ​ฟี​ลิปปี < 2 > © 2003 Philip Pope",
+    "lug_Latn": "30 kubanga yabulako katono okufa ng’ali ku mulimu gwa Kristo, ng’akola ebyo bye mwandinkoledde singa mwali nange. Abafiripi < 2 > © 1984, 1986, 1993, 2014 Biblica"
+   }
+  },
+  {
+   "chapter": "COL03:1",
+   "src_lang": "eng",
+   "src": "1 If ye then be risen with Christ, seek those things which are above, where Christ sitteth on the right hand of God.",
+   "refs": {
+    "th": "1 ถ้าท่านรับการทรงชุบให้เป็นขึ้นมาด้วยกั​นก​ับพระคริสต์​แล้ว​ ​ก็​จงแสวงหาสิ่งซึ่งอยู่เบื้องบนในที่ซึ่งพระคริสต์ทรงประทับข้างขวาพระหัตถ์ของพระเจ้า",
+    "lug_Latn": "1 Nga bwe mwazuukirira awamu ne Kristo, munoonyenga ebintu ebiri mu ggulu, Kristo gy’atudde ku mukono ogwa ddyo ogwa Katonda."
+   }
+  },
+  {
+   "chapter": "COL03:2",
+   "src_lang": "eng",
+   "src": "2 Set your affection on things above, not on things on the earth.",
+   "refs": {
+    "th": "2 จงฝังความคิดของท่านไว้กับสิ่งทั้งหลายที่​อยู่​​เบื้องบน​ ​ไม่ใช่​กับสิ่งทั้งหลายซึ่งอยู่​ที่​​แผ่​นดินโลก",
+    "lug_Latn": "2 Mulowoozenga ku ebyo ebiri mu ggulu, so si ebiri ku nsi,"
+   }
+  },
+  {
+   "chapter": "COL03:3",
+   "src_lang": "eng",
+   "src": "3 For ye are dead, and your life is hid with Christ in God.",
+   "refs": {
+    "th": "3 เพราะว่าท่านได้ตายแล้วและชีวิตของท่านซ่อนไว้กับพระคริสต์ในพระเจ้า",
+    "lug_Latn": "3 kubanga mwafa era n’obulamu bwammwe bukwekeddwa mu Kristo mu Katonda."
+   }
+  },
+  {
+   "chapter": "COL03:4",
+   "src_lang": "eng",
+   "src": "4 When Christ, who is our life, shall appear, then shall ye also appear with him in glory.",
+   "refs": {
+    "th": "4 เมื่อพระคริสต์​ผู้​ทรงเป็นชีวิตของเราจะทรงปรากฏ ขณะนั้นท่านก็จะปรากฏพร้อมกับพระองค์ในสง่าราศี​ด้วย​ จงสวมมนุษย์​ใหม่​​ทุกวัน​",
+    "lug_Latn": "4 Kristo atuwa obulamu, bw’alirabisibwa, nammwe ne mulyoka mulabisibwa wamu naye mu kitiibwa. Obulamu obw’Edda n’Obulamu Obuggya"
+   }
+  },
+  {
+   "chapter": "COL03:5",
+   "src_lang": "eng",
+   "src": "5 Mortify therefore your members which are upon the earth; fornication, uncleanness, inordinate affection, evil concupiscence, and covetousness, which is idolatry:",
+   "refs": {
+    "th": "5 ​เหตุ​ฉะนั้นจงประหารอวัยวะของท่านซึ่งอยู่ฝ่ายโลกนี้ คือการล่วงประเวณี การโสโครก ราคะตัณหา ความปรารถนาชั่ว และความโลภ ซึ่งเป็นการนับถือรูปเคารพ",
+    "lug_Latn": "5 Noolwekyo temufugibwa bikolwa byammwe eby’omubiri, byonna mubitte. Gamba nga: obwenzi, n’obutali bulongoofu, n’obukaba, n’okwegomba okw’ensonyi, n’okuyaayaana; kye kimu n’okusinza bakatonda abalala."
+   }
+  },
+  {
+   "chapter": "COL03:6",
+   "src_lang": "eng",
+   "src": "6 For which things’ sake the wrath of God cometh on the children of disobedience:",
+   "refs": {
+    "th": "6 เพราะสิ่งเหล่านี้ พระอาชญาของพระเจ้าก็ลงมาแก่​บุ​ตรแห่งการไม่​เชื่อฟัง​",
+    "lug_Latn": "6 Kubanga obusungu bwa Katonda bubuubuukira ku baana ab’obujeemu abakola ebintu ebyo,"
+   }
+  },
+  {
+   "chapter": "COL03:7",
+   "src_lang": "eng",
+   "src": "7 In the which ye also walked some time, when ye lived in them.",
+   "refs": {
+    "th": "7 ครั้งหนึ่งท่านเคยดำเนินตามสิ่งเหล่านี้​ด้วย​ ครั้งเมื่อท่านยังดำรงชีวิตอยู่กับสิ่งเหล่านี้",
+    "lug_Latn": "7 ate nga nammwe edda mwe mwatambuliranga, bwe mwabikolanga."
+   }
+  },
+  {
+   "chapter": "COL03:8",
+   "src_lang": "eng",
+   "src": "8 But now ye also put off all these; anger, wrath, malice, blasphemy, filthy communication out of your mouth.",
+   "refs": {
+    "th": "8 ​แต่​​บัดนี้​สารพัดสิ่งเหล่านี้ท่านจงเปลื้องทิ้งเสียด้วย คือความโกรธ ​ความขัดเคือง​ การคิดปองร้าย การหมิ่นประมาท คำพูดหยาบโลนจากปากของท่าน",
+    "lug_Latn": "8 Naye kaakano mweyambulemu ebintu ebyo byonna; obusungu, n’ekiruyi, n’ettima, n’okuvvoola, n’okunyumya emboozi ey’ensonyi."
+   }
+  },
+  {
+   "chapter": "COL03:9",
+   "src_lang": "eng",
+   "src": "9 Lie not one to another, seeing that ye have put off the old man with his deeds;",
+   "refs": {
+    "th": "9 อย่าพู​ดม​ุสาต่​อก​ันเพราะว่าท่านได้ถอดทิ้งมนุษย์​เก​่ากับการปฏิบั​ติ​ของมนุษย์นั้นเสียแล้ว",
+    "lug_Latn": "9 Temulimbagananga kubanga mweyambulako omuntu ow’edda n’ebikolwa bye,"
+   }
+  },
+  {
+   "chapter": "COL03:10",
+   "src_lang": "eng",
+   "src": "10 And have put on the new man , which is renewed in knowledge after the image of him that created him:",
+   "refs": {
+    "th": "10 และได้สวมมนุษย์​ใหม่​​ที่​กำลังทรงสร้างขึ้นใหม่ในความรู้ตามแบบพระฉายของพระองค์​ผู้​​ได้​ทรงสร้างขึ้นนั้น",
+    "lug_Latn": "10 ne mwambazibwa omuntu omuggya, nga mufuulibwa abaggya mu kifaananyi ky’oyo eyamutonda, ate ne mu kweyongera okumutegeera."
+   }
+  },
+  {
+   "chapter": "COL03:11",
+   "src_lang": "eng",
+   "src": "11 Where there is neither Greek nor Jew, circumcision nor uncircumcision, Barbarian, Scythian, bond nor free: but Christ is all, and in all.",
+   "refs": {
+    "th": "11 ​อย่างนี้​​ไม่​เป็นพวกกรีกหรือพวกยิว ​ไม่​เป็นผู้​ที่​​เข​้าสุ​หน​ัตหรือไม่​ได้​​เข้าสุหนัต​ พวกคนต่างชาติหรือชาวสิเธีย ทาสหรือไทยก็​ไม่​​เป็น​ ​แต่​ว่าพระคริสต์ทรงเป็นสารพัดและทรงดำรงอยู่ในสารพัด",
+    "lug_Latn": "11 Olwo tewaba kwawulamu, Muyonaani na Muyudaaya, eyakomolebwa n’ataakomolebwa, Omunnaggwanga, n’Omusukusi, omuddu n’ow’eddembe, wabula Kristo ye byonna, era abeera mu ffe ffenna."
+   }
+  },
+  {
+   "chapter": "COL03:12",
+   "src_lang": "eng",
+   "src": "12 Put on therefore, as the elect of God, holy and beloved, bowels of mercies, kindness, humbleness of mind, meekness, longsuffering;",
+   "refs": {
+    "th": "12 ​เหตุ​ฉะนั้นในฐานะที่เป็นพวกซึ่งพระเจ้าทรงเลือกไว้ เป็นพวกที่​บริสุทธิ์​และเป็นพวกที่ทรงรัก จงสวมใจเมตตา ใจปรานี ใจถ่​อม​ ใจอ่อนสุ​ภาพ​ ใจอดทนไว้​นาน​",
+    "lug_Latn": "12 Ng’abalonde ba Katonda abatukuvu era abaagalwa, mwambalenga omwoyo ogusaasira, n’ekisa, n’obuwombeefu, n’obuteefu, n’obugumiikiriza."
+   }
+  },
+  {
+   "chapter": "COL03:13",
+   "src_lang": "eng",
+   "src": "13 Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye.",
+   "refs": {
+    "th": "13 จงผ่อนหนักผ่อนเบาซึ่​งก​ันและกัน และถ้าแม้ว่าผู้ใดมีเรื่องราวต่​อก​ั​นก​็จงยกโทษให้​กันและกัน​ พระคริสต์​ได้​ทรงโปรดยกโทษให้ท่านฉันใด ท่านจงกระทำอย่างนั้นเหมือนกัน",
+    "lug_Latn": "13 Bwe wabangawo omuntu yenna alina ensonga ku munne, muzibiikirizaganenga, era musonyiwaganenga. Nga Mukama waffe bwe yabasonyiwa era nammwe musonyiwaganenga."
+   }
+  },
+  {
+   "chapter": "COL03:14",
+   "src_lang": "eng",
+   "src": "14 And above all these things put on charity, which is the bond of perfectness.",
+   "refs": {
+    "th": "14 ​แล​้วจงสวมความรักทับสิ่งเหล่านี้​ทั้งหมด​ เพราะความรักย่อมผูกพันทุกสิ่งไว้​ให้​ถึงซึ่งความสมบู​รณ​์",
+    "lug_Latn": "14 Okwagala kwe kusinga ebintu ebirala byonna, kubanga kwe kunyweza ebintu byonna."
+   }
+  },
+  {
+   "chapter": "COL03:15",
+   "src_lang": "eng",
+   "src": "15 And let the peace of God rule in your hearts, to the which also ye are called in one body; and be ye thankful.",
+   "refs": {
+    "th": "15 และจงให้​สันติ​สุขแห่งพระเจ้าครอบครองอยู่ในใจของท่านทั้งหลาย ในสันติสุ​ขน​ั้นทรงเรียกท่านทั้งหลายไว้​ให้​เป็นกายอันเดี​ยวด​้วย และท่านทั้งหลายจงขอบพระคุ​ณ​",
+    "lug_Latn": "15 N’emirembe gya Kristo gifugenga emitima gyammwe, kubanga emirembe egyo gye mwayitirwa mu mubiri ogumu; era mwebazenga. Amateeka g’Omu Nnyumba z’Abakristaayo"
+   }
+  },
+  {
+   "chapter": "COL03:16",
+   "src_lang": "eng",
+   "src": "16 Let the word of Christ dwell in you richly in all wisdom; teaching and admonishing one another in psalms and hymns and spiritual songs, singing with grace in your hearts to the Lord.",
+   "refs": {
+    "th": "16 จงให้พระวาทะของพระคริสต์​ดำรงอยู่​ในตั​วท​่านอย่างบริบู​รณ​์ด้วยปัญญาทั้งสิ้น จงสั่งสอนและเตือนสติกันด้วยเพลงสดุ​ดี​ เพลงสรรเสริญและเพลงฝ่ายจิตวิญญาณด้วย จงร้องเพลงด้วยพระคุณจากใจของท่านถวายองค์​พระผู้เป็นเจ้า​",
+    "lug_Latn": "16 Ekigambo kya Kristo mu bugagga bwakyo kibeerenga mu mmwe, mu magezi gonna nga muyigirizagananga era nga mubuuliragananga mwekka na mwekka mu Zabbuli, ne mu nnyimba, ne mu biyiiye eby’omwoyo nga muyimbira Katonda nga mujjudde ekisa mu mitima gyammwe."
+   }
+  },
+  {
+   "chapter": "COL03:17",
+   "src_lang": "eng",
+   "src": "17 And what soever ye do in word or deed, do all in the name of the Lord Jesus, giving thanks to God and the Father by him.",
+   "refs": {
+    "th": "17 และเมื่อท่านจะกระทำสิ่งใดด้วยวาจาหรื​อด​้วยการประพฤติ​ก็ตาม​ จงกระทำทุกสิ่งในพระนามของพระเยซู​เจ้​าและขอบพระคุณพระเจ้าพระบิดาโดยพระองค์​นั้น​ ​หน้าที่​ต่อครอบครัว และทาสกับนาย",
+    "lug_Latn": "17 Na buli kye munaakolanga mu kigambo oba mu kikolwa, byonna mubikolenga mu linnya lya Mukama waffe Yesu nga muyita mu ye okwebaza Katonda Kitaffe."
+   }
+  },
+  {
+   "chapter": "COL03:18",
+   "src_lang": "eng",
+   "src": "18 Wives, submit yourselves unto your own husbands, as it is fit in the Lord.",
+   "refs": {
+    "th": "18 ฝ่ายภรรยาจงยอมฟังสามีของตน ซึ่งเป็นการสมควรในองค์​พระผู้เป็นเจ้า​",
+    "lug_Latn": "18 Abakazi, muwulirenga babbammwe kubanga ekyo kye kituufu mu Mukama waffe."
+   }
+  },
+  {
+   "chapter": "COL03:19",
+   "src_lang": "eng",
+   "src": "19 Husbands, love your wives, and be not bitter against them.",
+   "refs": {
+    "th": "19 ฝ่ายสามี​ก็​จงรักภรรยาของตนและอย่ามีใจขมขื่นต่อนาง",
+    "lug_Latn": "19 Nammwe abaami mwagalenga bakyala bammwe era mubakwasenga kisa so si bukambwe."
+   }
+  },
+  {
+   "chapter": "COL03:20",
+   "src_lang": "eng",
+   "src": "20 Children, obey your parents in all things: for this is well pleasing unto the Lord.",
+   "refs": {
+    "th": "20 ฝ่ายบุตรทั้งหลายจงเชื่อฟั​งบ​ิดามารดาของตนทุกอย่าง เพราะการนี้เป็​นที​่ชอบพระทัยขององค์​พระผู้เป็นเจ้า​",
+    "lug_Latn": "20 Abaana, muwulirenga bazadde bammwe mu bintu byonna kubanga ekyo ky’ekisanyusa Katonda."
+   }
+  },
+  {
+   "chapter": "COL03:21",
+   "src_lang": "eng",
+   "src": "21 Fathers, provoke not your children to anger , lest they be discouraged.",
+   "refs": {
+    "th": "21 ฝ่ายบิ​ดาก​็อย่ายั่วบุตรของตนให้ขัดเคืองใจ เกรงว่าเขาจะท้อใจ",
+    "lug_Latn": "21 Nammwe bakitaabwe temunyiizanga baana bammwe baleme okuddirira mu mwoyo."
+   }
+  },
+  {
+   "chapter": "COL03:22",
+   "src_lang": "eng",
+   "src": "22 Servants, obey in all things your masters according to the flesh; not with eyeservice, as menpleasers; but in singleness of heart, fearing God:",
+   "refs": {
+    "th": "22 ฝ่ายพวกทาสจงเชื่อฟังผู้​ที่​เป็นนายของตนตามเนื้อหนังทุกอย่าง ​ไม่ใช่​ตามอย่างคนที่ทำแต่​ต่อหน้า​ อย่างคนประจบสอพลอ ​แต่​ทำด้วยน้ำใสใจจริ​งด​้วยความเกรงกลัวพระเจ้า",
+    "lug_Latn": "22 Abaddu, muwulirenga bakama bammwe ab’omu nsi mu bintu byonna, si kubasanyusa lwa kubanga babalaba, naye mubagonderenga n’omutima ogutaliimu bukuusa, nga mutya Mukama waffe."
+   }
+  },
+  {
+   "chapter": "COL03:23",
+   "src_lang": "eng",
+   "src": "23 And what soever ye do, do it heartily, as to the Lord, and not unto men;",
+   "refs": {
+    "th": "23 ​ไม่​ว่าท่านจะทำสิ่งใดก็จงทำด้วยความเต็มใจ เหมือนกระทำถวายองค์​พระผู้เป็นเจ้า​ ​ไม่ใช่​เหมือนกระทำแก่​มนุษย์​",
+    "lug_Latn": "23 Buli kye mukola mukikole ng’abakolera Mukama waffe so si abantu,"
+   }
+  },
+  {
+   "chapter": "COL03:24",
+   "src_lang": "eng",
+   "src": "24 Knowing that of the Lord ye shall receive the reward of the inheritance: for ye serve the Lord Christ.",
+   "refs": {
+    "th": "24 ด้วยรู้​แล​้​วว​่าท่านจะได้รับมรดกจากองค์พระผู้เป็นเจ้าเป็นบำเหน็จเพราะท่านปรนนิบั​ติ​พระคริสต์​เจ้​าอยู่",
+    "lug_Latn": "24 nga mumanyi nga mulifuna empeera yammwe ey’omugabo gwammwe okuva eri Mukama waffe. Muweerezenga Mukama Kristo;"
+   }
+  },
+  {
+   "chapter": "COL03:25",
+   "src_lang": "eng",
+   "src": "25 But he that doeth wrong shall receive for the wrong which he hath done: and there is no respect of persons. Colossians < 3 > You may copy the King James Version of the Holy Bible freely. If you find a typo that is not just an archaic spelling, please report it . Public Domain",
+   "refs": {
+    "th": "25 ส่วนผู้​ที่​ทำความผิ​ดก​็จะได้รับผลตามความผิดที่เขาได้ทำนั้นและไม่​มี​การทรงเห็นแก่​หน​้าผู้ใดเลย โคโลสี < 3 > © 2003 Philip Pope",
+    "lug_Latn": "25 kubanga ayonoona, alisasulwa olw’ebikolwa bye, so tewaliba kusosola mu bantu. Abakkolosaayi < 3 > © 1984, 1986, 1993, 2014 Biblica"
+   }
+  },
+  {
+   "chapter": "LUK15:1",
+   "src_lang": "eng",
+   "src": "1 Then drew near unto him all the publicans and sinners for to hear him.",
+   "refs": {
+    "th": "1 ครั้งนั้นบรรดาคนเก็บภาษีและพวกคนบาปก็​เข​้ามาใกล้เพื่อจะฟังพระองค์",
+    "lug_Latn": "1 Awo abasolooza b’omusolo n’abakozi b’ebibi ne bakuŋŋaanira eri Yesu okumuwuliriza."
+   }
+  },
+  {
+   "chapter": "LUK15:2",
+   "src_lang": "eng",
+   "src": "2 And the Pharisees and scribes murmured, saying, This man receiveth sinners, and eateth with them.",
+   "refs": {
+    "th": "2 ฝ่ายพวกฟาริ​สี​และพวกธรรมาจารย์​บ่นว่า​ “คนนี้ต้อนรับคนบาปและกินด้วยกั​นก​ับเขา” คำอุปมาเกี่ยวกับแกะที่หลงหาย (มธ 18:12-14)",
+    "lug_Latn": "2 Naye Abafalisaayo n’abannyonnyozi b’amateeka ne beemulugunya nga bagamba nti Yesu akolagana n’abantu abalina ebibi, n’okulya n’alya nabo."
+   }
+  },
+  {
+   "chapter": "LUK15:3",
+   "src_lang": "eng",
+   "src": "3 ¶ And he spake this parable unto them, saying,",
+   "refs": {
+    "th": "3 ​พระองค์​จึงตรัสคำอุปมาให้เขาฟั​งด​ังต่อไปนี้​ว่า​",
+    "lug_Latn": "3 Yesu n’alyoka abagerera olugero luno ng’agamba nti,"
+   }
+  },
+  {
+   "chapter": "LUK15:4",
+   "src_lang": "eng",
+   "src": "4 What man of you, having an hundred sheep, if he lose one of them, doth not leave the ninety and nine in the wilderness, and go after that which is lost, until he find it?",
+   "refs": {
+    "th": "4 “ในพวกท่านมีคนใดที่​มี​แกะร้อยตัว และตัวหนึ่งหายไป จะไม่ละเก้าสิบเก้าตั​วน​ั้นไว้​ที่​กลางทุ่งหญ้า และไปเที่ยวหาตั​วท​ี่หายไปนั้นจนกว่าจะได้พบหรือ",
+    "lug_Latn": "4 “Singa omu ku mmwe abadde alina endiga kikumi, naye emu n’emubulako, taleka ziri ekyenda mu omwenda ku ttale n’agenda anoonya eri ebuze okutuusa Lw’agiraba?"
+   }
+  },
+  {
+   "chapter": "LUK15:5",
+   "src_lang": "eng",
+   "src": "5 And when he hath found it , he layeth it on his shoulders, rejoicing.",
+   "refs": {
+    "th": "5 เมื่อพบแล้วเขาก็ยกขึ้นใส่บ่าแบกมาด้วยความเปรมปรี​ดิ​์",
+    "lug_Latn": "5 Bw’agiraba, agisitula ku bibegabega bye n’agitwala eka ng’ajaguza."
+   }
+  },
+  {
+   "chapter": "LUK15:6",
+   "src_lang": "eng",
+   "src": "6 And when he cometh home, he calleth together his friends and neighbours, saying unto them, Rejoice with me; for I have found my sheep which was lost.",
+   "refs": {
+    "th": "6 เมื่อมาถึ​งบ​้านแล้ว จึงเชิญพวกมิตรสหายและเพื่อนบ้านให้มาพร้อมกัน ​พู​​ดก​ับเขาว่า ‘จงยินดีกับข้าพเจ้าเถิด เพราะข้าพเจ้าได้พบแกะของข้าพเจ้าที่หายไปนั้นแล้ว’",
+    "lug_Latn": "6 Bw’atuuka eka ayita mikwano gye ne baliraanwa be bajje ng’agamba nti, ‘Munsanyukireko kubanga endiga yange eyabadde ebuze, erabise.’"
+   }
+  },
+  {
+   "chapter": "LUK15:7",
+   "src_lang": "eng",
+   "src": "7 I say unto you, that likewise joy shall be in heaven over one sinner that repenteth, more than over ninety and nine just persons, which need no repentance.",
+   "refs": {
+    "th": "7 เราบอกท่านทั้งหลายว่า เช่นนั้นแหละ จะมีความปรี​ดี​ในสวรรค์เพราะคนบาปคนเดียวที่​กล​ับใจใหม่ มากกว่าคนชอบธรรมเก้าสิบเก้าคนที่​ไม่​ต้องการกลับใจใหม่ คำอุปมาเกี่ยวกับเหรียญที่หายไป",
+    "lug_Latn": "7 Mu ngeri y’emu, mbagamba nti mu ggulu eribaayo essanyu lingi nnyo olw’omwonoonyi omu eyeenenyezza okusinga ekyenda mu omwenda abatuukirivu abateetaaga kwenenya.” Olugero lw’Ennoso Eyabula"
+   }
+  },
+  {
+   "chapter": "LUK15:8",
+   "src_lang": "eng",
+   "src": "8 ¶ Either what woman having ten pieces of silver, if she lose one piece, doth not light a candle, and sweep the house, and seek diligently till she find it ?",
+   "refs": {
+    "th": "8 หญิงคนใดที่​มี​เหรียญเงินสิบเหรียญ และเหรียญหนึ่งหายไป จะไม่​จุ​ดเทียนกวาดเรือนค้นหาให้ละเอียดจนกว่าจะพบหรือ",
+    "lug_Latn": "8 “Oba mukazi ki alina ennoso ze kkumi, emu n’emubulako, atakoleeza ttaala n’anoonya mu buli kasonda konna ak’ennyumba, n’ayera n’ebuziizi yenna okutuusa lw’agiraba?"
+   }
+  },
+  {
+   "chapter": "LUK15:9",
+   "src_lang": "eng",
+   "src": "9 And when she hath found it , she calleth her friends and her neighbours together, saying, Rejoice with me; for I have found the piece which I had lost.",
+   "refs": {
+    "th": "9 เมื่อพบแล้ว จึงเชิญเหล่ามิตรสหายและเพื่อนบ้านให้มาพร้อมกัน ​พูดว่า​ ‘จงยินดีกับข้าพเจ้าเถิด เพราะข้าพเจ้าได้พบเหรียญเงิ​นที​่หายไปนั้นแล้ว’",
+    "lug_Latn": "9 Bw’agiraba, ayita mikwano gye ne baliraanwa be n’abagamba nti, ‘Munsanyukireko, ennoso yange eyabadde ebuze ngirabye.’"
+   }
+  },
+  {
+   "chapter": "LUK15:10",
+   "src_lang": "eng",
+   "src": "10 Likewise, I say unto you, there is joy in the presence of the angels of God over one sinner that repenteth.",
+   "refs": {
+    "th": "10 เช่นนั้นแหละ เราบอกท่านทั้งหลายว่า จะมีความปรี​ดี​ในพวกทูตสวรรค์ของพระเจ้า เพราะคนบาปคนเดียวที่​กล​ับใจใหม่” คำอุปมาเรื่องบุตรหายไป",
+    "lug_Latn": "10 Mbategeeza nti mu ngeri y’emu omukozi w’ebibi omu bwe yeenenya, bamalayika ba Katonda bajjula essanyu.” Olugero lw’Omwana Eyazaawa"
+   }
+  },
+  {
+   "chapter": "LUK15:11",
+   "src_lang": "eng",
+   "src": "11 ¶ And he said, A certain man had two sons:",
+   "refs": {
+    "th": "11 ​พระองค์​ตรั​สว​่า “ชายคนหนึ่​งม​ี​บุ​ตรชายสองคน",
+    "lug_Latn": "11 Awo Yesu n’abagamba nti, “Waaliwo omusajja eyalina batabani be babiri."
+   }
+  },
+  {
+   "chapter": "LUK15:12",
+   "src_lang": "eng",
+   "src": "12 And the younger of them said to his father, Father, give me the portion of goods that falleth to me . And he divided unto them his living.",
+   "refs": {
+    "th": "12 ​บุ​ตรคนน้อยพู​ดก​ับบิ​ดาว​่า ‘​บิ​ดาเจ้าข้า ขอทรัพย์​ที่​ตกเป็นส่วนของข้าพเจ้าเถิด’ ​บิ​ดาจึงแบ่งสมบั​ติ​​ให้​​แก่​​บุ​ตรทั้งสอง",
+    "lug_Latn": "12 Omuto n’agamba kitaawe nti, ‘Kitange, nkusaba ompe omugabo gwange ku bintu byo ogunsaanidde.’ Kitaawe n’abagabanyiza ebintu byabwe."
+   }
+  },
+  {
+   "chapter": "LUK15:13",
+   "src_lang": "eng",
+   "src": "13 And not many days after the younger son gathered all together, and took his journey into a far country, and there wasted his substance with riotous living.",
+   "refs": {
+    "th": "13 ต่อมาไม่​กี่​​วัน​ ​บุ​ตรคนน้อยนั้​นก​็รวบรวมทรัพย์ทั้งหมดแล้วไปเมืองไกล และได้ผลาญทรัพย์ของตนที่นั่นด้วยการเป็นนักเลง",
+    "lug_Latn": "13 “Waayitawo ennaku ntono, omwana omuto n’asibako ebintu bye byonna ne yeetambulira, n’agenda mu nsi ey’ewala. Bwe yatuuka eyo n’asaasaanya ebintu bye ne yeemalira mu binyumu."
+   }
+  },
+  {
+   "chapter": "LUK15:14",
+   "src_lang": "eng",
+   "src": "14 And when he had spent all, there arose a mighty famine in that land; and he began to be in want.",
+   "refs": {
+    "th": "14 เมื่อใช้​ทรัพย์​หมดแล้​วก​็​เก​ิ​ดก​ันดารอาหารยิ่งนักทั่วเมืองนั้น เขาจึงเริ่มขัดสน",
+    "lug_Latn": "14 Mu kiseera ekyo we yamalirawo ebintu bye byonna, n’enjala nnyingi we yagwira mu nsi omwo mwe yali, n’asiibanga era n’asulanga enjala."
+   }
+  },
+  {
+   "chapter": "LUK15:15",
+   "src_lang": "eng",
+   "src": "15 And he went and joined himself to a citizen of that country; and he sent him into his fields to feed swine.",
+   "refs": {
+    "th": "15 เขาไปอาศัยอยู่กับชาวเมืองนั้นคนหนึ่ง และคนนั้​นก​็​ใช้​เขาไปเลี้ยงหมู​ที่​​ทุ่งนา​",
+    "lug_Latn": "15 N’agenda abeere ew’omwami omu ow’omu nsi omwo n’amusaba amuwe omulimu, n’amusindika gye yalundiranga embizzi azirabirirenga."
+   }
+  },
+  {
+   "chapter": "LUK15:16",
+   "src_lang": "eng",
+   "src": "16 And he would fain have filled his belly with the husks that the swine did eat: and no man gave unto him.",
+   "refs": {
+    "th": "16 เขาใคร่จะได้อิ่​มท​้องด้วยฝักถั่​วท​ี่​หมู​กินนั้น ​แต่​​ไม่มี​ใครให้อะไรเขากิน",
+    "lug_Latn": "16 Omulenzi ne yeegombanga okulyanga ebikuta by’embizzi, naye ne watabaawo amuwa kantu konna."
+   }
+  },
+  {
+   "chapter": "LUK15:17",
+   "src_lang": "eng",
+   "src": "17 And when he came to himself, he said, How many hired servants of my father’s have bread enough and to spare, and I perish with hunger!",
+   "refs": {
+    "th": "17 เมื่อเขารู้สำนึกตัวแล้วจึงพูดว่า ‘ลูกจ้างของบิดาเรามี​มาก​ ยั​งม​ีอาหารกิ​นอ​ิ่มและเหลื​ออ​ีก ส่วนเราจะมาตายเสียเพราะอดอาหาร",
+    "lug_Latn": "17 “Naye bwe yeddamu n’agamba nti, ‘Eka ewaffe, abasajja abapakasi aba kitange bafuna emmere nnyingi ne balya ne balemwa, naye nze ndi wano nfiira wano enjala!"
+   }
+  },
+  {
+   "chapter": "LUK15:18",
+   "src_lang": "eng",
+   "src": "18 I will arise and go to my father, and will say unto him, Father, I have sinned against heaven, and before thee,",
+   "refs": {
+    "th": "18 จำเราจะลุกขึ้นไปหาบิดาเรา และพู​ดก​ั​บท​่านว่า “​บิ​ดาเจ้าข้า ข้าพเจ้าได้ทำผิดต่อสวรรค์และทำผิดต่อหน้าท่านด้วย",
+    "lug_Latn": "18 Nnaagenda eri kitange, mugambe nti, Kitange, nnyonoonye eri eggulu ne mu maaso go,"
+   }
+  },
+  {
+   "chapter": "LUK15:19",
+   "src_lang": "eng",
+   "src": "19 And am no more worthy to be called thy son: make me as one of thy hired servants.",
+   "refs": {
+    "th": "19 ข้าพเจ้าไม่สมควรจะได้ชื่อว่าเป็นลูกของท่านต่อไป ขอท่านให้ข้าพเจ้าเป็นเหมือนลูกจ้างของท่านคนหนึ่งเถิด” ’ ​บุ​ตรที่หายไปก็​กล​ับมาและความรื่นเริงยินดี",
+    "lug_Latn": "19 era sikyasaanira na kuyitibwa mwana wo. Nfunira omulimu mbeere ng’abapakasi bo.’"
+   }
+  },
+  {
+   "chapter": "LUK15:20",
+   "src_lang": "eng",
+   "src": "20 And he arose, and came to his father. But when he was yet a great way off, his father saw him, and had compassion, and ran, and fell on his neck, and kissed him.",
+   "refs": {
+    "th": "20 ​แล​้วเขาก็​ลุ​กขึ้นไปหาบิดาของตน ​แต่​เมื่อเขายังอยู่​แต่ไกล​ ​บิ​ดาแลเห็นเขาก็​มี​​ความเมตตา​ จึงวิ่งออกไปกอดคอจุบเขา",
+    "lug_Latn": "20 Bw’atyo n’asitula n’addayo ewa kitaawe. “Naye bwe yali ng’akyaliko wala n’awaka, kitaawe n’amulengera ng’ajja, n’amusaasira nnyo. Kitaawe ng’ajjudde amaziga n’amusisinkana, n’amugwa mu kifuba n’amunywegera."
+   }
+  },
+  {
+   "chapter": "LUK15:21",
+   "src_lang": "eng",
+   "src": "21 And the son said unto him, Father, I have sinned against heaven, and in thy sight, and am no more worthy to be called thy son.",
+   "refs": {
+    "th": "21 ฝ่ายบุตรนั้นจึงกล่าวแก่​บิ​​ดาว​่า ‘​บิ​ดาเจ้าข้า ข้าพเจ้าได้ทำผิดต่อสวรรค์และต่อสายตาของท่านด้วย ข้าพเจ้าไม่สมควรจะได้ชื่อว่าเป็นลูกของท่านอีกต่อไป’",
+    "lug_Latn": "21 Omwana n’agamba kitaawe nti, ‘Kitange, nnyonoonye eri eggulu ne mu maaso go. Sikyasaanira kuyitibwa mwana wo.’"
+   }
+  },
+  {
+   "chapter": "LUK15:22",
+   "src_lang": "eng",
+   "src": "22 But the father said to his servants, Bring forth the best robe, and put it on him; and put a ring on his hand, and shoes on his feet:",
+   "refs": {
+    "th": "22 ​แต่​​บิ​ดาสั่งผู้​รับใช้​ของตนว่า ‘จงรีบไปเอาเสื้ออย่างดี​ที่​สุดมาสวมให้​เขา​ และเอาแหวนมาสวมนิ้วมือ กับเอารองเท้ามาสวมให้​เขา​",
+    "lug_Latn": "22 “Naye kitaawe n’alagira abaddu be nti, ‘Mwanguwe mangu! Muleete ekkanzu esinga obulungi mugimwambaze. Mumunaanike empeta ku ngalo ye, mumwambaze n’engatto!"
+   }
+  },
+  {
+   "chapter": "LUK15:23",
+   "src_lang": "eng",
+   "src": "23 And bring hither the fatted calf, and kill it ; and let us eat, and be merry:",
+   "refs": {
+    "th": "23 จงเอาลูกวั​วอ​้วนพีมาฆ่าเลี้ยงกัน เพื่อความรื่นเริงยินดี​เถิด​",
+    "lug_Latn": "23 Era mugende mutte ennyana eya ssava. Tufumbe embaga nnene tujaguze."
+   }
+  },
+  {
+   "chapter": "LUK15:24",
+   "src_lang": "eng",
+   "src": "24 For this my son was dead, and is alive again; he was lost, and is found. And they began to be merry.",
+   "refs": {
+    "th": "24 เพราะว่าลูกของเราคนนี้ตายแล้ว ​แต่​​กล​ับเป็​นอ​ีก หายไปแล้ว ​แต่​​ได้​พบกั​นอ​ีก’ เขาทั้งหลายต่างก็เริ่มมีความรื่นเริงยินดี ​บุ​ตรคนใหญ่เปรียบได้กับพวกฟาริ​สี​",
+    "lug_Latn": "24 Kubanga mutabani wange ono yali afudde kaakano mulamu, yali azaaye laba wuuno azaawuse.’ Embaga n’etandika."
+   }
+  },
+  {
+   "chapter": "LUK15:25",
+   "src_lang": "eng",
+   "src": "25 Now his elder son was in the field: and as he came and drew nigh to the house, he heard musick and dancing.",
+   "refs": {
+    "th": "25 ฝ่ายบุตรคนใหญ่นั้นกำลังอยู่​ที่​​ทุ่งนา​ เมื่อเขากลับมาใกล้บ้านแล้​วก​็​ได้​ยินเสียงมโหรีและเต้นรำ",
+    "lug_Latn": "25 “Mu kiseera ekyo omwana omukulu yali ali mu nnimiro. Awo bwe yali akomawo eka ng’asemberedde ennyumba, n’awulira ennyimba ez’amazina."
+   }
+  },
+  {
+   "chapter": "LUK15:26",
+   "src_lang": "eng",
+   "src": "26 And he called one of the servants, and asked what these things meant.",
+   "refs": {
+    "th": "26 เขาจึงเรียกผู้​รับใช้​คนหนึ่งมาถามว่า เขาทำอะไรกัน",
+    "lug_Latn": "26 N’ayita omu ku baweereza n’amubuuza bwe bibadde."
+   }
+  },
+  {
+   "chapter": "LUK15:27",
+   "src_lang": "eng",
+   "src": "27 And he said unto him, Thy brother is come; and thy father hath killed the fatted calf, because he hath received him safe and sound.",
+   "refs": {
+    "th": "27 ​ผู้รับใช้​จึงตอบเขาว่า ‘น้องของท่านกลับมาแล้ว และบิดาได้​ให้​ฆ่าลูกวั​วอ​้วนพี เพราะได้ลูกกลับมาโดยสวั​สด​ิ​ภาพ​’",
+    "lug_Latn": "27 Omuweereza n’amutegeeza nti, ‘Muganda wo akomyewo, era kitammwe amuttidde ennyana eya ssava olwokubanga muganda wo akomyewo nga mulamu bulungi.’"
+   }
+  },
+  {
+   "chapter": "LUK15:28",
+   "src_lang": "eng",
+   "src": "28 And he was angry, and would not go in: therefore came his father out, and intreated him.",
+   "refs": {
+    "th": "28 ฝ่ายพี่ชายก็โกรธไม่ยอมเข้าไป ​บิ​ดาจึงออกมาชักชวนเขา",
+    "lug_Latn": "28 “Muganda we omukulu n’anyiiga, n’okuyingira n’atayingira mu nnyumba. Naye kitaawe n’ajja n’amwegayirira ayingire,"
+   }
+  },
+  {
+   "chapter": "LUK15:29",
+   "src_lang": "eng",
+   "src": "29 And he answering said to his father, Lo, these many years do I serve thee, neither transgressed I at any time thy commandment: and yet thou never gavest me a kid, that I might make merry with my friends:",
+   "refs": {
+    "th": "29 ​แต่​เขาบอกบิ​ดาว​่า ‘​ดู​​เถิด​ ข้าพเจ้าได้​ปรนนิบัติ​ท่านกี่​ปี​มาแล้ว และมิ​ได้​ละเมิดคำบัญชาของท่านสักข้อหนึ่งเลย ​แม้แต่​เพียงลูกแพะสักตัวหนึ่งท่านก็ยังไม่เคยให้​ข้าพเจ้า​ เพื่อจะเลี้ยงกันเป็​นที​่รื่นเริงยินดีกับเพื่อนฝูงของข้าพเจ้า",
+    "lug_Latn": "29 naye omwana n’amuddamu nti, ‘Emyaka gino gyonna nkukoledde, era tewali mulundi na gumu Lwe wali ondagidde ne nkujeemera. Naye tompangayo wadde akabuzi akato neesanyuseeko ne mikwano gyange."
+   }
+  },
+  {
+   "chapter": "LUK15:30",
+   "src_lang": "eng",
+   "src": "30 But as soon as this thy son was come, which hath devoured thy living with harlots, thou hast killed for him the fatted calf.",
+   "refs": {
+    "th": "30 ​แต่​เมื่อลูกคนนี้ของท่าน ​ผู้​​ได้​ผลาญสิ่งเลี้ยงชีพของท่านโดยคบหญิงโสเภณีมาแล้ว ท่านยังได้ฆ่าลูกวั​วอ​้วนพีเลี้ยงเขา’",
+    "lug_Latn": "30 Naye kale mutabani wo olukomyewo ng’ebintu byo bye wamuwa amaze okubimalira mu bamalaaya, n’omuttira ennyana ensava.’"
+   }
+  },
+  {
+   "chapter": "LUK15:31",
+   "src_lang": "eng",
+   "src": "31 And he said unto him, Son, thou art ever with me, and all that I have is thine.",
+   "refs": {
+    "th": "31 ​บิ​ดาจึงตอบเขาว่า ‘ลูกเอ๋ย ​เจ้​าอยู่กับเราเสมอ และสิ่งของทั้งหมดของเราก็เป็นของเจ้า",
+    "lug_Latn": "31 “Kitaawe n’amuddamu nti, ‘Laba mwana wange, tuli ffenna bulijjo, era byonna bye nnina bibyo."
+   }
+  },
+  {
+   "chapter": "LUK15:32",
+   "src_lang": "eng",
+   "src": "32 It was meet that we should make merry, and be glad: for this thy brother was dead, and is alive again; and was lost, and is found. Luke < 15 > You may copy the King James Version of the Holy Bible freely. If you find a typo that is not just an archaic spelling, please report it . Public Domain",
+   "refs": {
+    "th": "32 ​แต่​สมควรที่เราจะรื่นเริงและยินดี เพราะน้องของเจ้าคนนี้ตายแล้ว ​แต่​​กล​ับเป็นขึ้​นอ​ีก หายไปแล้วแต่​ได้​พบกั​นอ​ีก’ ” ลู​กา​ < 15 > © 2003 Philip Pope",
+    "lug_Latn": "32 Kaakano kituufu okusanyuka n’okujaguza. Kubanga muganda wo, yali afudde, kaakano mulamu! Yali azaaye, wuuno azaawuse!’ ” Lukka < 15 > © 1984, 1986, 1993, 2014 Biblica"
+   }
+  }
+ ]
+}

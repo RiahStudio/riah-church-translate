@@ -38,6 +38,8 @@ import wave
 from io import BytesIO
 
 from . import audio
+from . import neural_voice
+from . import piper_voice
 
 # App language -> the locale prefixes macOS voices use for it. First match wins; a language
 # with no installed voice is reported as unavailable (the UI then says so in plain words).
@@ -164,28 +166,119 @@ class NotEnoughChannels(ValueError):
     pass
 
 
+# A Mac lists every voice it can speak with, and the list mixes three very different things: the
+# compact voices that ship with the system, the Enhanced and Premium ones a user downloads (they
+# sound like a person), and the joke voices from 1993 (Zarvox, Trinoids, Bubbles). Picking the first
+# line of that list — which is what this module used to do — is how a church ends up with a robotic
+# reader even when a good voice was sitting right there, installed and unused.
+QUALITY_SUFFIXES = {"(premium)": 3, "(enhanced)": 2}
+
+# The novelty set. Fun in a demo, wrong in a service.
+NOVELTY = {
+    "albert", "bad news", "bahh", "bells", "boing", "bubbles", "cellos", "deranged", "good news",
+    "hysterical", "jester", "organ", "pipe organ", "superstar", "trinoids", "whisper", "wobble",
+    "zarvox", "fred", "junior", "ralph", "kathy", "grandma", "grandpa", "reed", "rocko", "sandy",
+    "flo", "shelley", "eddy", "grandma (enhanced)", "grandpa (enhanced)",
+}
+
+
+def voice_rank(entry: str) -> int:
+    """How good this listed voice sounds: 3 Premium, 2 Enhanced, 1 compact, 0 a joke voice."""
+    name = (entry or "").strip().lower()
+    if name in NOVELTY:
+        return 0
+    for suffix, q in QUALITY_SUFFIXES.items():
+        if name.endswith(suffix):
+            return q
+    return 1
+
+
+def _parse_say_voices(raw: str) -> list[tuple[str, str]]:
+    """[(locale, listed name)] from `say -v ?`.
+
+    The name is everything before the locale, not the single word before it: "Ava (Premium)" is one
+    voice, and reading only the token immediately before "en_US" turns it into "(Premium)" — which is
+    what the old parser did, losing every Enhanced and Premium voice on the machine.
+    """
+    found = []
+    for line in (raw or "").splitlines():
+        head = line.split("#", 1)[0]
+        parts = head.split()
+        if not parts:
+            continue
+        loc = next((p for p in parts if len(p) == 5 and p[2] == "_" and p[:2].isalpha()), None)
+        if not loc:
+            continue
+        before = parts[:parts.index(loc)]
+        if not before:
+            continue
+        found.append((loc, " ".join(before)))
+    return found
+
+
+def _sorted_for(names: list[str]) -> list[str]:
+    """Best first: Premium, then Enhanced, then the compact voices, novelty voices last."""
+    return sorted(dict.fromkeys(names), key=lambda n: (-voice_rank(n), n.lower()))
+
+
+# Voices worth downloading from System Settings → Accessibility → Spoken Content → System Voice →
+# Manage Voices. Apple ships these free; the Premium ones are the ones that stop sounding like a
+# machine. Names differ a little between macOS versions, so this is a shopping list, not a promise.
+SUGGESTED = {
+    "en": ["Ava", "Samantha", "Allison", "Susan", "Tom", "Zoe", "Evan", "Nathan", "Joelle", "Noelle",
+           "Serena", "Daniel", "Karen", "Moira", "Tessa"],
+    "th": ["Kanya"],
+    "zh": ["Tingting", "Meijia", "Sinji", "Li-mu"],
+    "es": ["Mónica", "Paulina", "Marisol", "Jorge", "Diego", "Angelica"],
+    "fr": ["Amélie", "Audrey", "Aurélie", "Thomas"],
+    "de": ["Anna", "Helena", "Markus", "Yannick"],
+    "ko": ["Yuna", "Sora"],
+    "ja": ["Kyoko", "Otoya", "O-ren"],
+    "vi": ["Linh"],
+    "id": ["Damayanti"],
+    "pt": ["Luciana", "Felipe"],
+    "ru": ["Milena", "Yuri"],
+}
+
+
+def plain_name(name: str) -> str:
+    """"Ava (Premium)" and "Ava" are the same voice to Apple: compare them that way."""
+    n = (name or "").strip().lower()
+    for suffix in QUALITY_SUFFIXES:
+        if n.endswith(suffix):
+            n = n[: -len(suffix)].strip()
+    return n
+
+
+def suggestions(lang: str, installed: list[str]) -> list[str]:
+    """Which of the good voices this Mac does not have yet — the ones worth a download."""
+    have = {plain_name(n) for n in installed}
+    out = []
+    for name in SUGGESTED.get(lang, []):
+        if plain_name(name) not in have:
+            out.append(name)
+    return out
+
+
 def list_voices() -> dict:
-    """{app_language: [voice names installed on this Mac]}, best first. Empty list = no voice."""
-    out = {k: [] for k in LOCALES}
+    """{app_language: [voice names installed on this machine]}, best first. Empty list = no voice."""
+    # The neural voices are the app's own and need no macOS, so they are listed even where `say`
+    # is not available at all.
+    out = {k: neural_voice.voices_for(k) for k in LOCALES}
     if not available():
         return out
     try:
         raw = subprocess.run(["say", "-v", "?"], capture_output=True, text=True, timeout=20).stdout
     except (OSError, subprocess.SubprocessError):
         return out
-    found = []          # (locale, name)
-    for line in raw.splitlines():
-        parts = line.split()
-        for i, p in enumerate(parts):
-            if len(p) == 5 and p[2] == "_" and p[:2].isalpha():   # th_TH
-                if i:
-                    found.append((p, parts[i - 1]))
-                break
+    found = _parse_say_voices(raw)          # [(locale, listed name)]
     for lang, prefixes in LOCALES.items():
         names = []
         for pref in prefixes:
             names += [n for loc, n in found if loc == pref and n not in names]
-        out[lang] = names
+        # The neural voices come first when they are installed: they are the least robotic thing the
+        # app can offer, and pick_voice() simply takes the head of this list.
+        out[lang] = neural_voice.voices_for(lang) + _sorted_for(names)
     return out
 
 
@@ -447,7 +540,28 @@ class VoiceOut:
             self.on_note(f"The output “{name}” is back, and the voice there carries on.")
 
     def _synth(self, voice, cfg, text, np):
-        """The line as sound, from macOS's own voice."""
+        """The line as sound: a neural voice when one is installed for the language, otherwise
+        macOS's own voice."""
+        if piper_voice.is_piper(voice):
+            try:
+                return piper_voice.synthesize(text, voice, self._lang_of(voice, cfg), speed=self._speed(cfg))
+            except Exception as e:
+                self._tell(("piper", id(cfg)), f"The Thai voice could not start ({e}); using the Mac's voice.")
+                cfg = dict(cfg, voice=None)
+                voice = pick_voice(self._lang_of(voice, cfg), self.voices) or ""
+                if not voice:
+                    raise
+        if neural_voice.is_neural(voice):
+            try:
+                return neural_voice.synthesize(text, voice, self._lang_of(voice, cfg), speed=self._speed(cfg))
+            except Exception as e:
+                # A neural voice that will not load must not silence the language: say it once and
+                # speak with the Mac's voice instead.
+                self._tell(("neural", id(cfg)), f"The neural voice could not start ({e}); using the Mac's voice.")
+                cfg = dict(cfg, voice=None)
+                voice = pick_voice(self._lang_of(voice, cfg), self.voices) or ""
+                if not voice:
+                    raise
         proc = subprocess.run(
             ["say", "-v", voice, "-r", str(cfg.get("rate") or RATE), "-o", "-",
              "--file-format=WAVE", "--data-format=LEI16@22050", "--", text],
@@ -459,6 +573,22 @@ class VoiceOut:
             frames = w.readframes(w.getnframes())
         data = np.frombuffer(frames, dtype=np.int16)
         return (data.reshape(-1, ch) if ch > 1 else data), rate
+
+    def _lang_of(self, voice, cfg):
+        """Which language this voice is speaking: the plan row's own language is authoritative."""
+        for lang, row in (self.plan or {}).items():
+            if row is cfg:
+                return lang
+        return (self.langs or ["en"])[0]
+
+    def _speed(self, cfg):
+        """A neural voice takes a speed multiplier, not words per minute, so the operator's rate is
+        mapped onto the 0.6–1.6 band the model tolerates."""
+        try:
+            rate = float(cfg.get("rate") or RATE)
+        except (TypeError, ValueError):
+            rate = RATE
+        return max(0.6, min(1.6, rate / float(RATE)))
 
     def _play(self, key, data, rate, np):
         """Into the output a little at a time, never waiting while holding PA_LOCK: a device refresh or

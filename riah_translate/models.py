@@ -36,7 +36,8 @@ class DownloadFailed(RuntimeError):
 
 # Rough download sizes, so the operator knows how long the first Start will take.
 SIZES = {"faster-whisper-tiny.en": "75 MB", "faster-whisper-base.en": "150 MB", "faster-whisper-small.en": "480 MB", "faster-whisper-small": "480 MB",
-         "faster-whisper-large-v3-turbo": "1.6 GB", "nllb-200-distilled-1.3B-ct2-int8": "1.4 GB"}
+         "faster-whisper-large-v3-turbo": "1.6 GB", "nllb-200-distilled-1.3B-ct2-int8": "1.4 GB",
+         "nllb-200-distilled-600M-ct2-int8": "650 MB"}
 
 
 # Each model is fetched at a fixed, checked version, so a later change to a model page can't change
@@ -48,6 +49,7 @@ REVISIONS = {
     "Systran/faster-whisper-small": "536b0662742c02347bc0e980a01041f333bce120",
     "dropbox-dash/faster-whisper-large-v3-turbo": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
     "OpenNMT/nllb-200-distilled-1.3B-ct2-int8": "70f572adafa4794890ce7826156a4209717855af",
+    "JustFrederik/nllb-200-distilled-600M-ct2-int8": "302d78f00e6fdb50a1064059df7c392b735e9d05",
 }
 
 
@@ -138,3 +140,19 @@ def forget_whisper(name: str, device: str = "cpu"):
     repair when passes keep failing: a model left in a bad state (memory pressure, a half-failed
     pass) is replaced instead of reused."""
     _whisper_cache.pop((name, device), None)
+
+def ensure_vocabulary(model_dir: str) -> str:
+    """CTranslate2 keeps an NLLB model's 256k-token vocabulary in `shared_vocabulary.txt` beside the
+    weights. The 1.3B build on Hugging Face has been published WITHOUT that file: on a fresh install
+    the model loads and then fails on its first word with "Invalid token ID … valid IDs are between 0
+    and 1". The vocabulary is identical across NLLB-200 models, so the app carries its own copy and
+    puts it in place when it is missing — found with the chrF++ instrument, not by luck."""
+    import shutil
+    from pathlib import Path
+    want = Path(model_dir) / "shared_vocabulary.txt"
+    if want.exists():
+        return str(want)
+    have = Path(__file__).resolve().parent / "data" / "nllb_shared_vocabulary.txt"
+    if have.exists():
+        shutil.copy(str(have), str(want))
+    return str(want)

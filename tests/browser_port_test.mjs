@@ -177,6 +177,15 @@ test("hub: a screen that opens late gets the names and everything on screen", as
 test("languages", () => {
   assert.equal(lang("th").name, "Thai");
   assert.ok(publicList().some((l) => l.code === "zh-TW"));
+  // Every language the translation model knows, and the same list as the desktop app.
+  const all = publicList();
+  assert.equal(all.length, 202);
+  assert.equal(new Set(all.map((l) => lang(l.code).nllb)).size, 202);
+  assert.equal(lang("lug_Latn").name, "Luganda");
+  assert.equal(lang("swh_Latn").name, "Swahili");
+  assert.deepEqual(all.filter((l) => l.can_listen).map((l) => l.code), ["en"]);
+  const py = readFileSync(new URL("riah_translate/more_langs.py", ROOT), "utf8");
+  for (const l of all.slice(19)) assert.ok(py.includes(`"${l.code}": dict(`), l.code);
 });
 
 // ---------------------------------------------------------------------------- church words

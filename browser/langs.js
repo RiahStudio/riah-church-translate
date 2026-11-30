@@ -3,6 +3,8 @@
 // `nllb` is the translation model's code; `spaced` says whether words are separated by spaces.
 // The browser version listens to English only (the English speech models are the small ones).
 
+import { MORE_LANGS } from "./more-langs.js";
+
 export const LANGS = {
   en: { name: "English", native: "English", whisper: "en", nllb: "eng_Latn", spaced: true },
   th: { name: "Thai", native: "ไทย", whisper: "th", nllb: "tha_Thai", spaced: false },
@@ -23,6 +25,9 @@ export const LANGS = {
   de: { name: "German", native: "Deutsch", whisper: "de", nllb: "deu_Latn", spaced: true },
   pt: { name: "Portuguese", native: "Português", whisper: "pt", nllb: "por_Latn", spaced: true },
   ru: { name: "Russian", native: "Русский", whisper: "ru", nllb: "rus_Cyrl", spaced: true },
+  // Every other language the translation model knows (all 202 in NLLB-200; the same one model,
+  // no extra download), after the hand-picked ones, A to Z. Translation targets only.
+  ...MORE_LANGS,
 };
 
 // What the browser can listen to (Whisper's English-only models).

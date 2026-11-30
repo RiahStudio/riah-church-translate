@@ -109,3 +109,17 @@
   }).catch(() => { $("caption").textContent = "The recording didn't load. Reload the page to try again."; });
   window.riahDemo = { state: () => ({ on: { ...on }, next, total: run ? run.events.length : 0 }) };
 })();
+
+// "Into any language": the picker names the language the app would translate into.
+(() => {
+  const pick = document.getElementById("into");
+  const note = document.getElementById("pick-note");
+  if (!pick || !note) return;
+  const demoHas = { th: true, zh: true };
+  pick.addEventListener("change", () => {
+    const name = pick.options[pick.selectedIndex].text;
+    note.textContent = demoHas[pick.value]
+      ? `The app translates an English sermon into ${name}. The demo below shows it.`
+      : `The app translates an English sermon into ${name}. The demo below shows Thai and Chinese.`;
+  });
+})();

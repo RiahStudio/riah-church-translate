@@ -20,7 +20,52 @@ import urllib.request
 from .bible_words import bible_fix, bible_words
 from .langs import lang
 
+# The full model reads better; the half-size one is what an old laptop can actually keep up with.
+# Measured on a Linux test machine (1 thread, int8): 1.3B is about twice the time per line of 600M,
+# and 600M still produced correct Thai and Luganda ("จงมาหาข้าพเจ้า…", "Mujje gye ndi mmwe…") for
+# Matthew 11:28. On a 2012 dual-core that is the difference between a queue that grows and one that
+# keeps up, so the machine's memory picks the model, not a setting an operator has to find.
 NLLB_REPO = "OpenNMT/nllb-200-distilled-1.3B-ct2-int8"
+NLLB_REPO_LITE = "JustFrederik/nllb-200-distilled-600M-ct2-int8"
+LITE_BELOW_GB = 8.0          # below this much RAM the app takes the 600M model
+
+
+def total_ram_gb() -> float:
+    """Installed memory, or 0 when it cannot be read (then the full model is used)."""
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                            ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+            st = MEMORYSTATUSEX(); st.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
+            return st.ullTotalPhys / 1e9
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
+    except Exception:
+        return 0.0
+
+
+def choose_nllb_repo(ram_gb: float | None = None, override: str | None = None, lane: str | None = None) -> str:
+    """Which translation model this computer gets. `override` is the operator's explicit choice
+    ("full" or "lite"); otherwise small machines take the 600M model so a service is not a queue."""
+    if override:
+        o = override.strip().lower()
+        if o in ("lite", "small", "600m", "600"):
+            return NLLB_REPO_LITE
+        if o in ("full", "1.3b", "big"):
+            return NLLB_REPO
+    # a slow lane gets the small model even on a machine that has the memory for the big one: on
+    # those machines the processor, not the RAM, is what a service runs out of
+    if lane in ("light", "block", "text"):
+        return NLLB_REPO_LITE
+    if ram_gb is None:
+        ram_gb = total_ram_gb()
+    return NLLB_REPO_LITE if 0 < ram_gb < LITE_BELOW_GB else NLLB_REPO
 
 
 _THAI = "฀-๿"
@@ -30,9 +75,53 @@ _CJK = "㐀-鿿豈-﫿"
 _FULL = {",": "，", ".": "。", "!": "！", "?": "？", ":": "：", ";": "；"}
 
 
+
+# Scripts a model sometimes leaks into the wrong language: NLLB produced "เพราะพวกเขาจะ तृप्त" for Thai
+# (Devanagari inside a Thai line) on the held-out verses. A church sees that on a projector as broken
+# text, so characters from a script the target does not use are dropped before anything else runs.
+_BLOCKS = {
+    "devanagari": (0x0900, 0x097F), "bengali": (0x0980, 0x09FF), "gurmukhi": (0x0A00, 0x0A7F),
+    "gujarati": (0x0A80, 0x0AFF), "oriya": (0x0B00, 0x0B7F), "tamil": (0x0B80, 0x0BFF),
+    "telugu": (0x0C00, 0x0C7F), "kannada": (0x0C80, 0x0CFF), "malayalam": (0x0D00, 0x0D7F),
+    "sinhala": (0x0D80, 0x0DFF), "thai": (0x0E00, 0x0E7F), "lao": (0x0E80, 0x0EFF),
+    "tibetan": (0x0F00, 0x0FFF), "myanmar": (0x1000, 0x109F), "georgian": (0x10A0, 0x10FF),
+    "ethiopic": (0x1200, 0x137F), "cherokee": (0x13A0, 0x13FF), "khmer": (0x1780, 0x17FF),
+    "mongolian": (0x1800, 0x18AF), "arabic": (0x0600, 0x06FF), "syriac": (0x0700, 0x074F),
+    "hebrew": (0x0590, 0x05FF), "armenian": (0x0530, 0x058F), "cyrillic": (0x0400, 0x04FF),
+    "greek": (0x0370, 0x03FF), "hangul": (0xAC00, 0xD7AF), "kana": (0x3040, 0x30FF),
+    "cjk": (0x4E00, 0x9FFF),
+}
+
+# The script each language is written in (plus the ones it legitimately mixes).
+OWN_SCRIPT = {
+    "th": {"thai"}, "lo": {"lao"}, "my": {"myanmar"}, "km": {"khmer"}, "shn": {"myanmar"},
+    "hi": {"devanagari"}, "bn": {"bengali"}, "ta": {"tamil"}, "te": {"telugu"}, "ml": {"malayalam"},
+    "si": {"sinhala"}, "ar": {"arabic"}, "fa": {"arabic"}, "he": {"hebrew"}, "el": {"greek"},
+    "ru": {"cyrillic"}, "uk": {"cyrillic"}, "bg": {"cyrillic"}, "sr": {"cyrillic"},
+    "ko": {"hangul"}, "ja": {"cjk", "kana"}, "zh": {"cjk"}, "zh-TW": {"cjk"},
+    "am": {"ethiopic"}, "ka": {"georgian"}, "mn": {"cyrillic"},
+}
+
+
+def clean_script(text: str, tgt: str) -> str:
+    """Remove characters from a script this language does not use. Latin letters, digits and
+    punctuation always stay (names, verses, prices), so nothing legitimate is lost."""
+    mine = OWN_SCRIPT.get(tgt)
+    if not mine or not text:
+        return text
+    bad = [(a, b) for name, (a, b) in _BLOCKS.items() if name not in mine]
+    out = []
+    for ch in text:
+        cp = ord(ch)
+        if any(a <= cp <= b for a, b in bad):
+            continue
+        out.append(ch)
+    cleaned = re.sub(r"\s{2,}", " ", "".join(out)).strip()
+    return cleaned or text      # never turn a line into nothing: a wrong word beats a blank screen
+
 def tidy(text: str, tgt: str) -> str:
     """Script clean-ups for model output that would look wrong on screen."""
-    text = re.sub(r"\s+", " ", text).strip()
+    text = clean_script(re.sub(r"\s+", " ", text).strip(), tgt)
     if tgt == "th":
         text = text.replace("ํา", "ำ")          # nikhahit + sara aa -> sara am (ำ)
         # Thai puts spaces between phrases, not words. The model sometimes splits every word
@@ -122,17 +211,50 @@ class NllbTranslator:
     FINAL_BEAM = 4
     SLOW_FINAL = 1.5   # seconds; finished lines slower than this, three in a row, halve the beam
 
-    def __init__(self, model_dir: str | None = None, threads: int = 2, device: str = "cpu", on_status=None):
+    def __init__(self, model_dir: str | None = None, threads: int = 2, device: str = "cpu", on_status=None,
+                 lane: str | None = None, final_beam: int | None = None):
         import ctranslate2
         import tokenizers
 
-        self.final_beam, self._slow = self.FINAL_BEAM, 0
+        self.final_beam, self._slow = int(final_beam or self.FINAL_BEAM), 0
+        self._threads = threads
         if model_dir is None:
             from .models import ensure_model
-            model_dir = ensure_model(NLLB_REPO, "translation model", on_status)
+            model_dir = ensure_model(choose_nllb_repo(override=os.environ.get("RIAH_NLLB"), lane=lane),
+                                     "translation model", on_status)
+        from .models import ensure_vocabulary
+        ensure_vocabulary(model_dir)          # the 1.3B build ships without it (see models.py)
         self.translator = ctranslate2.Translator(model_dir, device=device, compute_type="int8",
                                                  intra_threads=threads, inter_threads=1)
         self.tok = tokenizers.Tokenizer.from_file(os.path.join(model_dir, "tokenizer.json"))
+        # Engines for installed language packs, loaded on first use and kept: a church that never
+        # picks a pack language pays nothing, and one that does pays once.
+        self._packs: dict[str, tuple] = {}
+
+    def _base_engine(self, src):
+        """The base model as an engine tuple: (translator, tokenizer, source code)."""
+        return (self.translator, self.tok, lang(src)["nllb"])
+
+    def _engine(self, tgt, src):
+        """The engine a language is served by: the base model, or an installed pack's model.
+
+        Returns (engine, target_code). An engine is (translator, tokenizer, source code) so the
+        pack's own spelling of 'English' and its own tokenizer are used — Sunbird's model was
+        taught 'eng', not 'eng_Latn', and feeding it the wrong code silently answers nothing."""
+        from .packs import pack_for, code_for, source_code
+        pid = pack_for(tgt)
+        if pid is None:
+            return self._base_engine(src), lang(tgt)["nllb"]
+        if pid not in self._packs:
+            import ctranslate2
+            import tokenizers
+            from .packs import pack_dir
+            d = pack_dir() / pid
+            self._packs[pid] = (ctranslate2.Translator(str(d), device="cpu", compute_type="int8",
+                                                       intra_threads=self._threads, inter_threads=1),
+                                tokenizers.Tokenizer.from_file(str(d / "tokenizer.json")),
+                                source_code(pid))
+        return self._packs[pid], code_for(tgt)
 
     # NLLB now and then gives a fluent but wrong line ("Notice that the verse begins with love." came
     # out as "What is love?"). Its own score drops when that happens: on the test sermon the two bad
@@ -143,12 +265,12 @@ class NllbTranslator:
     def translate(self, text, src, tgt, context=None, glossary=None):
         return self.translate_multi(text, src, [tgt], glossary=glossary)[tgt][0]
 
-    def _src_pieces(self, text, src):
-        return [lang(src)["nllb"]] + self.tok.encode(text, add_special_tokens=False).tokens + ["</s>"]
+    def _src_pieces(self, eng, text):
+        return [eng[2]] + eng[1].encode(text, add_special_tokens=False).tokens + ["</s>"]
 
-    def _run(self, jobs, beam):
+    def _run(self, eng, jobs, beam):
         """jobs: (source pieces, target code, forced start). One batch for every language at once."""
-        res = self.translator.translate_batch(
+        res = eng[0].translate_batch(
             [j[0] for j in jobs], target_prefix=[[j[1]] + list(j[2] or []) for j in jobs],
             beam_size=beam, max_decoding_length=256, repetition_penalty=1.1, no_repeat_ngram_size=4,
             return_scores=True)
@@ -171,9 +293,9 @@ class NllbTranslator:
             return False
         return fair is None or fair[1] >= fair[0] - self.LOOSER
 
-    def _text(self, pieces, tgt, glossary, draft, src_text=None):
-        ids = [i for i in (self.tok.token_to_id(p) for p in pieces) if i is not None]
-        out = tidy(self.tok.decode(ids, skip_special_tokens=True), tgt)
+    def _text(self, eng, pieces, tgt, glossary, draft, src_text=None):
+        ids = [i for i in (eng[1].token_to_id(p) for p in pieces) if i is not None]
+        out = tidy(eng[1].decode(ids, skip_special_tokens=True), tgt)
         if draft:
             out = _DRAFT_END.sub("", out)       # the sentence isn't over yet
         if src_text and (glossary or {}).get("bible", True):
@@ -183,42 +305,59 @@ class NllbTranslator:
 
     def translate_multi(self, text, src, tgts, context=None, glossary=None, keep=None, draft=False):
         """Returns {target: (text, pieces)}. `keep` maps a target to the pieces already on screen;
-        a draft always continues them, a final line continues them unless that reads clearly worse."""
+        a draft always continues them, a final line continues them unless that reads clearly worse.
+
+        Every language is routed to its own engine — the base model for the 202 it covers, an
+        installed pack for the ones the base model was never taught — and the engines are batched
+        separately, because two models never share a tokenizer or a source code."""
         fixed = {t: exact_phrase(text, t, glossary) for t in tgts}
         out = {t: (v, None) for t, v in fixed.items() if v}
         tgts = [t for t in tgts if t not in out]
         if not tgts:
             return out
-        src_p = self._src_pieces(text, src)
-        keep = {t: p[: max(0, len(p) - self.KEEP_BACK)] for t, p in (keep or {}).items() if p}
-        jobs, slots = [], []
+        engs = {t: self._engine(t, src) for t in tgts}
+        src_by_eng = {}
         for t in tgts:
-            code = lang(t)["nllb"]
+            e = engs[t][0]
+            if id(e) not in src_by_eng:
+                src_by_eng[id(e)] = self._src_pieces(e, text)
+        keep = {t: p[: max(0, len(p) - self.KEEP_BACK)] for t, p in (keep or {}).items() if p}
+        jobs, slots = [], []          # jobs: (engine, source pieces, target code, forced start)
+        for t in tgts:
+            eng, code = engs[t]
+            src_p = src_by_eng[id(eng)]
             if draft:
-                slots.append((t, "draft")); jobs.append((src_p, code, keep.get(t)))
+                slots.append((t, "draft")); jobs.append((eng, src_p, code, keep.get(t)))
                 continue
-            slots.append((t, "free")); jobs.append((src_p, code, None))
+            slots.append((t, "free")); jobs.append((eng, src_p, code, None))
             if keep.get(t):
-                slots.append((t, "kept")); jobs.append((src_p, code, keep[t]))
+                slots.append((t, "kept")); jobs.append((eng, src_p, code, keep[t]))
         got = {}
         t0 = time.perf_counter()
-        ran = self._run(jobs, 1 if draft else self.final_beam)
+        beam = 1 if draft else self.final_beam
+        by_eng = {}
+        for i, (eng, src_p, code, forced) in enumerate(jobs):
+            by_eng.setdefault(id(eng), (eng, []))[1].append((i, (src_p, code, forced)))
+        ran = [None] * len(jobs)
+        for eng, lst in by_eng.values():
+            res = self._run(eng, [j for _, j in lst], beam)
+            for (i, _), r in zip(lst, res):
+                ran[i] = r
         if not draft:
             self._pace(time.perf_counter() - t0)
         for (t, kind), r in zip(slots, ran):
             got.setdefault(t, {})[kind] = r
-        # A forced start isn't counted in CTranslate2's score, so score both whole lines the same way.
+        # A forced start isn't counted in CTranslate2's score, so score both whole lines the same way,
+        # on the engine that produced them.
         pairs = [t for t in tgts if not draft and "kept" in got[t] and got[t]["kept"][1] != got[t]["free"][1]]
         fair = {}
-        if pairs:
-            targets = []
-            for t in pairs:
-                code = lang(t)["nllb"]
-                targets += [[code] + got[t]["free"][1], [code] + got[t]["kept"][1]]
-            res = self.translator.score_batch([src_p] * len(targets), targets)
+        for t in pairs:
+            eng, code = engs[t]
+            src_p = src_by_eng[id(eng)]
+            targets = [[code] + got[t]["free"][1], [code] + got[t]["kept"][1]]
+            res = eng[0].score_batch([src_p] * 2, targets)
             means = [sum(r.log_probs) / max(1, len(r.log_probs)) for r in res]
-            for i, t in enumerate(pairs):
-                fair[t] = (means[2 * i], means[2 * i + 1])
+            fair[t] = (means[0], means[1])
         for t in tgts:
             g = got[t]
             if draft:
@@ -228,22 +367,25 @@ class NllbTranslator:
                 if "kept" in g and self._keep_wins(g["free"][1], g["kept"][1], fair.get(t)):
                     pieces = g["kept"][1]
                 elif score < self.DOUBT and text[:1].isalpha():
-                    alt = self._run([(self._src_pieces(text[0].swapcase() + text[1:], src), lang(t)["nllb"], None)],
+                    eng, code = engs[t]
+                    alt = self._run(eng, [(self._src_pieces(eng, text[0].swapcase() + text[1:]), code, None)],
                                     self.final_beam)[0]
                     if alt[0] > score:
                         score, pieces = alt
-            out[t] = (self._text(pieces, t, glossary, draft, text), pieces)
+            out[t] = (self._text(engs[t][0], pieces, t, glossary, draft, text), pieces)
             if not draft and too_short(text, out[t][0], t):
                 out[t] = self._both_halves(text, src, t, glossary) or out[t]
         return out
 
     def _both_halves(self, text, src, tgt, glossary):
-        """A finished line that came out too short: translate each half and join them."""
+        """A finished line that came out too short: translate each half and join them, on the
+        engine that serves the language."""
+        eng, code = self._engine(tgt, src)
         parts = halves(text)
         if not parts:
             return None
-        ran = self._run([(self._src_pieces(p, src), lang(tgt)["nllb"], None) for p in parts], self.final_beam)
-        a, b = (self._text(r[1], tgt, glossary, False, p) for r, p in zip(ran, parts))
+        ran = self._run(eng, [(self._src_pieces(eng, p), code, None) for p in parts], self.final_beam)
+        a, b = (self._text(eng, r[1], tgt, glossary, False, p) for r, p in zip(ran, parts))
         return join_halves(a, b, tgt), ran[0][1] + ran[1][1]
 
 
@@ -299,9 +441,9 @@ class LlmTranslator:
         return apply_fixes(out, fixes)
 
 
-def make_translator(kind: str, on_status=None, llm_model=None, llm_url=None, threads=2):
+def make_translator(kind: str, on_status=None, llm_model=None, llm_url=None, threads=2, lane=None, final_beam=None):
     if kind == "none":
         return EchoTranslator()
     if kind == "llm":
         return LlmTranslator(model=llm_model or "qwen3:8b", url=llm_url or "http://127.0.0.1:11434")
-    return NllbTranslator(threads=threads, on_status=on_status)
+    return NllbTranslator(threads=threads, on_status=on_status, lane=lane, final_beam=final_beam)

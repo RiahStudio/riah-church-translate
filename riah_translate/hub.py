@@ -17,7 +17,7 @@ class Hub:
         self.drafts = {}                # lang -> draft translation of the partial row
         self.status = dict(state="stopped", detail="Press Start when the service begins.")
         self.display = dict(fontScale=1.0, swap=False, labels=True, visibleRows=3, wakeLock=False, showSrc=True,
-                            hidden=False)
+                            hidden=False, barSize=0.28, sideSize=0.30)   # app.py BAR, SIDE
         if display:
             self.display.update(display)
         self.langs = norm_langs(langs or dict(src="en", tgts=["th"]))
