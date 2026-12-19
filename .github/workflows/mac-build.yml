@@ -40,7 +40,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-app.txt "pyinstaller>=6.10,<7"
-          brew install librsvg
 
       # pip takes the newest library builds, and some of those (numpy, PyAV, ONNX Runtime) only run on
       # macOS 13 or 14. Swap them for the newest builds that run on macOS 11, so an older church Mac
@@ -57,7 +56,7 @@ jobs:
           ! grep -v -e "requires coloredlogs" -e "requires sympy" -e "No broken requirements" pip-check.txt | grep -q .
 
       - name: App icon
-        run: bash packaging/make-icns.sh
+        run: test -f packaging/icon.icns || bash packaging/make-icns.sh
 
       - name: License texts for every bundled library
         run: |

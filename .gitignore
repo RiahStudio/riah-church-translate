@@ -2,7 +2,6 @@ __pycache__/
 *.pyc
 build/
 dist/
-packaging/icon.icns
 tests/results/debug.txt
 tests/clips/sermon-en-room.wav
 tests/clips/sermon-en-quiet.wav
