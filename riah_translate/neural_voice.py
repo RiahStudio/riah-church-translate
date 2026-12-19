@@ -79,21 +79,39 @@ def voices_for(lang: str) -> list[str]:
     """The neural voice names to offer for a language, in preference order: Kokoro where it speaks
     the language, then Piper for Thai (which Kokoro does not). Empty means this machine has no neural
     voice for it and the Mac's own voice stays in charge."""
-    from . import piper_voice
+    from . import mms_voice, piper_voice
 
     if installed() and lang in VOICES:
         return [PREFIX + label for _id, label in VOICES[lang]]
-    return piper_voice.voices_for(lang)
+    return piper_voice.voices_for(lang) or mms_voice.voices_for(lang)
 
 
 def is_neural(voice: str | None) -> bool:
     return bool(voice) and voice.startswith(PREFIX)
 
 
+# Additional top-rated voices already baked into Kokoro's voices-v1.0.bin (zero extra download),
+# offered in Phone Live Voice so churches can pick the voice that fits their room best.
+EXTRA_VOICES = {
+    "en": [("af_bella", "Bella"), ("af_nicole", "Nicole"), ("af_sarah", "Sarah"),
+           ("am_adam", "Adam"), ("am_fenrir", "Fenrir"), ("bm_george", "George (UK)"),
+           ("bf_emma", "Emma (UK)")],
+    "zh": [("zf_xiaoxiao", "Xiaoxiao"), ("zm_yunxi", "Yunxi"), ("zm_yunyang", "Yunyang")],
+    "ja": [("jf_gongitsune", "Gongitsune"), ("jf_nezumi", "Nezumi")],
+    "hi": [("hf_beta", "Beta"), ("hm_psi", "Psi")],
+}
+
+
+def all_voices_for(lang: str) -> list[str]:
+    """Every Kokoro voice for `lang` (default pair first, then top-rated extras)."""
+    pairs = list(VOICES.get(lang) or ()) + list(EXTRA_VOICES.get(lang) or ())
+    return [PREFIX + label for _id, label in pairs]
+
+
 def _id_for(voice: str | None, lang: str) -> str:
     """'Neural: Heart' -> 'af_heart'. An unknown label falls back to the first voice of the language,
     so an old saved setting never leaves a language silent."""
-    pairs = VOICES.get(lang) or []
+    pairs = list(VOICES.get(lang) or ()) + list(EXTRA_VOICES.get(lang) or ())
     if not pairs:
         raise RuntimeError(f"no neural voice for {lang}")
     label = (voice or "")[len(PREFIX):] if is_neural(voice) else ""

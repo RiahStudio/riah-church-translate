@@ -117,9 +117,10 @@
   if (!pick || !note) return;
   const demoHas = { th: true, zh: true };
   pick.addEventListener("change", () => {
-    const name = pick.options[pick.selectedIndex].text;
-    note.textContent = demoHas[pick.value]
-      ? `The app translates an English sermon into ${name}. The demo below shows it.`
-      : `The app translates an English sermon into ${name}. The demo below shows Thai and Chinese.`;
+    const text = pick.options[pick.selectedIndex].text;
+    const pack = text.endsWith(" (language pack)");
+    const name = pack ? text.slice(0, -" (language pack)".length) : text;
+    const into = `The app translates an English sermon into ${name}` + (pack ? ", from a language pack it downloads once." : ".");
+    note.textContent = demoHas[pick.value] ? `${into} The demo below shows it.` : `${into} The demo below shows Thai and Chinese.`;
   });
 })();

@@ -50,9 +50,14 @@ English sermon → Thai on the projector (Chinese and English optional).
 - [ ] **Projector:** plug in and set the computer to *extend* the display, not mirror it (Mac:
       System Settings → Displays; Windows: press Windows key + P → Extend). Press **Open church
       screen**: it goes full screen on the projector.
-- [ ] **Slides too?** Pick **Where the subtitles go → A bar along the bottom** (or the column on
-      the right), start the slideshow and check the bar sits on top of it. Keynote: Settings →
-      Slideshow → tick "Allow Mission Control, Dock and others to use screen" first.
+- [ ] **Slides too?** Pick **Where the subtitles go → Compact strip under the slides** (stays small
+      along the bottom), **A bar along the bottom**, or **A column on the right**, start the
+      slideshow and check it floats cleanly. Mouse clicks pass straight through to the slides once
+      you leave Move/resize mode. Keynote: Settings → Slideshow → tick "Allow Mission Control, Dock
+      and others to use screen" first.
+- [ ] **Phones & live voice (optional):** click **Turn on Phone Wi-Fi & QR** on the operator page
+      (and tick **Show phone QR code on the church screen** if you want the room to scan off the
+      projector). Anyone on church Wi-Fi can scan and tap **Listen with voice** with earbuds.
 - [ ] **Readability:** walk to the back row. Can you read the Thai at a glance? If not, raise
       **Text size** or drop to 2 lines. Untick **Show the spoken words too** for Thai only.
 - [ ] Talk into the mic for five minutes, or play a sermon through the desk, and watch it run.

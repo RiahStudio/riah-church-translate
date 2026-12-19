@@ -99,32 +99,110 @@
       <label class="field"><span class="riah-label">Where the subtitles go</span>
         <select class="riah-input" id="layout">
           <option value="full">The whole church screen</option>
+          <option value="strip">Compact strip under the slides (stays small)</option>
           <option value="bar">A bar along the bottom, over the slides</option>
           <option value="side">A column on the right, beside the slides</option>
         </select></label>
-      <p class="hint">The bar and the column sit on top of the slideshow. Where there are no words, the slides show through.</p>
-      <label class="field size" id="areaField" hidden><span class="riah-label"><span id="areaName">Bar height</span> <output id="areaOut">28%</output></span>
-        <input type="range" id="area" min="0.12" max="0.6" step="0.01" value="0.28"></label>
+      <p class="hint">The strip, bar and column float over PowerPoint, Keynote or ProPresenter and let clicks pass straight through to the slides.</p>
+      <div class="controls" id="overlayControls" hidden>
+        <label class="field size" id="areaField"><span class="riah-label"><span id="areaName">Strip height</span> <output id="areaOut">13%</output></span>
+          <input type="range" id="area" min="0.07" max="0.6" step="0.01" value="0.13"></label>
+        <label class="field" id="overlayBgField"><span class="riah-label">Overlay look</span>
+          <select class="riah-input" id="overlayBg">
+            <option value="">Automatic</option>
+            <option value="scrim">Soft gradient fade</option>
+            <option value="dark">Dark band</option>
+            <option value="pill">Floating pill</option>
+            <option value="clear">Transparent (OBS / ProPresenter)</option>
+          </select></label>
+        <label class="field" id="edgePosField"><span class="riah-label">Edge position</span>
+          <select class="riah-input" id="edgePos">
+            <option value="bottom">Bottom edge</option>
+            <option value="top">Top edge</option>
+          </select></label>
+        <label class="field" id="bgOpacityField"><span class="riah-label">Backdrop opacity <output id="bgOpacityOut">84%</output></span>
+          <input type="range" id="bgOpacity" min="0" max="1" step="0.02" value="0.84"></label>
+      </div>
       <div class="field" id="arrangeField" hidden>
-        <button type="button" class="riah-button" id="arrange" aria-pressed="false">Move or resize on the church screen</button>
-        <p class="hint" id="arrangeHint">Shows a frame on the church screen: drag it where you want it, pull an edge or corner to resize it, then press Done. It opens there next time. The slider above puts it back along the edge.</p>
+        <div class="actions">
+          <button type="button" class="riah-button" id="arrange" aria-pressed="false">Move or resize on the church screen</button>
+          <button type="button" class="riah-button" id="copyOverlay">Copy OBS / ProPresenter link</button>
+        </div>
+        <p class="hint" id="arrangeHint">Shows a frame on the church screen: drag it where you want it, pull an edge or corner to resize it, then press Done. Clicks pass through to slides once Done.</p>
       </div>
 
       <div class="controls">
         <label class="field size"><span class="riah-label">Text size <output id="sizeOut">100%</output></span>
-          <input type="range" id="fontScale" min="0.6" max="1.6" step="0.05" value="1"></label>
+          <input type="range" id="fontScale" min="0.4" max="2.4" step="0.05" value="1"></label>
         <label class="field"><span class="riah-label">Lines shown</span>
           <select class="riah-input" id="visibleRows">
-            <option value="2">2</option><option value="3">3</option><option value="4">4</option>
-            <option value="5">5</option><option value="6">6</option>
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+            <option value="8">8</option><option value="10">10</option>
           </select></label>
       </div>
       <div class="toggles">
         <label class="check"><input type="checkbox" id="showSrc"> Show the spoken words too</label>
         <label class="check"><input type="checkbox" id="swap"> Translation on the left</label>
         <label class="check"><input type="checkbox" id="labels"> Language names on top</label>
+        <label class="check"><input type="checkbox" id="showQr"> Show phone QR code on the church screen</label>
         <label class="check"><input type="checkbox" id="wakeLock"> Keep the screen from sleeping</label>
       </div>
+      <details class="more">
+        <summary class="riah-label">Customize colors, spacing &amp; branding</summary>
+        <div class="controls">
+          <label class="field"><span class="riah-label">Text color</span>
+            <input class="riah-input color-pick" type="color" id="textColor" value="#ededef"></label>
+          <label class="field"><span class="riah-label">Translation color</span>
+            <div class="color-row">
+              <input class="riah-input color-pick" type="color" id="dstColor" value="#ededef">
+              <button class="riah-button" id="dstColorReset" type="button">Match</button>
+            </div></label>
+          <label class="field"><span class="riah-label">Background color</span>
+            <input class="riah-input color-pick" type="color" id="bgColor" value="#000000"></label>
+          <label class="field"><span class="riah-label">Text alignment</span>
+            <select class="riah-input" id="textAlign">
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+            </select></label>
+          <label class="field size"><span class="riah-label">Line spacing <output id="lineHeightOut">1.30</output></span>
+            <input type="range" id="lineHeight" min="1.05" max="1.9" step="0.05" value="1.3"></label>
+          <label class="field size"><span class="riah-label">Spoken column width <output id="srcRatioOut">50%</output></span>
+            <input type="range" id="srcRatio" min="0.25" max="0.75" step="0.05" value="0.5"></label>
+          <label class="field size"><span class="riah-label">Side margin <output id="padXOut">5%</output></span>
+            <input type="range" id="padX" min="0" max="14" step="0.5" value="5"></label>
+          <label class="field size"><span class="riah-label">Top / bottom margin <output id="padYOut">4.5%</output></span>
+            <input type="range" id="padY" min="0" max="14" step="0.5" value="4.5"></label>
+          <label class="field"><span class="riah-label">QR code corner</span>
+            <select class="riah-input" id="qrPos">
+              <option value="tr">Top right</option>
+              <option value="tl">Top left</option>
+              <option value="br">Bottom right</option>
+              <option value="bl">Bottom left</option>
+            </select></label>
+          <label class="field"><span class="riah-label">QR code size</span>
+            <select class="riah-input" id="qrSize">
+              <option value="sm">Small</option>
+              <option value="md">Medium</option>
+              <option value="lg">Large</option>
+            </select></label>
+        </div>
+        <div class="toggles">
+          <label class="check"><input type="checkbox" id="textShadow"> Strong text shadow (for bright slides)</label>
+          <label class="check"><input type="checkbox" id="fadeOld" checked> Dim older lines gently</label>
+          <label class="check"><input type="checkbox" id="animate" checked> Smooth glide animation</label>
+        </div>
+        <div class="controls">
+          <label class="field"><span class="riah-label">Church name (standby &amp; phones)</span>
+            <input class="riah-input" type="text" id="churchName" placeholder="Grace Church"></label>
+          <label class="field"><span class="riah-label">Standby message</span>
+            <input class="riah-input" type="text" id="standbyText" placeholder="Welcome! Subtitles start with the sermon."></label>
+        </div>
+        <div class="actions">
+          <button class="riah-button" id="resetDisplay" type="button">Reset screen look</button>
+        </div>
+      </details>
       <div class="actions">
         <button class="riah-button" id="hide" type="button" aria-pressed="false">Hide subtitles</button>
         <button class="riah-button" id="clear" type="button">Clear the screen</button>
@@ -132,10 +210,121 @@
       <p class="hint">Hide during songs: it keeps listening, the screen just goes dark.</p>
     </section>
 
+    <section class="riah-surface panel wide" aria-labelledby="phone-h" id="phonePanel">
+      <div class="phone-head">
+        <div>
+          <h2 class="riah-label" id="phone-h">Phones &amp; live voice (QR code)</h2>
+          <p class="hint">Congregation members scan a QR code on church Wi-Fi to read captions or listen with earbuds in their own language — no app install needed.</p>
+        </div>
+        <button class="riah-button riah-button--primary" id="lanToggle" type="button" aria-pressed="false">Turn on Phone Wi-Fi &amp; QR</button>
+      </div>
+
+      <div class="phone-body" id="phoneBody" hidden>
+        <div class="qr-card">
+          <img class="qr-img" id="opQrImg" alt="QR code for congregation phones">
+          <div class="qr-info">
+            <span class="riah-label">Scan on church Wi-Fi</span>
+            <p class="qr-url" id="listenUrlText"></p>
+            <p class="hint" id="phoneStats" aria-live="polite">Ready for phones to scan.</p>
+            <div class="actions">
+              <button class="riah-button" id="copyListenUrl" type="button">Copy phone link</button>
+              <a class="riah-button" id="openListenPage" href="/listen" target="_blank" rel="noopener">Preview phone view</a>
+            </div>
+            <label class="check"><input type="checkbox" id="allowAnyLang" checked> Let phones pick any of the 200+ languages</label>
+          </div>
+        </div>
+
+        <div class="phone-voice-box">
+          <div class="controls">
+            <label class="field"><span class="riah-label">Phone voice engine</span>
+              <select class="riah-input" id="phoneVoiceProvider">
+                <option value="offline">Free offline neural voices (Kokoro / Piper / phone speech)</option>
+                <option value="elevenlabs">ElevenLabs live voices (Flash v2.5 · studio / church key)</option>
+                <option value="custom">Custom TTS server (MakHamTTS / VachanaTTS / OpenAI-compatible)</option>
+              </select></label>
+            <label class="field size"><span class="riah-label">Voice speed <output id="phoneSpeedOut">1.00×</output></span>
+              <input type="range" id="phoneSpeed" min="0.7" max="1.35" step="0.05" value="1.0"></label>
+          </div>
+          <p class="hint">Each sentence is generated once per language and shared with every phone on Wi-Fi (100 listeners = 1× cost). Falls back to offline voice automatically if internet drops.</p>
+
+          <div class="free-voice-box" id="freeVoiceBox">
+            <div class="actions">
+              <button class="riah-button" id="freeVoiceDl" type="button">Download free voice for this language</button>
+              <span class="riah-fine" id="freeVoiceNote" aria-live="polite">Top-rated free offline voices available for 21+ languages (Kokoro-82M + Piper).</span>
+            </div>
+          </div>
+
+          <div class="eleven-box" id="elevenBox" hidden>
+            <div class="controls">
+              <label class="field"><span class="riah-label">ElevenLabs API key</span>
+                <input class="riah-input" type="password" id="elKey" autocomplete="off" placeholder="sk_... (stored on this computer only)"></label>
+              <label class="field"><span class="riah-label">ElevenLabs voice</span>
+                <select class="riah-input" id="elVoice">
+                  <option value="">Load voices from your account…</option>
+                </select></label>
+              <label class="field"><span class="riah-label">ElevenLabs model</span>
+                <select class="riah-input" id="elModel">
+                  <option value="eleven_flash_v2_5">Flash v2.5 (fastest · 32 languages · ½ credits)</option>
+                  <option value="eleven_turbo_v2_5">Turbo v2.5 (balanced)</option>
+                  <option value="eleven_multilingual_v2">Multilingual v2 (richest)</option>
+                </select></label>
+              <label class="field size"><span class="riah-label">Stability <output id="elStabOut">55%</output></span>
+                <input type="range" id="elStability" min="0" max="1" step="0.05" value="0.55"></label>
+              <label class="field size"><span class="riah-label">Clarity / similarity <output id="elSimOut">78%</output></span>
+                <input type="range" id="elSimilarity" min="0" max="1" step="0.05" value="0.78"></label>
+            </div>
+            <div class="actions">
+              <button class="riah-button" id="elLoadVoices" type="button">Save key &amp; load voices</button>
+              <button class="riah-button" id="elTest" type="button">Test voice</button>
+              <span class="riah-fine" id="elNote" aria-live="polite"></span>
+            </div>
+            <p class="hint" id="elUsage"></p>
+            <audio id="elTestAudio" hidden></audio>
+          </div>
+
+          <div class="eleven-box" id="customTtsBox" hidden>
+            <div class="controls">
+              <label class="field"><span class="riah-label">TTS endpoint URL</span>
+                <input class="riah-input" type="url" id="customTtsUrl" placeholder="http://127.0.0.1:8880/v1/audio/speech"></label>
+              <label class="field"><span class="riah-label">Voice name</span>
+                <input class="riah-input" type="text" id="customTtsVoice" placeholder="af_heart or makham_paradee"></label>
+              <label class="field"><span class="riah-label">Model name</span>
+                <input class="riah-input" type="text" id="customTtsModel" placeholder="tts-1 or kokoro"></label>
+              <label class="field"><span class="riah-label">API key (optional)</span>
+                <input class="riah-input" type="password" id="customTtsKey" autocomplete="off" placeholder="Optional Bearer token"></label>
+            </div>
+            <div class="actions">
+              <button class="riah-button" id="saveCustomTts" type="button">Save custom TTS</button>
+              <span class="riah-fine" id="customTtsNote" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <details class="more">
+            <summary class="riah-label">More phone &amp; QR options</summary>
+            <div class="controls">
+              <label class="field"><span class="riah-label">Custom public QR link (optional tunnel / domain)</span>
+                <input class="riah-input" type="url" id="publicUrl" placeholder="https://translate.yourchurch.org"></label>
+              <label class="field"><span class="riah-label">Max extra phone languages</span>
+                <select class="riah-input" id="maxPhoneLangs">
+                  <option value="0">0 (screen languages only)</option>
+                  <option value="1">1</option><option value="2">2</option>
+                  <option value="4">4 (default)</option><option value="6">6</option><option value="8">8</option>
+                </select></label>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <section class="riah-surface panel wide" aria-labelledby="words-h">
       <h2 class="riah-label" id="words-h">Names and words to listen for</h2>
       <p class="hint">People, places and Bible books the preacher may say this week. The app spells them right more often.</p>
       <textarea class="riah-input" id="hints" rows="3" placeholder="Pastor Somchai, Chiang Mai, Nicodemus, Ephesians, Grace Church"></textarea>
+      <details class="fixes-box">
+        <summary class="riah-label">Custom word fixes for <span id="fixesLangName">the translation</span> (optional)</summary>
+        <p class="hint">One pair per line: <code>wrong word = right church word</code>. Runs after the built-in Christian dictionary.</p>
+        <textarea class="riah-input" id="wordFixes" rows="3" placeholder="บาทหลวง = ศิษยาภิบาล"></textarea>
+      </details>
       <div class="row-end">
         <span class="riah-fine" id="hintsSaved"></span>
         <button class="riah-button" id="saveHints" type="button">Save words</button>
@@ -168,9 +357,45 @@
               <option value="fast">Faster</option>
               <option value="accurate">More accurate (needs a fast computer)</option>
             </select></label>
+          <label class="field"><span class="riah-label">Translation quality</span>
+            <select class="riah-input" id="mtBeam">
+              <option value="">Automatic</option>
+              <option value="1">Fastest (lowest lag)</option>
+              <option value="2">Balanced</option>
+              <option value="4">Most accurate</option>
+            </select></label>
+          <label class="field"><span class="riah-label">Translation model size</span>
+            <select class="riah-input" id="nllbSize">
+              <option value="">Automatic (fits memory)</option>
+              <option value="full">Full 1.3B (most accurate)</option>
+              <option value="lite">Lite 600M (older laptops)</option>
+            </select></label>
+          <label class="field size"><span class="riah-label">Pause before ending line <output id="pauseSecOut">0.65 s</output></span>
+            <input type="range" id="pauseSec" min="0.3" max="2.0" step="0.05" value="0.65"></label>
+          <label class="field size"><span class="riah-label">Max words per line <output id="maxWordsOut">22</output></span>
+            <input type="range" id="maxWords" min="6" max="35" step="1" value="22"></label>
         </div>
-        <label class="check"><input type="checkbox" id="churchWords"> Use the built-in church words (Bible names, Amen, Hallelujah)</label>
+        <div class="controls" id="ollamaFields" hidden>
+          <label class="field"><span class="riah-label">Ollama address</span>
+            <input class="riah-input" type="url" id="llmUrl" placeholder="http://127.0.0.1:11434"></label>
+          <label class="field"><span class="riah-label">Ollama model</span>
+            <input class="riah-input" type="text" id="llmModel" placeholder="qwen3:8b"></label>
+        </div>
+        <div class="toggles">
+          <label class="check"><input type="checkbox" id="churchWords"> Use the built-in church words (Bible names, Amen, Hallelujah)</label>
+          <label class="check"><input type="checkbox" id="drafts" checked> Show live mid-sentence drafts (faster feel)</label>
+          <label class="check"><input type="checkbox" id="verses" checked> Match Bible verses automatically from real Bibles</label>
+          <label class="check"><input type="checkbox" id="autoLevel" checked> Auto-level microphone volume</label>
+        </div>
         <p class="hint">These apply the next time you press Start.</p>
+        <div class="problem">
+          <div class="row-end">
+            <p class="hint problem-lead">Back up or copy this church's setup (colors, timing, custom words — never API keys).</p>
+            <button class="riah-button" id="exportConfig" type="button">Export setup</button>
+            <label class="riah-button file-pick">Import setup
+              <input type="file" id="importConfig" accept=".json,application/json"></label>
+          </div>
+        </div>
         <div class="problem">
           <div class="row-end">
             <p class="hint problem-lead">Something went wrong? Send the studio what broke and when.</p>

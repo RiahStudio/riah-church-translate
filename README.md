@@ -39,9 +39,10 @@ Riah Translate.
    models (about 2 GB, once). After that it works offline.
 3. **Words box.** Type the names and places the preacher may say this week
    ("Pastor Somchai, Chiang Mai, Ephesians"). It spells them right more often.
-4. **Church words** are built in: Bible book names, Amen, Hallelujah, "let us pray" and
-   other phrases come out the way Thai and Chinese churches say them. A Thai and a Chinese
-   speaker should still read through them once (`riah_translate/church_words.py`).
+4. **Church words** are built in: Bible book names, Amen, Hallelujah, "let us pray", Holy Spirit,
+   grace, gospel, baptism, pastor, fellowship, and other church terms come out the way churches
+   actually say them — in Thai first, plus 20+ other global church languages (`riah_translate/church_words.py`
+   and `bible_words.py`). You can also add your own `wrong = right` fixes right inside the operator page.
 5. **Bible names** are built in too: about 1,400 people and places and all 66 books, spelled
    the way the Thai Bible and the Chinese Union Version spell them. When the preacher says
    "Nicodemus" or "Second Corinthians 5", the subtitle uses the Bible's spelling. The list
@@ -72,10 +73,12 @@ The full checklist for a first Sunday is in `SUNDAY-CHECKLIST.md`.
 - Pick **Spoken language**, **Translate into** and, if you want a second one, **Also into**
   (for example English → Thai, also Chinese). Pick what to **Listen to**, press **Start**.
   The translations can be switched while live; the spoken language needs Stop and Start.
-- **Where the subtitles go:** the whole church screen, a bar along the bottom, or a column on
-  the right. The bar and the column float on top of PowerPoint, Keynote or ProPresenter running
-  full screen; where nobody is talking, the slides show through. In Keynote, tick Settings →
-  Slideshow → "Allow Mission Control, Dock and others to use screen" so the bar can sit on top.
+- **Where the subtitles go:** the whole church screen, a **compact strip right under the slides**
+  (stays small at the bottom), a bar along the bottom, or a column on the right. The strip, bar
+  and column float over PowerPoint, Keynote or ProPresenter with click-through enabled, so mouse
+  clicks and clickers pass straight through to the slides underneath. Choose a gradient fade, dark
+  band, floating pill, or transparent background (plus one-click copy for OBS / ProPresenter). In
+  Keynote, tick Settings → Slideshow → "Allow Mission Control, Dock and others to use screen".
 - **Show the spoken words too** puts the preacher's own words beside the translations.
   Untick it for a Thai-only screen with bigger text.
 - **Open church screen** puts the subtitle view on the projector (on a Mac with a second
@@ -115,8 +118,21 @@ older laptop it will run behind; a recent Apple-silicon Mac should keep up (not 
 
 - **Translator → Local AI with Ollama**: if the laptop has Ollama installed, a local AI
   model can do the translation instead. Usually more natural, slower, still free.
-- **Other devices**: start with `--lan` and phones or a second computer on the church
-  Wi-Fi can open `http://<laptop address>:8765/screen` read-only.
+- **Phones & live voice (QR code):** click **Turn on Phone Wi-Fi & QR** on the operator page (no
+  command line needed). Congregation members scan the QR code on church Wi-Fi (or your church's
+  custom tunnel/domain URL) to open `/listen` with live subtitles, **Listen with voice** for
+  earbuds, **Pocket mode**, and per-phone **Customize** controls (themes, volume, speed, wake lock).
+  Phones can pick the screen's languages or any of the 200+ installed languages. Each sentence is
+  synthesized **once per language** and shared with every phone on Wi-Fi (100 listeners = 1× cost),
+  using free offline neural voices (Kokoro-82M + 21+ downloadable Piper voices + Meta MMS + phone
+  speech), optional **ElevenLabs Flash v2.5** voices, or a custom OpenAI-compatible TTS server
+  (such as MakHamTTS, VachanaTTS, or Kokoro-FastAPI), with automatic offline fallback.
+- **Everything adjustable:** open **Customize colors, spacing & branding** on the operator page to
+  tune text/translation/background colors, opacity, top/bottom or left/right overlay edges, alignment,
+  line spacing, margins, column width split, text shadow, animations, QR corner/size, church name,
+  and standby message. Open **More settings** to tune pause length, max words per line, live drafts,
+  Bible verse matching, translation quality/size, mic auto-leveling, and **Export / Import setup**
+  to share or back up a church's configuration (never exports API keys).
 - **Every language the translator knows (202)** can be picked under **Translate into**:
   Swahili, Luganda, Luo, Kinyarwanda, Amharic, Arabic, Hausa, Yoruba and the rest. They all
   live in the one translation model, so no extra download. The hand-picked ones come first

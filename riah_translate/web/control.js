@@ -2,8 +2,8 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  // The bar and column take this much of the church screen (app.py BAR, SIDE) until the operator changes it.
-  const area = { bar: 0.28, side: 0.30 };
+  // The strip, bar and column take this much of the church screen (app.py STRIP, BAR, SIDE).
+  const area = { strip: 0.13, bar: 0.28, side: 0.30 };
   const STATUS = {
     stopped: ["", "Stopped"],
     loading: ["riah-status--revise", "Getting ready"],
@@ -36,7 +36,11 @@
     running = s === "loading" || s === "listening" || s === "reconnecting";
     $("startStop").textContent = running ? "Stop" : "Start";
     $("restart").hidden = !(s === "listening" || s === "reconnecting");
-    for (const id of ["src", "input", "channel", "swapLangs", "mt", "model", "churchWords"]) $(id).disabled = running;
+    for (const id of ["src", "input", "channel", "swapLangs", "mt", "model", "churchWords",
+                      "mtBeam", "nllbSize", "pauseSec", "maxWords", "drafts", "verses", "autoLevel",
+                      "llmUrl", "llmModel"]) {
+      if ($(id)) $(id).disabled = running;
+    }
     if (!running) setLevel(0);
   }
 
@@ -404,6 +408,8 @@
       $("detail").textContent = "That's the spoken language, so only the spoken words will show.";
     try { await post("/api/langs", { src, tgts: chosenTgts() }); } catch (e) { showNote(e); }
     renderVoiceRows();
+    fillWordFixes();
+    renderFreeVoiceButton();
   }
   $("src").addEventListener("change", sendTgts);
   $("tgt").addEventListener("change", sendTgts);
@@ -421,15 +427,18 @@
   }
 
   // ------------------------------------------------------------------ preview
-  // Whole screen: the page fills the miniature. Bar or column: it sits where its window goes.
+  // Whole screen: the page fills the miniature. Strip, bar or column: it sits where its window goes.
   let previewLayout = "full";
-  let arranging = false;     // the church screen's bar or column shows its move-and-resize frame
+  let previewOverlayPos = "bottom";
+  let previewSidePos = "right";
+  let arranging = false;     // the church screen's overlay shows its move-and-resize frame
   function fitPreview() {
     const box = $("preview"), frame = $("previewFrame");
     const k = box.clientWidth / 1920;
     let w = 1920, h = 1080, x = 0, y = 0;
-    if (previewLayout === "bar") { h = Math.round(1080 * area.bar); y = 1080 - h; }
-    if (previewLayout === "side") { w = Math.round(1920 * area.side); x = 1920 - w; }
+    if (previewLayout === "strip") { h = Math.round(1080 * area.strip); y = previewOverlayPos === "top" ? 0 : 1080 - h; }
+    if (previewLayout === "bar") { h = Math.round(1080 * area.bar); y = previewOverlayPos === "top" ? 0 : 1080 - h; }
+    if (previewLayout === "side") { w = Math.round(1920 * area.side); x = previewSidePos === "left" ? 0 : 1920 - w; }
     frame.style.width = w + "px";
     frame.style.height = h + "px";
     frame.style.transform = `translate(${x * k}px, ${y * k}px) scale(${k})`;
@@ -444,15 +453,29 @@
   }
   new ResizeObserver(fitPreview).observe($("preview"));
 
-  // How much of the screen the bar (height) or column (width) takes: one slider, for whichever is chosen.
+  // How much of the screen the strip, bar or column takes: one slider, for whichever is chosen.
+  function areaKey(l) {
+    return l === "strip" ? "stripSize" : l === "bar" ? "barSize" : "sideSize";
+  }
   function showArea() {
     const l = previewLayout;
-    $("areaField").hidden = l === "full";
+    $("overlayControls").hidden = l === "full";
     $("arrangeField").hidden = l === "full";
     if (l === "full") return;
-    $("areaName").textContent = l === "bar" ? "Bar height" : "Column width";
+    $("areaName").textContent = l === "strip" ? "Strip height" : l === "bar" ? "Bar height" : "Column width";
     $("area").value = area[l];
     $("areaOut").textContent = Math.round(area[l] * 100) + "%";
+    const ep = $("edgePos");
+    ep.textContent = "";
+    if (l === "side") {
+      ep.add(new Option("Right edge", "right"));
+      ep.add(new Option("Left edge", "left"));
+      ep.value = previewSidePos;
+    } else {
+      ep.add(new Option("Bottom edge", "bottom"));
+      ep.add(new Option("Top edge", "top"));
+      ep.value = previewOverlayPos;
+    }
   }
   $("area").addEventListener("input", (e) => {
     area[previewLayout] = Number(e.target.value);
@@ -461,7 +484,34 @@
   });
   // The church-screen window is rebuilt at the new size, so send it once the slider is let go.
   $("area").addEventListener("change", (e) => {
-    sendDisplay({ [previewLayout === "bar" ? "barSize" : "sideSize"]: Number(e.target.value) });
+    sendDisplay({ [areaKey(previewLayout)]: Number(e.target.value) });
+  });
+  $("edgePos").addEventListener("change", (e) => {
+    if (previewLayout === "side") {
+      previewSidePos = e.target.value;
+      sendDisplay({ sidePos: previewSidePos });
+    } else {
+      previewOverlayPos = e.target.value;
+      sendDisplay({ overlayPos: previewOverlayPos });
+    }
+    fitPreview();
+  });
+  $("bgOpacity").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    $("bgOpacityOut").textContent = Math.round(v * 100) + "%";
+    sendDisplay({ bgOpacity: v }, 50);
+  });
+  $("overlayBg").addEventListener("change", (e) => sendDisplay({ overlayBg: e.target.value }));
+  $("copyOverlay").addEventListener("click", async () => {
+    const l = previewLayout === "full" ? "strip" : previewLayout;
+    const bg = $("overlayBg").value || "clear";
+    const url = `${location.origin}/screen?layout=${l}&bg=${bg}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      $("arrangeHint").textContent = `Copied ${url} — paste it as a Browser Source in OBS or Web Prop in ProPresenter.`;
+    } catch (_) {
+      $("arrangeHint").textContent = `Overlay URL: ${url}`;
+    }
   });
 
   // ------------------------------------------------------------------ display
@@ -469,11 +519,30 @@
     if (!d) return;
     if (d.fontScale != null) { $("fontScale").value = d.fontScale; $("sizeOut").textContent = Math.round(d.fontScale * 100) + "%"; }
     if (d.visibleRows != null) $("visibleRows").value = String(d.visibleRows);
-    for (const k of ["swap", "labels", "wakeLock", "showSrc"]) if (d[k] != null) $(k).checked = !!d[k];
+    for (const k of ["swap", "labels", "showQr", "wakeLock", "showSrc", "textShadow", "fadeOld", "animate"]) {
+      if (d[k] != null && $(k)) $(k).checked = !!d[k];
+    }
+    if (d.stripSize != null) area.strip = Number(d.stripSize);
     if (d.barSize != null) area.bar = Number(d.barSize);
     if (d.sideSize != null) area.side = Number(d.sideSize);
+    if (d.overlayPos) previewOverlayPos = d.overlayPos;
+    if (d.sidePos) previewSidePos = d.sidePos;
+    if (d.overlayBg != null) $("overlayBg").value = d.overlayBg;
+    if (d.bgOpacity != null) { $("bgOpacity").value = d.bgOpacity; $("bgOpacityOut").textContent = Math.round(Number(d.bgOpacity) * 100) + "%"; }
+    if (d.textColor) $("textColor").value = d.textColor;
+    if (d.dstColor !== undefined) $("dstColor").value = d.dstColor || $("textColor").value || "#ededef";
+    if (d.bgColor) $("bgColor").value = d.bgColor;
+    if (d.textAlign) $("textAlign").value = d.textAlign;
+    if (d.lineHeight != null) { $("lineHeight").value = d.lineHeight; $("lineHeightOut").textContent = Number(d.lineHeight).toFixed(2); }
+    if (d.srcRatio != null) { $("srcRatio").value = d.srcRatio; $("srcRatioOut").textContent = Math.round(Number(d.srcRatio) * 100) + "%"; }
+    if (d.padX != null) { $("padX").value = d.padX; $("padXOut").textContent = d.padX + "%"; }
+    if (d.padY != null) { $("padY").value = d.padY; $("padYOut").textContent = d.padY + "%"; }
+    if (d.qrPos) $("qrPos").value = d.qrPos;
+    if (d.qrSize) $("qrSize").value = d.qrSize;
+    if (d.churchName !== undefined && document.activeElement !== $("churchName")) $("churchName").value = d.churchName || "";
+    if (d.standbyText !== undefined && document.activeElement !== $("standbyText")) $("standbyText").value = d.standbyText || "";
     if (d.layout) { $("layout").value = d.layout; setPreviewLayout(d.layout); }
-    if (d.barSize != null || d.sideSize != null) { showArea(); fitPreview(); }
+    if (d.stripSize != null || d.barSize != null || d.sideSize != null || d.overlayPos || d.sidePos) { showArea(); fitPreview(); }
     if (d.arrange != null) {
       arranging = !!d.arrange;
       $("arrange").textContent = arranging ? "Done" : "Move or resize on the church screen";
@@ -508,9 +577,71 @@
   $("layout").addEventListener("change", (e) => sendDisplay({ layout: e.target.value, arrange: false }));
   // Move or resize the bar or column with the mouse, right on the church screen (screen.js).
   $("arrange").addEventListener("click", () => sendDisplay({ arrange: !arranging }));
-  for (const k of ["swap", "labels", "wakeLock", "showSrc"]) {
+  for (const k of ["swap", "labels", "showQr", "wakeLock", "showSrc", "textShadow", "fadeOld", "animate"]) {
     $(k).addEventListener("change", (e) => sendDisplay({ [k]: e.target.checked }));
   }
+  $("textColor").addEventListener("input", (e) => sendDisplay({ textColor: e.target.value }, 60));
+  $("dstColor").addEventListener("input", (e) => sendDisplay({ dstColor: e.target.value }, 60));
+  $("dstColorReset").addEventListener("click", () => {
+    $("dstColor").value = $("textColor").value || "#ededef";
+    sendDisplay({ dstColor: "" });
+  });
+  $("bgColor").addEventListener("input", (e) => sendDisplay({ bgColor: e.target.value }, 60));
+  $("textAlign").addEventListener("change", (e) => sendDisplay({ textAlign: e.target.value }));
+  $("qrPos").addEventListener("change", (e) => sendDisplay({ qrPos: e.target.value }));
+  $("qrSize").addEventListener("change", (e) => sendDisplay({ qrSize: e.target.value }));
+  $("lineHeight").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    $("lineHeightOut").textContent = v.toFixed(2);
+    sendDisplay({ lineHeight: v }, 60);
+  });
+  $("srcRatio").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    $("srcRatioOut").textContent = Math.round(v * 100) + "%";
+    sendDisplay({ srcRatio: v }, 60);
+  });
+  $("padX").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    $("padXOut").textContent = v + "%";
+    sendDisplay({ padX: v }, 60);
+  });
+  $("padY").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    $("padYOut").textContent = v + "%";
+    sendDisplay({ padY: v }, 60);
+  });
+  $("churchName").addEventListener("change", (e) => sendDisplay({ churchName: e.target.value }));
+  $("standbyText").addEventListener("change", (e) => sendDisplay({ standbyText: e.target.value }));
+  $("resetDisplay").addEventListener("click", async () => {
+    try {
+      const r = await post("/api/display/reset");
+      if (r.display) showDisplay(r.display);
+    } catch (e) { showNote(e); }
+  });
+  $("pauseSec").addEventListener("input", (e) => { $("pauseSecOut").textContent = Number(e.target.value).toFixed(2) + " s"; });
+  $("maxWords").addEventListener("input", (e) => { $("maxWordsOut").textContent = String(e.target.value); });
+  $("mt").addEventListener("change", () => { $("ollamaFields").hidden = $("mt").value !== "llm"; });
+  $("exportConfig").addEventListener("click", async () => {
+    try {
+      const cfg = await fetch("/api/config/export").then((r) => r.json());
+      const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "church-translate-setup.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    } catch (e) { showNote(e); }
+  });
+  $("importConfig").addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      await post("/api/config/import", parsed);
+      location.reload();
+    } catch (err) { showNote(err); }
+  });
   $("clear").addEventListener("click", () => post("/api/clear").catch(showNote));
   $("openTranscripts").addEventListener("click", () => post("/api/open-transcripts").catch(showNote));
 
@@ -632,6 +763,12 @@
           src, tgts: chosenTgts(), input: pick.input, inputName: pick.inputName,
           channel: chosenChannel(),
           mt: $("mt").value, model: modelFor($("model").value, src), churchWords: $("churchWords").checked,
+          pauseSec: Number($("pauseSec").value), maxWords: Number($("maxWords").value),
+          drafts: $("drafts").checked, verses: $("verses").checked, autoLevel: $("autoLevel").checked,
+          mtBeam: $("mtBeam").value ? Number($("mtBeam").value) : null,
+          nllbSize: $("nllbSize").value || "",
+          llmUrl: $("llmUrl").value.trim() || "http://127.0.0.1:11434",
+          llmModel: $("llmModel").value.trim() || "qwen3:8b",
           voice: settings.voice,
         });
       }
@@ -668,12 +805,266 @@
     } catch (e) { showNote(e); }
   });
 
+  // ------------------------------------------------------------------ custom word fixes + hints
+  let savedFixes = {};
+  function fillWordFixes() {
+    const code = $("tgt").value || "th";
+    const info = langs.find((x) => x.code === code);
+    $("fixesLangName").textContent = info ? info.name : code;
+    const pairs = Array.isArray(savedFixes[code]) ? savedFixes[code] : [];
+    $("wordFixes").value = pairs.map((p) => `${p[0]} = ${p[1]}`).join("\n");
+  }
+  function parseWordFixes(raw) {
+    const out = [];
+    for (const line of String(raw || "").split(/\r?\n/)) {
+      const m = line.match(/^\s*([^=→]+?)\s*(?:=|->|→)\s*(.+?)\s*$/);
+      if (m && m[1] && m[2]) out.push([m[1], m[2]]);
+    }
+    return out;
+  }
   $("saveHints").addEventListener("click", async () => {
     try {
-      await post("/api/glossary", { hints: $("hints").value });
+      const code = $("tgt").value || "th";
+      savedFixes[code] = parseWordFixes($("wordFixes").value);
+      await post("/api/glossary", { hints: $("hints").value, fix: savedFixes });
       $("hintsSaved").textContent = running ? "Saved. Used from the next Start." : "Saved.";
     } catch (e) { showNote(e); }
   });
+
+  // ------------------------------------------------------------------ Phones & live voice (QR code)
+  let lanOn = false, lanCli = false, currentListenUrl = "", phoneVoiceCfg = {}, freeCatalog = [];
+  async function loadFreeVoices() {
+    try {
+      const r = await fetch("/api/free-voices").then((x) => x.json());
+      freeCatalog = r.catalog || [];
+      renderFreeVoiceButton(r.downloads || {});
+    } catch (_) {}
+  }
+  function renderFreeVoiceButton(downloads = {}) {
+    const code = $("tgt") ? $("tgt").value : "th";
+    const entry = freeCatalog.find((c) => c.engine === "piper" && c.lang === code);
+    const btn = $("freeVoiceDl"), note = $("freeVoiceNote");
+    if (!btn || !note) return;
+    if (!entry) {
+      btn.hidden = true;
+      note.textContent = "Using Kokoro-82M / phone speech for this language (21+ Piper languages also downloadable).";
+      return;
+    }
+    const dl = downloads[code];
+    if (dl && dl.state === "downloading") {
+      btn.hidden = false; btn.disabled = true;
+      const pct = dl.total ? Math.round((100 * dl.done) / dl.total) : 0;
+      btn.textContent = `Downloading ${entry.label}… ${pct}%`;
+      note.textContent = "Free offline neural voice (verified checksum).";
+      setTimeout(loadFreeVoices, 1200);
+      return;
+    }
+    btn.hidden = false; btn.disabled = false;
+    if (entry.installed) {
+      btn.textContent = `${entry.label} installed ✓`;
+      btn.disabled = true;
+      note.textContent = "Ready offline for phones and speakers.";
+    } else {
+      btn.textContent = `Download free ${entry.label} (~${entry.sizeMB} MB)`;
+      note.textContent = dl && dl.state === "failed" ? `Download failed: ${dl.error || "try again"}` : "Free, offline, zero subscription.";
+    }
+  }
+  $("freeVoiceDl").addEventListener("click", async () => {
+    const code = $("tgt").value;
+    try {
+      await post("/api/free-voices/download", { lang: code });
+      loadFreeVoices();
+    } catch (e) { $("freeVoiceNote").textContent = plain(e.message); }
+  });
+
+  function renderPhonePanel(st) {
+    if (st.lanActive != null) lanOn = !!st.lanActive;
+    if (st.lanCli != null) lanCli = !!st.lanCli;
+    if (st.listenUrl !== undefined) currentListenUrl = st.listenUrl || "";
+    if (st.settings && st.settings.phoneVoice) phoneVoiceCfg = st.settings.phoneVoice;
+    else if (st.phoneVoice) phoneVoiceCfg = st.phoneVoice;
+    if (st.settings && st.settings.publicUrl !== undefined && document.activeElement !== $("publicUrl")) {
+      $("publicUrl").value = st.settings.publicUrl || "";
+    } else if (st.publicUrl !== undefined && document.activeElement !== $("publicUrl")) {
+      $("publicUrl").value = st.publicUrl || "";
+    }
+    if (st.settings && st.settings.maxPhoneLangs != null) $("maxPhoneLangs").value = String(st.settings.maxPhoneLangs);
+    else if (st.maxPhoneLangs != null) $("maxPhoneLangs").value = String(st.maxPhoneLangs);
+
+    const btn = $("lanToggle");
+    btn.textContent = lanOn ? (lanCli ? "Phone Wi-Fi on (--lan)" : "Turn off Phone Wi-Fi") : "Turn on Phone Wi-Fi & QR";
+    btn.setAttribute("aria-pressed", String(lanOn));
+    btn.classList.toggle("riah-button--primary", !lanOn);
+    btn.disabled = lanCli;
+    $("phoneBody").hidden = !lanOn;
+    if (lanOn && currentListenUrl) {
+      $("listenUrlText").textContent = currentListenUrl;
+      $("opQrImg").src = `/api/qr.svg?target=listen&v=${encodeURIComponent(currentListenUrl)}`;
+      $("openListenPage").href = "/listen";
+    }
+    if (st.lanUrl) $("lanNote").textContent = `Phones: ${currentListenUrl || st.lanUrl}`;
+    else $("lanNote").textContent = "";
+
+    $("allowAnyLang").checked = phoneVoiceCfg.allowAnyLang !== false;
+    const prov = ["offline", "elevenlabs", "custom"].includes(phoneVoiceCfg.provider) ? phoneVoiceCfg.provider : "offline";
+    $("phoneVoiceProvider").value = prov;
+    $("freeVoiceBox").hidden = prov !== "offline";
+    $("elevenBox").hidden = prov !== "elevenlabs";
+    $("customTtsBox").hidden = prov !== "custom";
+    const sp = Number(phoneVoiceCfg.speed || 1.0);
+    $("phoneSpeed").value = String(sp);
+    $("phoneSpeedOut").textContent = sp.toFixed(2) + "×";
+    if (phoneVoiceCfg.elevenLabsModel) $("elModel").value = phoneVoiceCfg.elevenLabsModel;
+    const stab = Number(phoneVoiceCfg.elevenLabsStability ?? 0.55);
+    const sim = Number(phoneVoiceCfg.elevenLabsSimilarity ?? 0.78);
+    $("elStability").value = String(stab); $("elStabOut").textContent = Math.round(stab * 100) + "%";
+    $("elSimilarity").value = String(sim); $("elSimOut").textContent = Math.round(sim * 100) + "%";
+    if (phoneVoiceCfg.customTtsUrl !== undefined && document.activeElement !== $("customTtsUrl")) $("customTtsUrl").value = phoneVoiceCfg.customTtsUrl || "";
+    if (phoneVoiceCfg.customTtsVoice !== undefined && document.activeElement !== $("customTtsVoice")) $("customTtsVoice").value = phoneVoiceCfg.customTtsVoice || "";
+    if (phoneVoiceCfg.customTtsModel !== undefined && document.activeElement !== $("customTtsModel")) $("customTtsModel").value = phoneVoiceCfg.customTtsModel || "";
+    if (phoneVoiceCfg.elevenLabsConfigured) {
+      $("elKey").placeholder = phoneVoiceCfg.elevenLabsFromEnv
+        ? "Using ELEVENLABS_API_KEY from this computer"
+        : "Saved on this computer (enter a new key to replace)";
+    }
+    renderPhoneStats(st.phoneListeners, st.phoneAudio);
+  }
+
+  function renderPhoneStats(pl, pa) {
+    if (pl) {
+      const n = pl.total || 0, vn = pl.voiceTotal || 0;
+      const parts = Object.entries(pl.langs || {}).map(([c, k]) => {
+        const info = langs.find((x) => x.code === c);
+        return `${info ? info.name : c} ${k}`;
+      });
+      $("phoneStats").textContent = n
+        ? `${n} phone${n === 1 ? "" : "s"} connected · ${vn} listening with voice${parts.length ? ` (${parts.join(", ")})` : ""}.`
+        : "No phones connected yet. Scan the QR code from any phone on church Wi-Fi.";
+    }
+    if (pa) {
+      const ch = pa.chars || 0, cl = pa.clips || 0;
+      let msg = `${cl} voice line${cl === 1 ? "" : "s"} sent (${ch.toLocaleString()} ElevenLabs chars this service).`;
+      if (pa.fallbacks) msg += ` ${pa.fallbacks} line${pa.fallbacks === 1 ? "" : "s"} fell back to offline voice.`;
+      if (pa.lastError) msg += ` Last note: ${pa.lastError}`;
+      $("elUsage").textContent = msg;
+    }
+  }
+
+  async function loadElevenVoices(fresh = false) {
+    $("elNote").textContent = "Loading ElevenLabs voices…";
+    try {
+      const r = await fetch(`/api/elevenlabs/voices?fresh=${fresh ? 1 : 0}`).then((x) => x.json());
+      if (!r.ok) { $("elNote").textContent = r.error || "Couldn't load ElevenLabs voices."; return; }
+      const sel = $("elVoice");
+      sel.textContent = "";
+      for (const v of r.voices || []) {
+        const tag = v.category && v.category !== "premade" ? ` (${v.category})` : "";
+        sel.add(new Option(`${v.name}${tag}`, v.id));
+      }
+      if (phoneVoiceCfg.elevenLabsVoice && [...sel.options].some((o) => o.value === phoneVoiceCfg.elevenLabsVoice)) {
+        sel.value = phoneVoiceCfg.elevenLabsVoice;
+      } else if (sel.options.length) {
+        sel.selectedIndex = 0;
+        await post("/api/phone-voice", { elevenLabsVoice: sel.value });
+      }
+      $("elNote").textContent = `${(r.voices || []).length} voices loaded.`;
+    } catch (e) {
+      $("elNote").textContent = plain(e.message);
+    }
+  }
+
+  $("lanToggle").addEventListener("click", async () => {
+    try {
+      const r = await post("/api/lan", { on: !lanOn });
+      renderPhonePanel(r);
+    } catch (e) { showNote(e); }
+  });
+  $("copyListenUrl").addEventListener("click", async () => {
+    if (!currentListenUrl) return;
+    try {
+      await navigator.clipboard.writeText(currentListenUrl);
+      $("phoneStats").textContent = `Copied ${currentListenUrl}`;
+    } catch (_) {}
+  });
+  $("allowAnyLang").addEventListener("change", async (e) => {
+    try { await post("/api/lan", { allowAnyLang: e.target.checked }); } catch (err) { showNote(err); }
+  });
+  $("phoneVoiceProvider").addEventListener("change", async (e) => {
+    const provider = e.target.value;
+    $("freeVoiceBox").hidden = provider !== "offline";
+    $("elevenBox").hidden = provider !== "elevenlabs";
+    $("customTtsBox").hidden = provider !== "custom";
+    try {
+      const r = await post("/api/phone-voice", { provider });
+      renderPhonePanel(r);
+      if (provider === "elevenlabs" && r.phoneVoice && r.phoneVoice.elevenLabsConfigured) loadElevenVoices(false);
+    } catch (err) { showNote(err); }
+  });
+  $("phoneSpeed").addEventListener("input", (e) => { $("phoneSpeedOut").textContent = Number(e.target.value).toFixed(2) + "×"; });
+  $("phoneSpeed").addEventListener("change", (e) => post("/api/phone-voice", { speed: Number(e.target.value) }).catch(showNote));
+  $("elModel").addEventListener("change", (e) => post("/api/phone-voice", { elevenLabsModel: e.target.value }).catch(showNote));
+  $("elStability").addEventListener("input", (e) => { $("elStabOut").textContent = Math.round(Number(e.target.value) * 100) + "%"; });
+  $("elStability").addEventListener("change", (e) => post("/api/phone-voice", { elevenLabsStability: Number(e.target.value) }).catch(showNote));
+  $("elSimilarity").addEventListener("input", (e) => { $("elSimOut").textContent = Math.round(Number(e.target.value) * 100) + "%"; });
+  $("elSimilarity").addEventListener("change", (e) => post("/api/phone-voice", { elevenLabsSimilarity: Number(e.target.value) }).catch(showNote));
+  $("saveCustomTts").addEventListener("click", async () => {
+    try {
+      const patch = {
+        provider: "custom",
+        customTtsUrl: $("customTtsUrl").value.trim(),
+        customTtsVoice: $("customTtsVoice").value.trim(),
+        customTtsModel: $("customTtsModel").value.trim(),
+      };
+      if ($("customTtsKey").value.trim()) patch.customTtsKey = $("customTtsKey").value.trim();
+      const r = await post("/api/phone-voice", patch);
+      $("customTtsKey").value = "";
+      renderPhonePanel(r);
+      $("customTtsNote").textContent = "Saved.";
+    } catch (e) { $("customTtsNote").textContent = plain(e.message); }
+  });
+  $("publicUrl").addEventListener("change", async (e) => {
+    try { renderPhonePanel(await post("/api/lan", { publicUrl: e.target.value.trim() })); } catch (err) { showNote(err); }
+  });
+  $("maxPhoneLangs").addEventListener("change", async (e) => {
+    try { renderPhonePanel(await post("/api/lan", { maxPhoneLangs: Number(e.target.value) })); } catch (err) { showNote(err); }
+  });
+  $("elLoadVoices").addEventListener("click", async () => {
+    const key = $("elKey").value.trim();
+    try {
+      const patch = { provider: "elevenlabs" };
+      if (key) patch.elevenLabsKey = key;
+      const r = await post("/api/phone-voice", patch);
+      $("elKey").value = "";
+      renderPhonePanel(r);
+      await loadElevenVoices(true);
+    } catch (e) { $("elNote").textContent = plain(e.message); }
+  });
+  $("elVoice").addEventListener("change", async (e) => {
+    if (!e.target.value) return;
+    try {
+      const r = await post("/api/phone-voice", { elevenLabsVoice: e.target.value, provider: "elevenlabs" });
+      renderPhonePanel(r);
+      $("elNote").textContent = "Voice saved.";
+    } catch (err) { $("elNote").textContent = plain(err.message); }
+  });
+  $("elTest").addEventListener("click", async () => {
+    $("elNote").textContent = "Generating sample…";
+    try {
+      const r = await post("/api/elevenlabs/test", {
+        voiceId: $("elVoice").value || undefined,
+        lang: $("tgt").value || "th",
+      });
+      if (!r.ok) { $("elNote").textContent = r.error || "Test failed."; return; }
+      const el = $("elTestAudio");
+      el.src = `data:${r.mime || "audio/mpeg"};base64,${r.audio}`;
+      await el.play();
+      $("elNote").textContent = "Playing ElevenLabs sample.";
+    } catch (e) { $("elNote").textContent = plain(e.message); }
+  });
+  setInterval(() => {
+    if (!lanOn) return;
+    fetch("/api/state").then((r) => r.json()).then((st) => renderPhoneStats(st.phoneListeners, st.phoneAudio)).catch(() => {});
+  }, 5000);
 
   // ------------------------------------------------------------------ sermon notes
   // The file goes to the app on this computer, which keeps only the names and Bible passages in it.
@@ -784,17 +1175,35 @@
     window.addEventListener("focus", refreshInputs);   // back to the app after plugging something in
     window.addEventListener("focus", refreshOutputs);
     $("mt").value = settings.mt || "nllb";
+    $("ollamaFields").hidden = $("mt").value !== "llm";
+    $("llmUrl").value = settings.llmUrl || "http://127.0.0.1:11434";
+    $("llmModel").value = settings.llmModel || "qwen3:8b";
     $("model").value = choiceFor(settings.model);
+    $("mtBeam").value = settings.mtBeam ? String(settings.mtBeam) : "";
+    $("nllbSize").value = settings.nllbSize || "";
+    const ps = Number(settings.pauseSec ?? 0.65);
+    $("pauseSec").value = String(ps); $("pauseSecOut").textContent = ps.toFixed(2) + " s";
+    const mw = Number(settings.maxWords ?? 22);
+    $("maxWords").value = String(mw); $("maxWordsOut").textContent = String(mw);
     $("churchWords").checked = settings.churchWords !== false;
+    $("drafts").checked = settings.drafts !== false;
+    $("verses").checked = settings.verses !== false;
+    $("autoLevel").checked = settings.autoLevel !== false;
     $("hints").value = (st.glossary && st.glossary.hints) || "";
+    savedFixes = (st.glossary && st.glossary.fix) || {};
+    fillWordFixes();
     showNotes(st.notes);
     showDisplay(st.display);
+    renderPhonePanel(st);
+    loadFreeVoices();
+    if (phoneVoiceCfg.provider === "elevenlabs" && phoneVoiceCfg.elevenLabsConfigured) {
+      loadElevenVoices(false);
+    }
     setStatus(st.status.state, st.status.detail);
     setLag(st.stats);
     $("version").textContent = `Riah Church Translate ${st.version}`;
     showUpdate(st.update);
     watchForUpdate();
-    if (st.lanUrl) $("lanNote").textContent = `Another computer can show the screen at ${st.lanUrl}`;
     fitPreview();
     renderVoiceRows();
     showVoicePack();

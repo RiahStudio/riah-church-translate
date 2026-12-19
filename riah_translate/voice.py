@@ -38,6 +38,7 @@ import wave
 from io import BytesIO
 
 from . import audio
+from . import mms_voice
 from . import neural_voice
 from . import piper_voice
 
@@ -63,6 +64,8 @@ LOCALES = {
     "de": ("de_DE", "de_"),
     "pt": ("pt_BR", "pt_PT", "pt_"),
     "ru": ("ru_RU", "ru_"),
+    "ach": (),          # Acholi: no computer voice anywhere; the MMS voice is the only one
+    "lug_Latn": (),     # Luganda: same
 }
 
 RATE = 190            # words per minute; slightly brisk reads keep up with a pulpit pace
@@ -542,6 +545,12 @@ class VoiceOut:
     def _synth(self, voice, cfg, text, np):
         """The line as sound: a neural voice when one is installed for the language, otherwise
         macOS's own voice."""
+        if mms_voice.is_mms(voice):
+            try:
+                return mms_voice.synthesize(text, voice, self._lang_of(voice, cfg), speed=self._speed(cfg))
+            except Exception as e:
+                self._tell(("mms", id(cfg)), f"The natural voice could not start ({e}).")
+                raise
         if piper_voice.is_piper(voice):
             try:
                 return piper_voice.synthesize(text, voice, self._lang_of(voice, cfg), speed=self._speed(cfg))

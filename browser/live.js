@@ -263,11 +263,20 @@ function chosenChannel() {
 }
 
 // ---------------------------------------------------------------------- display
+let previewLayout = "full";
 function showDisplay(d) {
   if (!d) return;
   if (d.fontScale != null) { $("fontScale").value = d.fontScale; $("sizeOut").textContent = Math.round(d.fontScale * 100) + "%"; }
   if (d.visibleRows != null) $("visibleRows").value = String(d.visibleRows);
   for (const k of ["swap", "labels", "wakeLock", "showSrc"]) if (d[k] != null) $(k).checked = !!d[k];
+  if (d.layout && $("layout")) {
+    $("layout").value = d.layout;
+    if (d.layout !== previewLayout) {
+      previewLayout = d.layout;
+      $("previewFrame").src = d.layout === "full" ? "screen/screen.html" : `screen/screen.html?layout=${d.layout}`;
+      fitPreview();
+    }
+  }
   if (d.hidden != null) {
     $("hide").textContent = d.hidden ? "Show subtitles" : "Hide subtitles";
     $("hide").setAttribute("aria-pressed", String(!!d.hidden));
@@ -283,7 +292,14 @@ function sendDisplay(patch) {
 
 function fitPreview() {
   const box = $("preview"), frame = $("previewFrame");
-  frame.style.transform = `scale(${box.clientWidth / 1920})`;
+  const k = box.clientWidth / 1920;
+  let w = 1920, h = 1080, x = 0, y = 0;
+  if (previewLayout === "strip") { h = Math.round(1080 * 0.14); y = 1080 - h; }
+  else if (previewLayout === "bar") { h = Math.round(1080 * 0.28); y = 1080 - h; }
+  else if (previewLayout === "side") { w = Math.round(1920 * 0.30); x = 1920 - w; }
+  frame.style.width = w + "px";
+  frame.style.height = h + "px";
+  frame.style.transform = `translate(${x * k}px, ${y * k}px) scale(${k})`;
 }
 
 // ---------------------------------------------------------------------- keep the computer awake while live
@@ -502,11 +518,14 @@ function wire() {
     sendDisplay({ fontScale: v });
   });
   $("visibleRows").addEventListener("change", (e) => sendDisplay({ visibleRows: Number(e.target.value) }));
+  if ($("layout")) $("layout").addEventListener("change", (e) => sendDisplay({ layout: e.target.value }));
   for (const k of ["swap", "labels", "wakeLock", "showSrc"]) $(k).addEventListener("change", (e) => sendDisplay({ [k]: e.target.checked }));
   $("hide").addEventListener("click", () => sendDisplay({ hidden: $("hide").getAttribute("aria-pressed") !== "true" }));
   $("clear").addEventListener("click", () => hub.publish({ type: "clear" }));
   $("openScreen").addEventListener("click", () => {
-    const w = window.open(new URL("screen/screen.html", HERE).href, "riah-church-screen");
+    const l = ($("layout") && $("layout").value) || "full";
+    const rel = l === "full" ? "screen/screen.html" : `screen/screen.html?layout=${l}`;
+    const w = window.open(new URL(rel, HERE).href, "riah-church-screen");
     $("detail").textContent = w ? "Drag that window to the projector, then press F." : "Pop-ups are blocked. Allow them for this page, then try again.";
   });
 

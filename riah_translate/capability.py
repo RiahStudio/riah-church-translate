@@ -25,9 +25,15 @@ keep up.
 """
 from __future__ import annotations
 
+import json
 import os
+import platform
+import sys
+import time
+from pathlib import Path
 
 LANES = ("full", "light", "block", "text")
+BENCH_TTL_SEC = 30 * 86400   # re-measure once a month or if hardware / language changes
 
 # seconds for one six-second Whisper test pass (what models.choose_whisper measures)
 FULL_MAX = 0.8
@@ -72,21 +78,80 @@ def settings(lane: str) -> dict:
     return dict(SETTINGS[lane], lane=lane)
 
 
+def _fingerprint(src: str, threads: int, ram_gb: float) -> str:
+    """Stable key for this computer + spoken language so repeat launches skip the 6-10 s benchmark."""
+    return f"{sys.platform}|{platform.machine()}|{os.cpu_count() or 0}|{round(ram_gb, 1)}|{src}|{threads}"
+
+
+def _cache_path() -> Path:
+    from .models import app_data_dir
+    return app_data_dir() / "capability.json"
+
+
+def _read_cache(fp: str) -> dict | None:
+    if os.environ.get("RIAH_BENCH_FRESH"):
+        return None
+    try:
+        doc = json.loads(_cache_path().read_text(encoding="utf-8"))
+        row = doc.get(fp) if isinstance(doc, dict) else None
+        if (isinstance(row, dict) and row.get("lane") in SETTINGS and row.get("chosen_whisper")
+                and time.time() - float(row.get("cached_at", 0)) < BENCH_TTL_SEC):
+            out = settings(row["lane"])
+            out.update(pass_seconds=row.get("pass_seconds", 0.0), ram_gb=row.get("ram_gb", 0.0),
+                       chosen_whisper=row["chosen_whisper"], fast_enough=row.get("fast_enough", 0.8),
+                       cached=True)
+            return out
+    except Exception:
+        pass
+    return None
+
+
+def _write_cache(fp: str, rep: dict) -> None:
+    try:
+        p = _cache_path()
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+            if not isinstance(doc, dict):
+                doc = {}
+        except Exception:
+            doc = {}
+        doc[fp] = {
+            "lane": rep["lane"],
+            "pass_seconds": rep["pass_seconds"],
+            "ram_gb": rep["ram_gb"],
+            "chosen_whisper": rep["chosen_whisper"],
+            "fast_enough": rep["fast_enough"],
+            "cached_at": round(time.time(), 1),
+        }
+        tmp = p.with_name(p.name + ".new")
+        tmp.write_text(json.dumps(doc, indent=2), encoding="utf-8")
+        os.replace(tmp, p)
+    except Exception:
+        pass
+
+
 def measure(src: str = "en", threads: int = 0, on_status=None, log=None) -> dict:
-    """Look at this machine and say which lane it is in. Cheap enough to run at every start: one
-    Whisper pass on noise, and the speech model may be evicted again by the caller."""
+    """Look at this machine and say which lane it is in. Results are cached against the machine's
+    hardware fingerprint so repeat Sunday starts skip the 6-10 s speed test."""
     from .mt import total_ram_gb
     from .models import FAST_ENOUGH_SEC, _pass_seconds, choose_whisper, load_whisper
 
     ram = total_ram_gb()
     threads = threads or max(1, min(4, (os.cpu_count() or 2)))
+    fp = _fingerprint(src, threads, ram)
+    hit = _read_cache(fp)
+    if hit is not None:
+        if log:
+            log(f"speed check (cached): {hit['lane']} -> using {hit['chosen_whisper']}")
+        return hit
     whisper = choose_whisper(src, threads=threads, on_status=on_status, log=log)
     # choose_whisper already paid for one (or two) passes; measure the model it settled on
     took = _pass_seconds(load_whisper(whisper, threads=threads, on_status=on_status))
     lane = lane_for(took, ram)
     out = settings(lane)
     out.update(pass_seconds=round(took, 2), ram_gb=round(ram, 1), chosen_whisper=whisper,
-               fast_enough=FAST_ENOUGH_SEC)
+               fast_enough=FAST_ENOUGH_SEC, cached=False)
+    _write_cache(fp, out)
     return out
 
 

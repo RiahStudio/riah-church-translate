@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Listen live · Riah Church Translate</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="type/type.css">
+<link rel="stylesheet" href="vendor/riah-interface.css">
+<link rel="stylesheet" href="listen.css">
+</head>
+<body>
+<div class="riah-marks riah-marks--popup" aria-hidden="true">
+  <span class="riah-mark riah-mark--tl"></span><span class="riah-mark riah-mark--tr"></span>
+  <span class="riah-mark riah-mark--bl"></span><span class="riah-mark riah-mark--br"></span>
+  <span class="riah-slug riah-slug--tl">Live phone audio</span>
+  <span class="riah-slug riah-slug--br">RCT · 2026</span>
+</div>
+<header class="top">
+  <div class="riah-header top-brand">
+    <span class="riah-lockup"><span class="riah-wordmark">Riah</span> <span class="riah-product-name">Church Translate</span></span>
+    <span class="riah-status" id="liveChip" role="status">Connecting</span>
+  </div>
+  <div class="top-controls">
+    <label class="lang-wrap">
+      <span class="sr-only">Your language</span>
+      <select class="riah-input lang-select" id="langSelect" aria-label="Your language"></select>
+    </label>
+    <button class="riah-button riah-button--primary voice-btn" id="voiceBtn" type="button" aria-pressed="false">
+      Listen with voice
+    </button>
+  </div>
+  <div class="sub-controls">
+    <button class="chip-btn" id="sizeDown" type="button" aria-label="Smaller text">A−</button>
+    <button class="chip-btn" id="sizeUp" type="button" aria-label="Larger text">A+</button>
+    <button class="chip-btn" id="showSrcBtn" type="button" aria-pressed="true">Spoken</button>
+    <button class="chip-btn" id="speedBtn" type="button" aria-label="Voice speed">1.0×</button>
+    <button class="chip-btn" id="pocketBtn" type="button" aria-pressed="false">Pocket mode</button>
+    <button class="chip-btn" id="tuneBtn" type="button" aria-expanded="false" aria-controls="tuneDrawer">Customize</button>
+  </div>
+  <div class="tune-drawer" id="tuneDrawer" hidden>
+    <div class="tune-row">
+      <label class="tune-field"><span>Theme</span>
+        <select class="riah-input tune-select" id="themeSelect">
+          <option value="black">Pure black (sanctuary)</option>
+          <option value="slate">Soft dark</option>
+          <option value="contrast">High contrast (yellow)</option>
+          <option value="light">Light (daytime / outdoor)</option>
+        </select></label>
+      <label class="tune-field"><span>Volume <output id="volOut">100%</output></span>
+        <input type="range" id="volRange" min="0" max="1" step="0.05" value="1"></label>
+    </div>
+    <div class="tune-row">
+      <label class="tune-field"><span>Voice speed <output id="speedOut">1.0×</output></span>
+        <input type="range" id="speedRange" min="0.7" max="1.5" step="0.05" value="1"></label>
+      <div class="tune-checks">
+        <label class="tune-check"><input type="checkbox" id="autoScrollChk" checked> Auto-scroll</label>
+        <label class="tune-check"><input type="checkbox" id="wakeChk" checked> Keep awake</label>
+      </div>
+    </div>
+    <div class="tune-actions">
+      <button class="chip-btn" id="resetPhoneBtn" type="button">Reset phone view</button>
+    </div>
+  </div>
+</header>
+
+<main class="feed" id="feed" aria-live="polite">
+  <div class="empty" id="emptyState">
+    <p class="empty-title">Connected to church</p>
+    <p class="empty-sub" id="emptySub">Live translation will appear here when the preacher speaks. Tap <strong>Listen with voice</strong> to hear it in your earbuds.</p>
+  </div>
+  <div class="items" id="items"></div>
+  <div class="live-row" id="liveRow" hidden>
+    <div class="line-src" id="liveSrc"></div>
+    <div class="line-dst" id="liveDst"></div>
+  </div>
+</main>
+
+<div class="pocket-veil" id="pocketVeil" hidden>
+  <p class="pocket-state" id="pocketState">Voice listening</p>
+  <p class="pocket-lang" id="pocketLang"></p>
+  <p class="pocket-last" id="pocketLast"></p>
+  <button class="riah-button" id="pocketExit" type="button">Wake screen</button>
+</div>
+
+<audio id="player" preload="auto" playsinline></audio>
+<script src="listen.js"></script>
+</body>
+</html>

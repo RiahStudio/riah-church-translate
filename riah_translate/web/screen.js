@@ -11,11 +11,18 @@
   // The public demo (riahstudio.com/churchtranslate) plays a recorded run into this screen itself,
   // so there is no app to listen to. tools/build_demo.py marks its copy with data-feed="demo".
   const DEMO = document.documentElement.dataset.feed === "demo";
-  // ?layout=bar: a bar along the bottom of the church screen, over the slides. ?layout=side: a column on
-  // the right. The app opens these as a small see-through window on top of the slideshow (app.py).
-  const LAYOUT = new URLSearchParams(location.search).get("layout");
-  if (LAYOUT === "bar" || LAYOUT === "side") {
+  // ?layout=strip: compact lower-third under slides. ?layout=bar: bottom bar over slides.
+  // ?layout=side: right column. ?bg=dark|scrim|pill|clear overrides the overlay backdrop (ProPresenter / OBS).
+  const PARAMS = new URLSearchParams(location.search);
+  const LAYOUT = PARAMS.get("layout");
+  const URL_BG = PARAMS.get("bg");
+  if (LAYOUT === "strip" || LAYOUT === "bar" || LAYOUT === "side") {
     document.documentElement.dataset.layout = LAYOUT;
+    if (URL_BG && ["dark", "scrim", "pill", "clear"].includes(URL_BG)) {
+      document.documentElement.dataset.bg = URL_BG;
+    } else if (LAYOUT === "strip") {
+      document.documentElement.dataset.bg = "scrim";
+    }
     // A window of its own must stay see-through: a dark color scheme would give it a dark backdrop.
     // (The operator's miniature is inside a dark page, so it keeps the dark scheme.)
     if (window.top === window) document.documentElement.style.colorScheme = "normal";
@@ -26,7 +33,13 @@
 
   let names = {};          // code -> label shown above each column
   let langs = { src: "en", tgts: ["th"] };
-  let display = { fontScale: 1, swap: false, labels: true, visibleRows: 3, wakeLock: false, showSrc: true, hidden: false };
+  let display = {
+    fontScale: 1, swap: false, labels: true, visibleRows: 3, wakeLock: false, showSrc: true,
+    hidden: false, overlayBg: "", showQr: false, overlayPos: "bottom", sidePos: "right",
+    textAlign: "left", textColor: "#ededef", dstColor: "", bgColor: "#000000", bgOpacity: 0.84,
+    lineHeight: 1.3, padX: 5, padY: 4.5, srcRatio: 0.5, textShadow: false, fadeOld: true,
+    animate: true, qrPos: "tr", qrSize: "md", churchName: "", standbyText: "",
+  };
   let cols = [];           // [{code, role: "src" | "dst"}] in screen order
   // What is on screen, kept so the columns can be rebuilt when the languages change.
   let lines = [];          // {id, seg, src, dst: {lang: text}, draft: {lang: text}}
@@ -47,7 +60,13 @@
 
   function layout() {
     cols = columns();
-    const tmpl = cols.map((c) => (NARROW.has(c.code) ? "0.85fr" : "1fr")).join(" ");
+    let tmpl;
+    if (cols.length === 2 && cols.some((c) => c.role === "src") && cols.some((c) => c.role === "dst")) {
+      const r = Math.min(0.75, Math.max(0.25, Number(display.srcRatio) || 0.5));
+      tmpl = cols.map((c) => `${((c.role === "src" ? r : 1 - r) * 2).toFixed(3)}fr`).join(" ");
+    } else {
+      tmpl = cols.map((c) => (NARROW.has(c.code) ? "0.85fr" : "1fr")).join(" ");
+    }
     const root = document.documentElement.style;
     root.setProperty("--cols", tmpl);
     root.setProperty("--n", String(cols.length));
@@ -126,7 +145,7 @@
 
   // FLIP: remember where rows were, change the DOM, then glide them from old to new spots.
   function glide(change) {
-    if (reduceMotion) { change(); trim(); return; }
+    if (reduceMotion || display.animate === false) { change(); trim(); return; }
     const before = new Map();
     for (const r of rowsEl.children) {
       const box = r.getBoundingClientRect();
@@ -152,8 +171,10 @@
   }
 
   // Keep a few finished rows (the oldest fades away at the top), drop the rest.
+  // In compact strip mode keep at most 2 rows so the strip never crowds the slides.
   function trim() {
-    const keep = Math.max(1, Number(display.visibleRows) || 3) + 1;
+    const raw = Math.max(1, Number(display.visibleRows) || 3);
+    const keep = LAYOUT === "strip" ? Math.min(2, raw) : raw + 1;
     const done = [...rowsEl.querySelectorAll(".row.done")];
     for (const r of done.slice(0, Math.max(0, done.length - keep))) r.remove();
     if (lines.length > 40) lines = lines.slice(-20);
@@ -244,19 +265,72 @@
     renderAll();
   }
 
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+    if (!m) return "0, 0, 0";
+    const n = parseInt(m[1], 16);
+    return `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+  }
+
   // ------------------------------------------------------------------ look
   function applyDisplay(d) {
-    const before = `${display.swap}|${display.showSrc}`;
+    const before = `${display.swap}|${display.showSrc}|${display.srcRatio}`;
     const rowsBefore = Number(display.visibleRows) || 3;
     Object.assign(display, d || {});
-    document.documentElement.style.setProperty("--scale", String(Number(display.fontScale) || 1));
+    const root = document.documentElement.style;
+    root.setProperty("--scale", String(Math.min(2.4, Math.max(0.4, Number(display.fontScale) || 1))));
+    root.setProperty("--lh", String(Math.min(2.0, Math.max(1.05, Number(display.lineHeight) || 1.3))));
+    root.setProperty("--pad-x", `${Math.min(16, Math.max(0, Number(display.padX ?? 5)))}vw`);
+    root.setProperty("--pad-y", `${Math.min(16, Math.max(0, Number(display.padY ?? 4.5)))}vh`);
+    if (["left", "center", "right"].includes(display.textAlign)) root.setProperty("--align", display.textAlign);
+    if (/^#[0-9a-f]{6}$/i.test(display.textColor || "")) root.setProperty("--ink", display.textColor);
+    root.setProperty("--dst-ink", /^#[0-9a-f]{6}$/i.test(display.dstColor || "") ? display.dstColor : "var(--ink)");
+    if (/^#[0-9a-f]{6}$/i.test(display.bgColor || "")) {
+      if (!LAYOUT) root.setProperty("--bg", display.bgColor);
+      root.setProperty("--overlay-rgb", hexToRgb(display.bgColor));
+    }
+    const alpha = Math.min(1, Math.max(0, Number(display.bgOpacity ?? 0.84)));
+    root.setProperty("--overlay-alpha", String(alpha));
+
     stage.classList.toggle("no-labels", !display.labels);
     stage.classList.toggle("is-hidden", !!display.hidden);
+    stage.classList.toggle("has-shadow", !!display.textShadow);
+    stage.classList.toggle("no-fade", display.fadeOld === false);
+    stage.classList.toggle("no-anim", display.animate === false);
+    if (LAYOUT) {
+      document.documentElement.dataset.pos = display.overlayPos === "top" ? "top" : "bottom";
+    }
     setWake(!!display.wakeLock);
     arrange(!!display.arrange && !!LAYOUT);
-    // More lines asked for: rebuild, since trim() already removed the older rows.
-    if (`${display.swap}|${display.showSrc}` !== before || (Number(display.visibleRows) || 3) > rowsBefore) renderAll();
+    if (LAYOUT && !URL_BG) {
+      const bg = display.overlayBg || (LAYOUT === "strip" ? "scrim" : "dark");
+      if (["dark", "scrim", "pill", "clear"].includes(bg)) document.documentElement.dataset.bg = bg;
+    }
+    const note = $("standbyNote");
+    if (note) {
+      const custom = (display.standbyText || "").trim();
+      const church = (display.churchName || "").trim();
+      note.textContent = custom || (church ? `${church} · Subtitles will appear here when the service starts.`
+        : "Subtitles will appear here when the service starts.");
+    }
+    updateQr();
+    // More lines or ratio asked for: rebuild, since trim() already removed older rows.
+    if (`${display.swap}|${display.showSrc}|${display.srcRatio}` !== before || (Number(display.visibleRows) || 3) > rowsBefore) renderAll();
     else trim();
+  }
+
+  let qrLoadedFor = "";
+  function updateQr() {
+    const badge = $("qrBadge"), img = $("qrImg");
+    if (!badge || !img || DEMO) return;
+    const on = !!display.showQr && !display.hidden && window.top === window && LAYOUT !== "strip";
+    badge.hidden = !on;
+    badge.dataset.pos = ["tr", "tl", "bl", "br"].includes(display.qrPos) ? display.qrPos : "tr";
+    badge.dataset.size = ["sm", "md", "lg"].includes(display.qrSize) ? display.qrSize : "md";
+    if (on && qrLoadedFor !== "listen") {
+      qrLoadedFor = "listen";
+      img.src = "/api/qr.svg?target=listen";
+    }
   }
 
   // ------------------------------------------------------------------ arrange

@@ -109,7 +109,9 @@ def be_gentle():
         print(f"couldn't lower the app's priority: {e}", flush=True)
 
 
-MIN_CHUNK = 1.0      # seconds of new audio between Whisper passes
+MIN_CHUNK = 1.0      # seconds of new audio between Whisper passes on a typical laptop
+MIN_CHUNK_FAST = 0.55  # faster cadence when passes finish quickly (cuts local-agreement lag)
+FAST_PASS = 0.35     # seconds; below this, step at MIN_CHUNK_FAST
 DRAFT_MIN = 3        # words agreed before the first draft of a line
 DRAFT_STEP = 2       # new words before the next draft
 BUSY = 0.85          # skip drafts while a Whisper pass takes this share of MIN_CHUNK (slow computer)
@@ -456,11 +458,12 @@ class Engine:
             return None
 
     def _translator(self, cfg, threads):
-        key = (cfg.get("mt", "nllb"), cfg.get("llmModel"), cfg.get("llmUrl"), cfg.get("lane"), cfg.get("mtBeam"))
+        key = (cfg.get("mt", "nllb"), cfg.get("llmModel"), cfg.get("llmUrl"), cfg.get("lane"),
+               cfg.get("mtBeam"), cfg.get("nllbSize") or None)
         if key not in self.translator_cache:
             self.translator_cache[key] = make_translator(key[0], on_status=self._status, llm_model=key[1],
                                                          llm_url=key[2], threads=threads, lane=key[3],
-                                                         final_beam=key[4])
+                                                         final_beam=key[4], nllb_override=key[5])
         return self.translator_cache[key]
 
     def _run(self, cfg):
@@ -525,9 +528,12 @@ class Engine:
             model = load_whisper(model_name, device, asr_threads, on_status=self._status)
             translator = self._translator(cfg, mt_threads)
             mine = cfg.get("glossary", {}).get("hints", "")
+            pause_sec = max(0.3, min(2.5, float(cfg.get("pauseSec") or 0.65)))
+            max_words = max(6, min(40, int(cfg.get("maxWords") or 22)))
             def new_hearing():
                 t = StreamingTranscriber(model, S["whisper"], spaced=S["spaced"], hints=self._hints(mine),
-                                         beam_size=int(cfg.get("beam", 1)))
+                                         beam_size=int(cfg.get("beam", 1)), pause_sec=pause_sec,
+                                         max_words=max_words)
                 t.base_hints = mine
                 return t
             tr = new_hearing()
@@ -550,7 +556,8 @@ class Engine:
             if cfg.get("block_seconds"):
                 where += f" Lines every {int(cfg['block_seconds'])}s (slow computer)."
             from .audio import AutoLevel
-            level_up = AutoLevel()
+            use_auto_level = cfg.get("autoLevel", True) is not False
+            level_up = AutoLevel() if use_auto_level else (lambda c: c)
             t0 = time.monotonic()
             self._live = True        # from here on only Stop ends the service (see _run)
             self._status("listening", where)
@@ -625,7 +632,7 @@ class Engine:
                     if not cfg.get("file"):
                         self._status("reconnecting", "Restarting…")
                         publish_lines(_contained("last words", tr.flush, default=[]), with_lag=False)
-                        level_up = AutoLevel()
+                        level_up = AutoLevel() if use_auto_level else (lambda c: c)
                         tr = new_hearing()
                         self.tr = tr
                         t0 = time.monotonic()
@@ -663,7 +670,9 @@ class Engine:
                     except Exception:
                         _log_fault("add audio")
                         _contained("repair the hearing", tr.recover, True)
-                if fresh >= min_chunk * SR or finished:
+                step_chunk = (MIN_CHUNK_FAST if (not cfg.get("block_seconds") and 0 < pass_sec < FAST_PASS)
+                              else min_chunk)
+                if fresh >= step_chunk * SR or finished:
                     fresh = 0
                     try:
                         lines, partial = tr.step(final=finished)
@@ -757,8 +766,10 @@ def run_offline(path, src, tgts, model_name=None, mt_kind="nllb", out_path=None,
     state = dict(seg=None, src="", pieces={})
     asked = (None, 0)
     seg_drafts: list[dict] = []     # draft events of the current seg
+    last_spent = 0.0
     while True:
-        clock = max(clock, pos / SR + (block_seconds or MIN_CHUNK))   # a slow lane waits for a whole block
+        step = block_seconds or (MIN_CHUNK_FAST if 0 < last_spent < FAST_PASS else MIN_CHUNK)
+        clock = max(clock, pos / SR + step)   # a slow lane waits for a whole block; fast machines step quicker
         upto = min(len(audio), int(clock * SR))
         tr.push(level_up(audio[pos:upto]))
         pos = upto
@@ -766,6 +777,7 @@ def run_offline(path, src, tgts, model_name=None, mt_kind="nllb", out_path=None,
         t0 = time.perf_counter()
         lines, partial = tr.step(final=final)
         spent = time.perf_counter() - t0
+        last_spent = spent
         asr_busy += spent
         clock += spent
         for ln in lines:

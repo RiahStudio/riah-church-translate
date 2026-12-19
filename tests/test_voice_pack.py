@@ -43,6 +43,7 @@ class VoicePackTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["RIAH_NEURAL_DIR"] = self.tmp.name
         os.environ["RIAH_PIPER_DIR"] = os.path.join(self.tmp.name, "piper")
+        os.environ["RIAH_MMS_DIR"] = os.path.join(self.tmp.name, "mms")
         self.blobs = {}
         self.saved = voice_pack.PACKS
         packs = {}
@@ -50,7 +51,7 @@ class VoicePackTest(unittest.TestCase):
             packs[pack] = []
             for name, url, _size, _sha in files:
                 data = (name * 50).encode()
-                self.blobs[name] = data
+                self.blobs[url.rsplit("/", 1)[-1]] = data
                 packs[pack].append((name, url, len(data), hashlib.sha256(data).hexdigest()))
         voice_pack.PACKS = packs
         voice_pack.CHUNK = 7
@@ -61,12 +62,14 @@ class VoicePackTest(unittest.TestCase):
         self.tmp.cleanup()
         os.environ.pop("RIAH_NEURAL_DIR", None)
         os.environ.pop("RIAH_PIPER_DIR", None)
+        os.environ.pop("RIAH_MMS_DIR", None)
 
     def test_real_addresses_are_pinned(self):
-        for files in self.saved.values():
+        for pack, files in self.saved.items():
             for name, url, size, sha in files:
                 self.assertTrue(url.startswith("https://"), url)
-                self.assertTrue(url.endswith("/" + name))
+                # MMS files share one release, so each carries its pack's name in front.
+                self.assertTrue(url.endswith("/" + (pack + "-" if pack.startswith("mms-") else "") + name), url)
                 self.assertGreater(size, 0)
                 self.assertEqual(len(sha), 64)
         piper = [u for _n, u, _s, _h in self.saved["piper-th"]]
@@ -76,6 +79,7 @@ class VoicePackTest(unittest.TestCase):
         voice_pack.download(opener=server(self.blobs))
         self.assertTrue(voice_pack._has("kokoro"))
         self.assertTrue(voice_pack._has("piper-th"))
+        self.assertTrue((Path(self.tmp.name) / "mms" / "mms-lug" / "model.onnx").is_file())
         self.assertTrue((Path(self.tmp.name) / "kokoro-v1.0.onnx").is_file())
         self.assertTrue((Path(self.tmp.name) / "piper" / "th_TH-tsync2-medium.onnx.json").is_file())
         self.assertEqual(voice_pack.missing_bytes(), 0)
@@ -114,7 +118,7 @@ class VoicePackTest(unittest.TestCase):
 
     def test_status_shape(self):
         st = voice_pack.status()
-        self.assertEqual(set(st["packs"]), {"kokoro", "piper-th"})
+        self.assertEqual(set(st["packs"]), {"kokoro", "piper-th", "mms-ach", "mms-lug"})
         self.assertIn("offer", st)
         self.assertIn("progress", st)
         if not any(p["engine"] for p in st["packs"].values()):

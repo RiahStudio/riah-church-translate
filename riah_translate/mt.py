@@ -102,12 +102,38 @@ OWN_SCRIPT = {
     "am": {"ethiopic"}, "ka": {"georgian"}, "mn": {"cyrillic"},
 }
 
+# ISO-15924 script tag -> allowed non-Latin Unicode blocks, so all 202+ NLLB languages reject foreign script leaks.
+_NLLB_SCRIPT = {
+    "Arab": {"arabic"}, "Armn": {"armenian"}, "Beng": {"bengali"}, "Cyrl": {"cyrillic"},
+    "Deva": {"devanagari"}, "Ethi": {"ethiopic"}, "Geor": {"georgian"}, "Grek": {"greek"},
+    "Gujr": {"gujarati"}, "Guru": {"gurmukhi"}, "Hang": {"hangul"}, "Hans": {"cjk"},
+    "Hant": {"cjk"}, "Hebr": {"hebrew"}, "Jpan": {"cjk", "kana"}, "Khmr": {"khmer"},
+    "Knda": {"kannada"}, "Laoo": {"lao"}, "Latn": set(), "Mlym": {"malayalam"},
+    "Mymr": {"myanmar"}, "Orya": {"oriya"}, "Sinh": {"sinhala"}, "Taml": {"tamil"},
+    "Telu": {"telugu"}, "Thai": {"thai"}, "Tibt": {"tibetan"},
+}
+
+
+def _scripts_for(tgt: str):
+    """Allowed non-Latin blocks for `tgt`, or None if unknown."""
+    if tgt in OWN_SCRIPT:
+        return OWN_SCRIPT[tgt]
+    try:
+        nllb = lang(tgt).get("nllb") or ""
+    except Exception:
+        nllb = ""
+    if "_" in nllb:
+        tag = nllb.rsplit("_", 1)[1]
+        if tag in _NLLB_SCRIPT:
+            return _NLLB_SCRIPT[tag]
+    return None
+
 
 def clean_script(text: str, tgt: str) -> str:
     """Remove characters from a script this language does not use. Latin letters, digits and
     punctuation always stay (names, verses, prices), so nothing legitimate is lost."""
-    mine = OWN_SCRIPT.get(tgt)
-    if not mine or not text:
+    mine = _scripts_for(tgt)
+    if mine is None or not text:
         return text
     bad = [(a, b) for name, (a, b) in _BLOCKS.items() if name not in mine]
     out = []
@@ -212,7 +238,7 @@ class NllbTranslator:
     SLOW_FINAL = 1.5   # seconds; finished lines slower than this, three in a row, halve the beam
 
     def __init__(self, model_dir: str | None = None, threads: int = 2, device: str = "cpu", on_status=None,
-                 lane: str | None = None, final_beam: int | None = None):
+                 lane: str | None = None, final_beam: int | None = None, nllb_override: str | None = None):
         import ctranslate2
         import tokenizers
 
@@ -220,7 +246,7 @@ class NllbTranslator:
         self._threads = threads
         if model_dir is None:
             from .models import ensure_model
-            model_dir = ensure_model(choose_nllb_repo(override=os.environ.get("RIAH_NLLB"), lane=lane),
+            model_dir = ensure_model(choose_nllb_repo(override=nllb_override or os.environ.get("RIAH_NLLB"), lane=lane),
                                      "translation model", on_status)
         from .models import ensure_vocabulary
         ensure_vocabulary(model_dir)          # the 1.3B build ships without it (see models.py)
@@ -441,9 +467,11 @@ class LlmTranslator:
         return apply_fixes(out, fixes)
 
 
-def make_translator(kind: str, on_status=None, llm_model=None, llm_url=None, threads=2, lane=None, final_beam=None):
+def make_translator(kind: str, on_status=None, llm_model=None, llm_url=None, threads=2, lane=None,
+                    final_beam=None, nllb_override=None):
     if kind == "none":
         return EchoTranslator()
     if kind == "llm":
         return LlmTranslator(model=llm_model or "qwen3:8b", url=llm_url or "http://127.0.0.1:11434")
-    return NllbTranslator(threads=threads, on_status=on_status, lane=lane, final_beam=final_beam)
+    return NllbTranslator(threads=threads, on_status=on_status, lane=lane, final_beam=final_beam,
+                          nllb_override=nllb_override)

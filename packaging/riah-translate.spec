@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT))
 
 datas = [(str(ROOT / "riah_translate" / "web"), "riah_translate/web"),
          (str(ROOT / "riah_translate" / "bible_words.json"), "riah_translate"),
-         (str(ROOT / "riah_translate" / "bible"), "riah_translate/bible")]   # verse texts (~5 MB)
+         (str(ROOT / "riah_translate" / "bible"), "riah_translate/bible"),   # verse texts (~5 MB)
+         (str(ROOT / "riah_translate" / "data"), "riah_translate/data")]      # NLLB shared vocabulary
 binaries = []
 hidden = collect_submodules("riah_translate") + collect_submodules("huggingface_hub")
 try:

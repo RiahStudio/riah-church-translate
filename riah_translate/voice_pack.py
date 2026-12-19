@@ -25,11 +25,14 @@ import threading
 import urllib.request
 from pathlib import Path
 
-from . import neural_voice, piper_voice
+from . import mms_voice, neural_voice, piper_voice
 
 _KOKORO = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 _PIPER_REV = "7d1912925c997866f80a3948d2122926c87a6058"
 _PIPER = f"https://huggingface.co/rhasspy/piper-voices/resolve/{_PIPER_REV}/th/th_TH/tsync2/medium/"
+# Meta MMS voices exported to ONNX by tools/export-mms-voices.py, hosted beside the Uganda language
+# pack on the public packs release (this repo is private, so its own release links 404 for churches).
+_MMS = "https://github.com/RiahStudio/riah-translate-packs/releases/download/packs/"
 
 # pack -> [(file name, url, size in bytes, sha256)]
 PACKS = {
@@ -45,7 +48,27 @@ PACKS = {
         ("th_TH-tsync2-medium.onnx.json", _PIPER + "th_TH-tsync2-medium.onnx.json", 6013,
          "e0585782a8e6aa10d4ef290a8f41baf4b047feb0ff2dfda602773823142350d4"),
     ],
+    "mms-ach": [
+        ("model.onnx", _MMS + "mms-ach-model.onnx", 114200381,
+         "e99b2254b42002e2c0ef8fe54c5685c25394628ca3a6cef0fc5124ee07591057"),
+        ("vocab.json", _MMS + "mms-ach-vocab.json", 302,
+         "93696265de02616ce7d9d292088e9b6dfc64cc51ac63cde5f23390a9cbd04396"),
+        ("riah.json", _MMS + "mms-ach-riah.json", 170,
+         "55a3b0a51a8ea78d6132b8a6f70990c26161d6da034ba29a403f26cadaf7fe0d"),
+    ],
+    "mms-lug": [
+        ("model.onnx", _MMS + "mms-lug-model.onnx", 114201917,
+         "5b13001ef49c629b81781c861c0c70be0a6aa3a27aa9b0192b1a42f28fdc113b"),
+        ("vocab.json", _MMS + "mms-lug-vocab.json", 324,
+         "9055e1b2409457f2d9ad4fb23c2d9d88a2b9f190ba3784ee49b03d34867d6519"),
+        ("riah.json", _MMS + "mms-lug-riah.json", 170,
+         "dcf599fcc95916287921e3ad2e1d3f7cf24d518d1c9b18bf1eef63eb4e2d3127"),
+    ],
 }
+
+# Packs that only one language needs: fetched only when the church translates into that language,
+# so a Thai church never downloads 230 MB of Uganda voices. Packs not listed here go to everyone.
+PACK_LANG = {"mms-ach": "ach", "mms-lug": "lug_Latn"}
 
 CHUNK = 1 << 20
 TIMEOUT = 30
@@ -60,7 +83,15 @@ class PackError(RuntimeError):
 
 
 def _dir(pack: str) -> Path:
+    if pack.startswith("mms-"):
+        return mms_voice.model_dir() / pack
     return piper_voice.model_dir() if pack.startswith("piper") else neural_voice.model_dir()
+
+
+def _wanted_here(pack: str, langs=None) -> bool:
+    """A language-specific pack is wanted only where that language is one of the church's targets."""
+    lang = PACK_LANG.get(pack)
+    return lang is None or (langs is not None and lang in langs)
 
 
 def _engine(pack: str) -> bool:
@@ -68,6 +99,8 @@ def _engine(pack: str) -> bool:
     try:
         if pack == "kokoro":
             import kokoro_onnx  # noqa: F401
+        elif pack.startswith("mms-"):
+            import onnxruntime  # noqa: F401
         else:
             import piper.voice  # noqa: F401
         return True
@@ -91,11 +124,11 @@ def missing_bytes(packs=None) -> int:
     return total
 
 
-def status() -> dict:
+def status(langs=None) -> dict:
     """What the operator page shows: which packs this build can speak, which are on this computer,
     how much is left to fetch, and how a running download is going."""
     packs = {p: {"engine": _engine(p), "installed": _has(p)} for p in PACKS}
-    wanted = [p for p, s in packs.items() if s["engine"] and not s["installed"]]
+    wanted = [p for p, s in packs.items() if s["engine"] and not s["installed"] and _wanted_here(p, langs)]
     with _lock:
         prog = dict(_progress)
     return {"packs": packs, "offer": bool(wanted), "missingMB": round(missing_bytes(wanted) / 1e6),
@@ -184,13 +217,13 @@ def download(packs=None, opener=urllib.request.urlopen) -> None:
                         "it carries on from where it stopped)") from e
 
 
-def start() -> dict:
+def start(langs=None) -> dict:
     """Start the download in the background (the operator page polls `status`)."""
     global _job
     with _lock:
         if _job is not None and _job.is_alive():
             return {"ok": True, "already": True}
-    wanted = [p for p in PACKS if _engine(p) and not _has(p)]
+    wanted = [p for p in PACKS if _engine(p) and not _has(p) and _wanted_here(p, langs)]
     if not wanted:
         return {"ok": True, "nothing": True}
 

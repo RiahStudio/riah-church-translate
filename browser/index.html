@@ -88,14 +88,21 @@
         <iframe src="screen/screen.html" title="Church screen preview" tabindex="-1" id="previewFrame"></iframe>
       </div>
       <div class="pair two">
-        <label class="field"><span>Text size <output id="sizeOut">100%</output></span>
-          <input type="range" id="fontScale" min="0.6" max="1.6" step="0.05" value="1"></label>
+        <label class="field"><span>Where subtitles go</span>
+          <select class="riah-input" id="layout">
+            <option value="full">The whole church screen</option>
+            <option value="strip">Compact strip under slides</option>
+            <option value="bar">Bottom bar over slides</option>
+            <option value="side">Column on the right</option>
+          </select></label>
         <label class="field"><span>Lines</span>
           <select class="riah-input" id="visibleRows">
             <option value="2">2</option><option value="3">3</option><option value="4">4</option>
             <option value="5">5</option><option value="6">6</option>
           </select></label>
       </div>
+      <label class="field"><span>Text size <output id="sizeOut">100%</output></span>
+        <input type="range" id="fontScale" min="0.6" max="1.6" step="0.05" value="1"></label>
       <div class="checks">
         <label class="check"><input type="checkbox" id="showSrc"> Spoken words too</label>
         <label class="check"><input type="checkbox" id="swap"> Translation on the left</label>

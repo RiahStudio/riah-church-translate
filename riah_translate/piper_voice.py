@@ -27,9 +27,28 @@ from pathlib import Path
 
 PREFIX = "Piper: "
 
-# app language -> (model file, spoken label, sample rate)
+# app language -> (model file, spoken label, sample rate). English stays Kokoro's job.
 MODELS = {
     "th": ("th_TH-tsync2-medium.onnx", "Thai", 22050),
+    "es": ("es_MX-claude-high.onnx", "Spanish (Claude)", 22050),
+    "fr": ("fr_FR-siwis-medium.onnx", "French (Siwis)", 22050),
+    "pt": ("pt_BR-faber-medium.onnx", "Portuguese (Faber)", 22050),
+    "de": ("de_DE-thorsten-high.onnx", "German (Thorsten)", 22050),
+    "ru": ("ru_RU-dmitri-medium.onnx", "Russian (Dmitri)", 22050),
+    "vi": ("vi_VN-vais1000-medium.onnx", "Vietnamese", 22050),
+    "id": ("id_ID-news_tts-medium.onnx", "Indonesian", 22050),
+    "ko": ("ko_KR-kss-medium.onnx", "Korean", 22050),
+    "ja": ("ja_JP-hi_fi_captain-medium.onnx", "Japanese", 22050),
+    "zh": ("zh_CN-huayan-medium.onnx", "Chinese (Huayan)", 22050),
+    "hi": ("hi_IN-pratham-medium.onnx", "Hindi (Pratham)", 22050),
+    "swh_Latn": ("sw_CD-lanfrica-medium.onnx", "Swahili", 22050),
+    "arb_Arab": ("ar_JO-kareem-medium.onnx", "Arabic (Kareem)", 22050),
+    "ukr_Cyrl": ("uk_UA-mykyta-high.onnx", "Ukrainian (Mykyta)", 22050),
+    "pol_Latn": ("pl_PL-gosia-medium.onnx", "Polish (Gosia)", 22050),
+    "nld_Latn": ("nl_BE-nathalie-medium.onnx", "Dutch (Nathalie)", 22050),
+    "ita_Latn": ("it_IT-serena-high.onnx", "Italian (Serena)", 22050),
+    "tur_Latn": ("tr_TR-dfki-medium.onnx", "Turkish", 22050),
+    "npi_Deva": ("ne_NP-chitwan-medium.onnx", "Nepali", 22050),
 }
 
 _lock = threading.Lock()

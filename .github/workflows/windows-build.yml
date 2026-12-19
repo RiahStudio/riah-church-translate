@@ -80,6 +80,8 @@ jobs:
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:5390/api/state > /dev/null && break; sleep 1; done
           curl -sf http://127.0.0.1:5390/ | grep "Riah Church Translate" > /dev/null
           curl -sf http://127.0.0.1:5390/screen | grep 'id="rows"' > /dev/null
+          curl -sf http://127.0.0.1:5390/listen | grep "Listen with voice" > /dev/null
+          curl -sf "http://127.0.0.1:5390/api/qr.svg?target=listen" | grep "<svg" > /dev/null
           curl -sf http://127.0.0.1:5390/vendor/riah-interface.css | grep "riah" > /dev/null
           curl -sf http://127.0.0.1:5390/licenses.html | grep "NLLB" > /dev/null
           curl -sf http://127.0.0.1:5390/THIRD-PARTY-NOTICES.txt | grep "ctranslate2" > /dev/null

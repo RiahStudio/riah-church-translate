@@ -12,9 +12,10 @@ import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from . import __version__
-from .langs import public_list
+from .langs import LANGS, public_list
 
 WEB = Path(__file__).with_name("web")
 LOCAL = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
@@ -22,8 +23,8 @@ LOCAL_NAMES = {"127.0.0.1", "localhost", "::1"}
 MAX_BODY = 64 * 1024
 MAX_NOTES = 36 * 1024 * 1024     # sermon notes up to 25 MB, sent as base64 text
 # Pages only load from this app, and no other site can frame the operator page.
-CSP = ("default-src 'self'; img-src 'self' data:; font-src 'self' data:; frame-ancestors 'self'; "
-       "base-uri 'none'; form-action 'none'")
+CSP = ("default-src 'self'; img-src 'self' data:; font-src 'self' data:; media-src 'self' blob: data:; "
+       "frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
 
 
 class Api:
@@ -50,9 +51,15 @@ class Api:
     def show_problem_file(self): ...
     def voice_pack(self): ...
     def voice_pack_start(self): ...
+    def lan(self, body): ...
+    def phone_voice(self, body): ...
+    def phone_audio(self, line_id, lang): ...
+    def qr_svg(self, target): ...
+    def elevenlabs_voices(self, fresh=False): ...
+    def elevenlabs_test(self, body): ...
 
 
-def make_handler(hub, api: Api):
+def make_handler(hub, api: Api, *, read_only: bool = False):
     _sub_lock = threading.Lock()
     _subscribers = {}
     _sub_total = 0
@@ -93,7 +100,7 @@ def make_handler(hub, api: Api):
             self._send(200, p.read_bytes(), ctype)
 
         def _local(self):
-            return self.client_address[0] in LOCAL
+            return (not read_only) and self.client_address[0] in LOCAL
 
         @staticmethod
         def _hostname(value):
@@ -142,17 +149,35 @@ def make_handler(hub, api: Api):
         def do_GET(self):
             if self._foreign():
                 return self._send(403, b"forbidden", "text/plain")
-            path = self.path.split("?")[0]
+            parts = urlsplit(self.path)
+            path = parts.path
+            qs = parse_qs(parts.query)
             if path in ("/", "/control"):
                 return self._file("control.html") if self._local() else self._file("screen.html")
             if path == "/screen":
                 return self._file("screen.html")
+            if path in ("/listen", "/phone"):
+                return self._file("listen.html")
             if path == "/events":
-                return self._events()
+                return self._events(qs)
             if path == "/api/state":
                 return self._json(api.state() if self._local() else hub.snapshot())
             if path == "/api/langs":
                 return self._json(public_list())
+            if path == "/api/qr.svg":
+                target = (qs.get("target") or ["listen"])[0]
+                svg = api.qr_svg(target) if hasattr(api, "qr_svg") else None
+                if not svg:
+                    return self._send(404, b"not available", "text/plain")
+                return self._send(200, svg.encode("utf-8"), "image/svg+xml; charset=utf-8")
+            if path.startswith("/api/audio/"):
+                segs = path[len("/api/audio/"):].split("/")
+                if len(segs) == 2 and segs[0].isdigit() and hasattr(api, "phone_audio"):
+                    got = api.phone_audio(int(segs[0]), segs[1])
+                    if got is not None:
+                        blob, mime = got
+                        return self._send(200, blob, mime, {"Cache-Control": "private, max-age=60"})
+                return self._send(404, b"not found", "text/plain")
             if path == "/api/devices":
                 return self._json(api.devices() if self._local() else [])
             if path == "/api/outputs":
@@ -161,6 +186,20 @@ def make_handler(hub, api: Api):
                 return self._json(api.voices() if self._local() else dict(available=False, voices={}))
             if path == "/api/voice-pack":
                 return self._json(api.voice_pack() if self._local() else dict(offer=False))
+            if path == "/api/free-voices":
+                if not self._local():
+                    return self._send(404, b"not found", "text/plain")
+                return self._json(api.free_voices() if hasattr(api, "free_voices") else dict(catalog=[], downloads={}))
+            if path == "/api/config/export":
+                if not self._local():
+                    return self._send(404, b"not found", "text/plain")
+                return self._json(api.export_config() if hasattr(api, "export_config") else {})
+            if path == "/api/elevenlabs/voices":
+                if not self._local():
+                    return self._send(404, b"not found", "text/plain")
+                fresh = (qs.get("fresh") or ["0"])[0] in ("1", "true")
+                return self._json(api.elevenlabs_voices(fresh=fresh) if hasattr(api, "elevenlabs_voices")
+                                  else dict(ok=False, configured=False, voices=[]))
             if path == "/api/problem-report":
                 if not self._local():
                     return self._send(404, b"not found", "text/plain")
@@ -212,6 +251,12 @@ def make_handler(hub, api: Api):
                 "/api/show-problem-file": api.show_problem_file,
                 "/api/voice-test": lambda: api.voice_test(body),
                 "/api/voice-pack": api.voice_pack_start,
+                "/api/lan": lambda: api.lan(body),
+                "/api/phone-voice": lambda: api.phone_voice(body),
+                "/api/elevenlabs/test": lambda: api.elevenlabs_test(body),
+                "/api/free-voices/download": lambda: api.free_voice_download(body),
+                "/api/display/reset": api.reset_display,
+                "/api/config/import": lambda: api.import_config(body),
             }
             fn = routes.get(path)
             if not fn:
@@ -221,7 +266,7 @@ def make_handler(hub, api: Api):
             except Exception as e:
                 return self._json(dict(error=str(e)), 500)
 
-        def _events(self):
+        def _events(self, qs=None):
             nonlocal _sub_total
             ip = self.client_address[0]
             other = ip not in LOCAL         # this computer's own pages are never turned away
@@ -231,6 +276,11 @@ def make_handler(hub, api: Api):
                 if other:
                     _subscribers[ip] = _subscribers.get(ip, 0) + 1
                     _sub_total += 1
+            qs = qs or {}
+            req_lang = (qs.get("lang") or [""])[0].strip()
+            if req_lang not in LANGS:
+                req_lang = None
+            want_voice = (qs.get("voice") or ["0"])[0] in ("1", "true")
             q = None
             try:
                 self.send_response(200)
@@ -238,7 +288,7 @@ def make_handler(hub, api: Api):
                 self.send_header("Cache-Control", "no-store")
                 self.send_header("X-Accel-Buffering", "no")
                 self.end_headers()
-                q = hub.subscribe()
+                q = hub.subscribe(lang=req_lang, voice=want_voice) if (req_lang or want_voice) else hub.subscribe()
                 self.wfile.write(b"retry: 1500\n\n")
                 while hub.has(q):   # dropped for falling behind: end, so the screen reconnects fresh
                     try:
@@ -262,11 +312,11 @@ def make_handler(hub, api: Api):
     return Handler
 
 
-def serve(hub, api, host="127.0.0.1", port=8765, tries=20):
+def serve(hub, api, host="127.0.0.1", port=8765, tries=20, *, read_only: bool = False):
     """Starts the web server on `port`, or the next free one if another program has it."""
     for p in range(port, port + tries):
         try:
-            httpd = ThreadingHTTPServer((host, p), make_handler(hub, api))
+            httpd = ThreadingHTTPServer((host, p), make_handler(hub, api, read_only=read_only))
             break
         except OSError:
             if p == port + tries - 1:

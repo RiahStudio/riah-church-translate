@@ -154,7 +154,7 @@ class HypothesisBuffer:
 
 class StreamingTranscriber:
     def __init__(self, model, language: str, spaced: bool = True, hints: str = "",
-                 beam_size: int = 1, pause_sec: float = 0.9, max_words: int = 22, max_chars: int = 50,
+                 beam_size: int = 1, pause_sec: float = 0.65, max_words: int = 22, max_chars: int = 50,
                  max_buffer_sec: float = 20.0):
         self.model = model
         self.language = language

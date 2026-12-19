@@ -25,13 +25,27 @@ TH_LEAD_ALREADY = ("พระ", "ชาว", "คน", "พวก", "ชน", "�
 # Chinese place and people names that carry a word for "river" or "people" (约旦河): the bare stem
 # is just as right.
 ZH_TAIL = ("河", "溪", "人")
-# Church words NLLB gets in the Catholic or Buddhist form. (English words, wrong, right.)
+# Church words NLLB gets in the Catholic, Buddhist, or secular form. (English words, wrong, right.)
+# Only fires when the exact English church term is in the spoken sentence — safe across all sermons.
 TERM_FIX = {
     "th": [
         (r"\bpray(s|ed|ing)?\b|\bprayers?\b", "สวดมนต์|ภาวนา", "อธิษฐาน"),
         (r"\b(?:the|this) verse\b", "บทนี้", "ข้อนี้"),             # "this chapter" for "the verse"
         (r"\bpastors?\b", "บาทหลวง", "ศิษยาภิบาล"),
         (r"\bworship(s|ped|ping)?\b", "บูชา(?!ยัญ)", "นมัสการ"),
+        (r"\bholy spirit\b", "(?:จิตวิญญาณ|วิญญาณ)(?:อัน)?(?:ศักดิ์สิทธิ์|บริสุทธิ์)", "พระวิญญาณบริสุทธิ์"),
+        (r"\bgrace\b", "ความสง่างาม|ความกรุณา", "พระคุณ"),
+        (r"\bgospel\b", "ข่าวดี(?!ใจ)", "ข่าวประเสริฐ"),
+        (r"\bbapti[sz](?:e|ed|ing|m)\b", "(?:การ|พิธี)?ล้างบาป", "บัพติศมา"),
+        (r"\bdisciples?\b", "ลูกศิษย์", "สาวก"),
+        (r"\bprophets?\b", "หมอดู|ผู้ทำนาย|ศาสดาพยากรณ์", "ผู้เผยพระวจนะ"),
+        (r"\bfellowship\b", "มิตรภาพ", "สามัคคีธรรม"),
+        (r"\btestimon(?:y|ies)\b", "คำให้การ", "คำพยาน"),
+        (r"\brepent(?:s|ed|ing|ance)?\b", "สำนึกผิด", "กลับใจใหม่"),
+        (r"\btithe(?:s|d|ing)?\b", "ภาษีหนึ่งในสิบ", "สิบลด"),
+        (r"\bcommunion\b|\blord'?s supper\b", "อาหารมื้อค่ำของพระเจ้า", "พิธีมหาสนิท"),
+        (r"\bcovenant\b", "ข้อตกลง(?:ระหว่าง|ของ)", "พันธสัญญา"),
+        (r"\bword of god\b", "คำ(?:พูด)?ของพระเจ้า", "พระวจนะของพระเจ้า"),
         # Nicodemus sounded out many ways, some starting with an offensive word (นิโกรธีโมส, นิโกรดมัส)
         (r"\bnicodemus\b", "นิโ?[กค]ร?[ก-์]{0,5}?(?:มัส|โมส|มุส)", "นิโคเดมัส"),
         # Thai cities sounded out ("Chiang Mai" came out as ชางไม)
@@ -40,12 +54,36 @@ TERM_FIX = {
     ],
     "zh": [
         (r"\bpray(s|ed|ing)?\b|\bprayers?\b", "祈祷", "祷告"),
+        (r"\bpastors?\b", "神父", "牧师"),
+        (r"\bfellowship\b", "奖学金|友谊", "团契"),
+        (r"\btestimon(?:y|ies)\b", "证词", "见证"),
         # "into Chiang Mai" came out as 带到迈 and 带到长迈 (Windows and Mac test runs)
         # A bare 迈 only at a word's end, so 迈克 (Mike) and 迈出 (step out) stay.
         (r"\bchiang mai\b", "[长昌张江蒋强]迈|(?<!清)迈(?=[，。！？、；：,.!?;:\\s]|$)", "清迈"),
         (r"\bchiang rai\b", "[长昌张江蒋强]莱|(?<!清)莱(?=[，。！？、；：,.!?;:\\s]|$)", "清莱"),
     ],
-    "zh-TW": [(r"\bpray(s|ed|ing)?\b|\bprayers?\b", "祈禱", "禱告")],
+    "zh-TW": [
+        (r"\bpray(s|ed|ing)?\b|\bprayers?\b", "祈禱", "禱告"),
+        (r"\bpastors?\b", "神父", "牧師"),
+        (r"\bfellowship\b", "獎學金|友誼", "團契"),
+        (r"\btestimon(?:y|ies)\b", "證詞", "見證"),
+    ],
+    "es": [
+        (r"\bfellowship\b", r"\bbeca\b", "comunión"),
+        (r"\bgrace\b", r"\bchiste\b", "gracia"),
+    ],
+    "id": [
+        (r"\bfellowship\b", r"\bbeasiswa\b", "persekutuan"),
+        (r"\bpastors?\b", r"\bpendeta katolik\b", "pendeta"),
+    ],
+    "ko": [
+        (r"\bfellowship\b", "장학금", "교제"),
+        (r"\bpastors?\b", "신부님", "목사님"),
+    ],
+    "vi": [
+        (r"\bpastors?\b", "linh mục", "mục sư"),
+        (r"\bfellowship\b", "học bổng", "thông công"),
+    ],
 }
 _NUM = {"1": "1", "2": "2", "3": "3", "first": "1", "second": "2", "third": "3",
         "1st": "1", "2nd": "2", "3rd": "3", "i": "1", "ii": "2", "iii": "3"}
@@ -131,21 +169,24 @@ class BibleWords:
 
     # -- the fix ---------------------------------------------------------------------------------
     def fix(self, src: str, out: str, tgt: str) -> str:
-        if tgt not in LANGS or not src or not out:
+        if not src or not out:
             return out
-        books, found = self._split(src)
-        wants = [self.names[w][tgt] for w in found if self.names[w].get(tgt)]
-        for w in found:
-            want = self.names[w].get(tgt)
-            if want:
-                out = self._fix_name(w, want, out, tgt, [x for x in wants if x != want])
-        for code, said in books:
-            want = self.books[code].get(tgt)
-            if want:
-                out = self._fix_book(code, said, want, out, tgt)
+        if tgt in LANGS:
+            books, found = self._split(src)
+            wants = [self.names[w][tgt] for w in found if self.names[w].get(tgt)]
+            for w in found:
+                want = self.names[w].get(tgt)
+                if want:
+                    out = self._fix_name(w, want, out, tgt, [x for x in wants if x != want])
+            for code, said in books:
+                want = self.books[code].get(tgt)
+                if want:
+                    out = self._fix_book(code, said, want, out, tgt)
         for pat, wrong, right in TERM_FIX.get(tgt, ()):
             if re.search(pat, src, re.I):
                 out = re.sub(wrong, right, out)
+        if tgt not in LANGS:
+            return out
         chapters = set(_CHAPTER.findall(src)) | set(re.findall(r"\b(\d+):\d", src))
         for n in sorted(set(_VERSE.findall(src)) - chapters):
             wrong, right = _VERSE_FIX[tgt]

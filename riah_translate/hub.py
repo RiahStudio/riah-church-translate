@@ -11,30 +11,77 @@ class Hub:
     def __init__(self, display=None, langs=None):
         self.lock = threading.Lock()
         self.subs: set[queue.Queue] = set()
+        self._sub_meta: dict[queue.Queue, tuple[str | None, bool]] = {}   # q -> (phone_lang, voice_on)
         self.lines = deque(maxlen=80)   # {id, seg, src, dst: {lang: text}, draft: {lang: text}, lag, t}
         self.partial = ""
         self.seg = None                 # line number the partial row will become
         self.drafts = {}                # lang -> draft translation of the partial row
         self.status = dict(state="stopped", detail="Press Start when the service begins.")
-        self.display = dict(fontScale=1.0, swap=False, labels=True, visibleRows=3, wakeLock=False, showSrc=True,
-                            hidden=False, barSize=0.28, sideSize=0.30)   # app.py BAR, SIDE
+        self.display = dict(
+            fontScale=1.0, swap=False, labels=True, visibleRows=3, wakeLock=False, showSrc=True,
+            hidden=False, stripSize=0.13, barSize=0.28, sideSize=0.30, overlayBg="", showQr=False,
+            overlayPos="bottom", sidePos="right", textAlign="left",
+            textColor="#ededef", dstColor="", bgColor="#000000", bgOpacity=0.84,
+            lineHeight=1.3, padX=5.0, padY=4.5, srcRatio=0.5,
+            textShadow=False, fadeOld=True, animate=True,
+            qrPos="tr", qrSize="md", churchName="", standbyText="",
+        )
         if display:
             self.display.update(display)
         self.langs = norm_langs(langs or dict(src="en", tgts=["th"]))
         self.stats = dict(lag=None, mtLag=None, level=0.0)
-        self.taps = []                  # callables that also get every event (the transcript)
+        self.phone = dict(allowAnyLang=True)
+        self.taps = []                  # callables that also get every event (the transcript, phone audio)
+        self.on_listeners_change = None
 
     # ------------------------------------------------------------------ subscribers
-    def subscribe(self):
+    def subscribe(self, lang: str | None = None, voice: bool = False):
         q = queue.Queue(maxsize=1000)
+        notify = False
         with self.lock:
             self.subs.add(q)
+            if lang or voice:
+                self._sub_meta[q] = (lang or None, bool(voice))
+                notify = True
             q.put_nowait(self._snapshot())
+        if notify:
+            self._notify_listeners()
         return q
 
     def unsubscribe(self, q):
+        notify = False
         with self.lock:
             self.subs.discard(q)
+            if q in self._sub_meta:
+                del self._sub_meta[q]
+                notify = True
+        if notify:
+            self._notify_listeners()
+
+    def _notify_listeners(self):
+        cb = self.on_listeners_change
+        if cb is not None:
+            try:
+                cb(self.phone_stats())
+            except Exception:
+                pass
+
+    def phone_stats(self) -> dict:
+        """How many phones are connected, which languages they read, and which want voice."""
+        langs: dict[str, int] = {}
+        voice_langs: dict[str, int] = {}
+        total = 0
+        voice_total = 0
+        with self.lock:
+            for code, v_on in self._sub_meta.values():
+                total += 1
+                if code:
+                    langs[code] = langs.get(code, 0) + 1
+                if v_on:
+                    voice_total += 1
+                    if code:
+                        voice_langs[code] = voice_langs.get(code, 0) + 1
+        return dict(total=total, voiceTotal=voice_total, langs=langs, voiceLangs=voice_langs)
 
     def has(self, q):
         with self.lock:
@@ -47,7 +94,7 @@ class Hub:
     def _snapshot(self):
         return dict(type="snapshot", lines=[dict(l, dst=dict(l["dst"]), draft=dict(l["draft"])) for l in self.lines],
                     partial=self.partial, seg=self.seg, drafts=dict(self.drafts), status=self.status,
-                    display=self.display, langs=self.langs, stats=self.stats)
+                    display=self.display, langs=self.langs, stats=self.stats, phone=dict(self.phone))
 
     # ------------------------------------------------------------------ events
     def publish(self, ev: dict):
@@ -69,6 +116,7 @@ class Hub:
                     dead.append(q)
             for q in dead:
                 self.subs.discard(q)
+                self._sub_meta.pop(q, None)
         for tap in self.taps:
             try:
                 tap(ev)
