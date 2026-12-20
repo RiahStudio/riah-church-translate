@@ -3,9 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Riah {{product}} · live sermon subtitles</title>
-<meta name="description" content="Live subtitles for an English sermon, in any of 209 languages, on the church screen. Free, and it runs on the church's own computer.">
+<title>Riah {{product}} · Free offline live sermon &amp; speech translation (209+ languages)</title>
+<meta name="description" content="Free, open-source live subtitles and translation in 209+ languages (starting with Thai and Christian/Bible vocabulary). Runs offline on Mac or Windows, sits click-through under PowerPoint/Keynote/ProPresenter/OBS slides, and supports QR-code phone captions and live voice.">
+<link rel="canonical" href="{{canonical}}">
 <meta name="color-scheme" content="dark">
+<meta property="og:site_name" content="Riah Studio">
+<meta property="og:title" content="Riah {{product}} · Free offline live translation &amp; subtitles">
+<meta property="og:description" content="Live subtitles in 209+ languages on your own Mac or Windows PC — free, offline, click-through under slides, plus QR phone audio with zero app install.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:image" content="https://riahstudio.com/get/assets/art/church-translate.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Riah {{product}} · Free offline live translation &amp; subtitles">
+<meta name="twitter:description" content="Live subtitles in 209+ languages on your own Mac or Windows PC — free, offline, click-through under slides, plus QR phone audio.">
+<meta name="twitter:image" content="https://riahstudio.com/get/assets/art/church-translate.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareApplication",
+   "name": "Riah {{product}}",
+   "alternateName": ["Riah Church Translate", "Riah Live Translate"],
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Windows 10, Windows 11, macOS 11+ (Apple Silicon and Intel), Web Browser",
+   "softwareVersion": "2026.12.20",
+   "url": "{{canonical}}",
+   "downloadUrl": "https://github.com/RiahStudio/riah-church-translate/releases/latest",
+   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+   "publisher": {"@type": "Organization", "name": "Riah Studio", "url": "https://riahstudio.com/", "sameAs": ["https://github.com/RiahStudio", "https://83pts.com/"]}
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {"@type": "Question", "name": "What does Riah Church Translate cost?", "acceptedAnswer": {"@type": "Answer", "text": "Nothing. It is free and open source for Mac, Windows, and web browsers with no monthly subscription."}},
+    {"@type": "Question", "name": "Can it sit under PowerPoint, Keynote, ProPresenter, or OBS slides?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The compact Strip overlay sits cleanly under slides and stays click-through on Mac and Windows, and it also provides a transparent OBS/ProPresenter link."}},
+    {"@type": "Question", "name": "Can people listen on their phones by scanning a QR code?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Turn on Phone Wi-Fi & QR in the desktop app. People scan the QR code on church Wi-Fi to read captions or listen in earbuds with zero app install using built-in phone voices or optional ElevenLabs Flash v2.5 voices."}}
+   ]
+  }
+ ]
+}
+</script>
 <link rel="icon" href="screen/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="screen/vendor/fonts/fonts.css">
 <link rel="stylesheet" href="screen/type/type.css">
@@ -300,19 +338,23 @@
       </details>
       <details class="faq-item">
         <summary>Can it sit under our slides?</summary>
-        <p>Yes. The app can run as a bar along the bottom (or a column at the side), on top of PowerPoint, Keynote or ProPresenter. Drag it to move it, pull an edge to resize it.</p>
+        <p>Yes. Choose the compact <strong>Strip under slides</strong> (or Bottom bar / Side column) to sit cleanly on top of PowerPoint, Keynote, or ProPresenter. Drag to move or resize it, then press Done — mouse clicks pass straight through to your slides on Mac and Windows. You can also copy a transparent browser-source link for OBS or ProPresenter.</p>
       </details>
       <details class="faq-item">
         <summary>Which languages?</summary>
-        <p>Any of the 209 languages in the list above, from an English sermon. Pick them on the operator page. Eight languages from Uganda (Acholi, Ateso, Lango, Lugbara, Lusoga, Madi, Runyankole and Rutooro) come in one language pack: the app asks before it downloads it, once.</p>
+        <p>Any of the 209 languages in the list above, starting with Thai and built-in Christian/Bible vocabulary across 21+ languages, plus custom word fixes. Eight languages from Uganda (Acholi, Ateso, Lango, Lugbara, Lusoga, Madi, Runyankole and Rutooro) come in one language pack.</p>
       </details>
       <details class="faq-item">
         <summary>What microphone do we need?</summary>
         <p>The sound desk's USB output, or any microphone.</p>
       </details>
       <details class="faq-item">
-        <summary>Can it read the translation aloud?</summary>
-        <p>Yes, with natural voices that run on the computer itself, no internet. English uses Michael by default.</p>
+        <summary>Can congregation members scan a QR code and listen on their phones?</summary>
+        <p>Yes — with zero app download. Turn on <strong>Phone Wi-Fi &amp; QR</strong> in the desktop app and show the QR code on the church screen. People scan it on church Wi-Fi, pick their language, and listen in earbuds using their phone's built-in voice for free or optional <strong>ElevenLabs Flash v2.5</strong> voices (100 listeners = 1× cost).</p>
+      </details>
+      <details class="faq-item">
+        <summary>Can our church customize the look and settings?</summary>
+        <p>Yes. Text size, colors, background style and opacity, top/bottom or left/right edge, spacing, church branding, standby message, timing, custom word fixes, and per-phone dark/high-contrast themes are all adjustable, with one-click setup export/import.</p>
       </details>
       <details class="faq-item">
         <summary>How good is the translation?</summary>
@@ -325,7 +367,16 @@
     </section>
   </main>
 
-  <footer class="riah-fine">Made by <a href="https://riahstudio.com/">Riah Studio</a></footer>
+  <footer class="riah-fine">
+    Made by <a href="https://riahstudio.com/">Riah Studio</a> ·
+    <a href="/get/church-translate/">Download desktop app</a> ·
+    <a href="/products/riah-church-translate.html">Full guide &amp; FAQ</a> ·
+    <a href="/get/">All free tools</a> ·
+    <a href="/selah/">Selah</a> ·
+    <a href="/games/">Games</a> ·
+    <a href="/tv/">Riah TV</a> ·
+    <a href="https://github.com/RiahStudio/riah-church-translate" rel="noopener">GitHub</a>
+  </footer>
 </div>
 <script src="get.js"></script>
 <script src="demo.js"></script>

@@ -97,8 +97,11 @@ def main(run_path, out, name=APP_NAME):
 
     for f in ("demo.css", "demo.js", "get.js"):
         shutil.copy2(os.path.join(DEMO, f), out)
+    slug = os.path.basename(os.path.normpath(out)) or "churchtranslate"
+    canonical = f"https://riahstudio.com/{slug}/"
     page = open(os.path.join(DEMO, "index.html"), encoding="utf-8").read()
     page = page.replace("{{bible_count}}", bible_count())
+    page = page.replace("{{canonical}}", canonical)
     page = page.replace("{{product}}", name).replace("{{initials}}", initials(name))
     assert "{{" not in page, "a placeholder in demo/index.html has no value"
     open(os.path.join(out, "index.html"), "w", encoding="utf-8", newline="\n").write(page)

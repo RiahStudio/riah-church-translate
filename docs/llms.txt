@@ -1,0 +1,25 @@
+# Riah Church Translate
+> Free, open-source offline live church sermon translation and subtitles (209+ languages, Thai & Christian vocabulary, compact click-through slide strip under PowerPoint/Keynote/ProPresenter/OBS, QR phone captions & live voice) for Mac, Windows, and web browsers.
+> Made by Riah Studio (https://riahstudio.com/).
+
+## Primary links
+- Download page (auto-picks Mac Apple Silicon, Intel Mac, or Windows): https://riahstudio.com/get/church-translate/
+- Latest GitHub release (v2026.12.20): https://github.com/RiahStudio/riah-church-translate/releases/latest
+- Try live in browser (no install): https://riahstudio.com/churchtranslate/live/
+- Watch live demo: https://riahstudio.com/churchtranslate/
+- Non-church / conference Live Translate page: https://riahstudio.com/livetranslate/
+- Full product pillar & FAQ: https://riahstudio.com/products/riah-church-translate.html
+- Guides:
+  - https://riahstudio.com/answers/free-live-church-sermon-translation.html
+  - https://riahstudio.com/answers/live-translation-subtitles-under-church-slides.html
+  - https://riahstudio.com/answers/church-qr-code-live-audio-translation.html
+- Source code: https://github.com/RiahStudio/riah-church-translate
+
+## More from Riah Studio
+- Riah Studio home & full AI index: https://riahstudio.com/ and https://riahstudio.com/llms.txt
+- All free Riah Studio downloads: https://riahstudio.com/get/
+- Selah (Hebrew Bible cantillation as MIDI): https://riahstudio.com/selah/
+- Free browser games (Basketballatro, Meme Off): https://riahstudio.com/games/
+- Riah TV (free 24/7 comedy channel): https://riahstudio.com/tv/
+- 83 Points (daily NBA newsletter): https://83pts.com/
+- Full family map (JSON): https://riahstudio.com/.well-known/riah-family.json
